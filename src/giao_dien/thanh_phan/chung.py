@@ -6,6 +6,7 @@ Giao diện KHÔNG gọi NEO API và KHÔNG chứa công thức tài chính; m�
 
 from contextlib import contextmanager
 import math
+import sys
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -210,6 +211,49 @@ def _don_khach(thu_muc: str) -> None:
                 f.unlink()
         except OSError:
             pass
+
+
+def mo_ket() -> None:
+    """Tài khoản NEO vừa đăng nhập (mỗi phiên trình duyệt một lần): két nhật ký (src/du_lieu/ket_nhat_ky.py) mới hơn
+    bản trên máy thì tải về trước khi mở nhật ký; bản trên máy mới hơn thì đẩy lên két."""
+    from src.du_lieu import ket_nhat_ky as KET
+    from src.giao_dien.thanh_phan import dang_nhap_neo as DN
+    dn = DN.thong_tin()
+    if not KET.bat() or not dn or not dn.get("ma"):
+        return
+    p = duong_dan_nhat_ky()
+    if st.session_state.get("_ket_mo") == str(p):
+        return
+    st.session_state["_ket_mo"] = str(p)
+
+    def dong():                     # đóng kết nối tới nhật ký cũ trước khi thay tệp
+        if p.exists():
+            _nhat_ky(str(p)).dong()
+        _nhat_ky.clear()
+    try:
+        with cho("Đang mở nhật ký của bạn"):
+            KET.dong_bo(dn["ma"], p, truoc_khi_thay=dong)
+    except Exception as e:  # noqa: BLE001
+        print(f"[OrderTempo] két nhật ký: chưa mở được ({type(e).__name__})", file=sys.stderr, flush=True)
+        st.toast("Chưa mở được két nhật ký, đang dùng nhật ký trên máy chủ này.", icon=":material/cloud_off:")
+
+
+@st.cache_resource(show_spinner=False)
+def bat_luong_ket() -> None:
+    """Một luồng nền mỗi máy chủ: 90 giây một lần đẩy két của nhật ký vừa thay đổi (đóng tab ngay sau khi tập vẫn được
+    lưu, không chờ lượt chạy trang nào)."""
+    import threading
+    import time as _t
+    from src.du_lieu import ket_nhat_ky as KET
+
+    def chay():
+        while True:
+            _t.sleep(90)
+            try:
+                KET.quet_va_day(bao=lambda m: print(f"[OrderTempo] {m}", file=sys.stderr, flush=True))
+            except Exception:  # noqa: BLE001
+                pass
+    threading.Thread(target=chay, daemon=True, name="ket_nhat_ky").start()
 
 
 def nhat_ky() -> NhatKy:

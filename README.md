@@ -64,6 +64,9 @@ Kho này deploy thẳng lên [Streamlit Community Cloud](https://share.streamlit
   bước giá thật); hết phiên, phiên vừa ghi được nén và đẩy vào `du_lieu_goc/` trên GitHub (cần khóa `GITHUB_TOKEN` chỉ
   có quyền ghi nội dung kho này, đặt trong Secrets; bộ ghi dừng lúc 15:05 là lưu ngay, không cần ai mở trang lại).
   Phải có người mở trang trong giờ giao dịch thì phiên mới được ghi.
+- **Két nhật ký luyện tập:** có thêm `NHAT_KY_KHOA` (chuỗi ngẫu nhiên) trong Secrets thì nhật ký của mỗi tài khoản
+  NEO được mã hóa riêng ([src/du_lieu/ket_nhat_ky.py](src/du_lieu/ket_nhat_ky.py)) và lưu ở nhánh `ket-nhat-ky`;
+  đăng nhập ở máy nào cũng có, người khác không đọc được. Khách không có két.
 - **Không đưa lên kho:** `.env`, mật khẩu, khóa, thư mục `data/` đang chạy, nhật ký luyện tập, log, báo cáo sinh ra
   (xem `.gitignore`). Nhật ký luyện tập trên bản mạng mất khi máy chủ khởi động lại.
 

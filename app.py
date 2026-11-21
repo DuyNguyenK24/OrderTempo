@@ -64,6 +64,8 @@ from src.phan_tich.mo_phong import san_ao as SA  # noqa: E402
 KG.css()
 DN.khoi_phuc_khach()   # F5: trình duyệt còn cookie khách -> dùng lại đúng mã khách (giữ tiến trình)
 TD.khoi_dong()      # mở trang là tự lấy dữ liệu: cập nhật lịch sử SSI / bật bộ thu thập NEO trong giờ, nếu cần
+C.bat_luong_ket()      # két nhật ký: luồng nền đẩy nhật ký vừa đổi lên GitHub (có NHAT_KY_KHOA + GITHUB_TOKEN)
+C.mo_ket()             # đăng nhập tài khoản NEO: lấy nhật ký từ két nếu két mới hơn
 nk = C.nhat_ky()       # nhật ký luyện tập của tài khoản đang đăng nhập (khách: theo mã khách của trình duyệt này)
 
 # Đổi người dùng (đăng nhập / đăng xuất / tài khoản khác): bỏ sàn đang mở và mọi thứ đang xem của người trước.

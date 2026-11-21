@@ -1328,3 +1328,72 @@ def test_len_github_tu_luu_phien_moi(tmp_path, monkeypatch):
     assert [t["ten"] for t in json.loads(kho["du_lieu_goc/danh_muc.json"])["tep"]] == ["2026-11-19.sqlite",
                                                                                           "2026-11-20.sqlite"]
     assert GD.len_github(bao=lambda m: None, dich=tmp_path) == []                       # đã lên kho: không đẩy lại
+
+
+def test_ket_nhat_ky_ma_hoa_rieng_tung_tai_khoan(tmp_path, monkeypatch):
+    """Két nhật ký: lưu lên GitHub đã mã hóa, tên két không lộ tài khoản; máy khác đăng nhập cùng tài khoản lấy về được;
+    tài khoản khác không mở được; sai chìa không giải mã được; máy sửa sau thì đẩy bản mới lên."""
+    import base64
+    import hashlib
+    import os
+    import sqlite3
+
+    import pytest
+    from cryptography.fernet import InvalidToken
+
+    from src.du_lieu import ket_nhat_ky as KET
+    kho: dict[str, bytes] = {}
+
+    class Tra:
+        def __init__(self, ma, j=None, noi=b""):
+            self.status_code, self._j, self.content = ma, j, noi
+
+        def json(self):
+            return self._j
+
+        def raise_for_status(self):
+            assert self.status_code < 400
+
+    def gh(pt, duong, tho=False, json=None, params=None):
+        if duong.startswith("git/"):
+            return Tra(200, {"object": {"sha": "m"}})
+        ten = duong.removeprefix("contents/")
+        sha = lambda b: hashlib.sha1(b).hexdigest()  # noqa: E731
+        if pt == "GET":
+            return Tra(404) if ten not in kho else Tra(200, {"sha": sha(kho[ten])}, kho[ten] if tho else b"")
+        kho[ten] = base64.b64decode(json["content"])
+        return Tra(201, {"content": {"sha": sha(kho[ten])}})
+
+    monkeypatch.setattr(KET, "_gh", gh)
+    monkeypatch.setenv("GITHUB_TOKEN", "khoa-thu")
+    monkeypatch.setenv("NHAT_KY_KHOA", "chia-bi-mat-thu")
+    ma = "a1b2c3d4e5f60718"
+    a, b = tmp_path / "may_a" / ma / "nhat_ky.sqlite", tmp_path / "may_b" / ma / "nhat_ky.sqlite"
+    a.parent.mkdir(parents=True)
+    c = sqlite3.connect(a)
+    c.execute("CREATE TABLE buoi(x)")
+    c.execute("INSERT INTO buoi VALUES (1)")
+    c.commit()
+    c.close()
+    assert KET.dong_bo(ma, a) == "day_len"
+    (ten, ket), = kho.items()
+    assert ma not in ten and b"SQLite" not in ket                                     # tên và nội dung không lộ gì
+    assert KET.dong_bo(ma, b) == "tai_ve"                                            # máy khác, cùng tài khoản
+    assert sqlite3.connect(b).execute("SELECT x FROM buoi").fetchall() == [(1,)]
+    assert KET.dong_bo("ffffffffffffffff", tmp_path / "khac" / "nhat_ky.sqlite") == "giu"   # tài khoản khác: két khác
+    monkeypatch.setenv("NHAT_KY_KHOA", "chia-sai")
+    with pytest.raises(InvalidToken):
+        KET._fernet(ma).decrypt(ket)
+    monkeypatch.setenv("NHAT_KY_KHOA", "chia-bi-mat-thu")
+    assert KET.dong_bo(ma, a) == "giu"                                               # không ai sửa: không làm gì
+    c = sqlite3.connect(a)                                                           # máy A tập thêm
+    c.execute("INSERT INTO buoi VALUES (2)")
+    c.commit()
+    c.close()
+    t = KET._luc(a) + 120
+    os.utime(a, (t, t))
+    KET.quet_va_day(goc=a.parent.parent, bao=lambda m: None)                          # luồng nền đẩy lên
+    assert KET.dong_bo(ma, b) == "tai_ve"                                            # máy B đăng nhập lại: có bản mới
+    assert sqlite3.connect(b).execute("SELECT COUNT(*) FROM buoi").fetchone() == (2,)
+    monkeypatch.delenv("NHAT_KY_KHOA")
+    assert KET.dong_bo(ma, a) == "tat"

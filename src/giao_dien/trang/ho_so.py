@@ -12,7 +12,7 @@ from src.phan_tich.huan_luyen import tien_trien as TT
 from src.giao_dien.thanh_phan import dang_nhap_neo as DN
 from src.giao_dien.thanh_phan import khung as KG
 from src.giao_dien.thanh_phan import radar as RD
-from src.giao_dien.thanh_phan.chung import luoi_the, nhat_ky, pct, so, the, tien, xoa_bo_nho_dem
+from src.giao_dien.thanh_phan.chung import la_khach, luoi_the, nhat_ky, pct, so, the, tien, xoa_bo_nho_dem
 from src.giao_dien.trang.san_mo_phong import TEN_NGUONG, chon_pham_vi, mac_dinh
 
 
@@ -94,7 +94,10 @@ def hien(ctx, dn) -> None:
     with c[1]:
         with st.container(border=True, height="stretch"):
             st.markdown("**Dữ liệu của bạn**")
-            st.markdown("<span style='font-size:14px;color:#c9cfdb;line-height:1.7'>Nhật ký lệnh ảo chỉ lưu trên máy này. "
+            from src.du_lieu import ket_nhat_ky as KET
+            noi = ("Nhật ký lệnh ảo được cất trong két mã hóa riêng của tài khoản này: đăng nhập ở máy nào cũng có, "
+                   "người khác không đọc được." if KET.bat() and not la_khach() else "Nhật ký lệnh ảo chỉ lưu trên máy này.")
+            st.markdown(f"<span style='font-size:14px;color:#c9cfdb;line-height:1.7'>{noi} "
                         "Có thể xuất ra CSV để mở bằng Excel.</span>", unsafe_allow_html=True)
             st.download_button("Xuất nhật ký (.zip CSV)", data=_zip_csv(nk), file_name="nhat_ky_lenh_ao.zip",
                                mime="application/zip", key="hs_xuat")
