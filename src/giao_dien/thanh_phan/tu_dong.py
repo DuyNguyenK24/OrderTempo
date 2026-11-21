@@ -16,6 +16,7 @@ Không bao giờ chạy với thư mục dữ liệu GIẢ LẬP. Nhật ký ti�
 """
 
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -62,10 +63,30 @@ def _chay_nen(ten: str, lenh: list[str]) -> None:
     with open(log / f"tu_dong_{ten}.log", "a", encoding="utf-8") as f:
         f.write(f"\n--- {datetime.now(CH.VN_TZ):%Y-%m-%d %H:%M:%S} giao diện khởi động {ten} ---\n")
         f.flush()
-        # máy chủ trên mạng chỉ có ít CPU: việc nền nhường cho giao diện (Windows không có os.nice, chạy như cũ)
-        nhuong = (lambda: os.nice(10)) if hasattr(os, "nice") else None
-        _lan_thu()[ten] = (time.time(), subprocess.Popen([sys.executable, *lenh], cwd=str(CH.ROOT), stdout=f,
-                                                         stderr=subprocess.STDOUT, preexec_fn=nhuong))
+        # máy chủ trên mạng chỉ có ít CPU: việc nền nhường cho giao diện (lệnh nice; Windows không có, chạy như cũ)
+        nice = ["nice", "-n", "10"] if shutil.which("nice") else []
+        _lan_thu()[ten] = (time.time(), subprocess.Popen([*nice, sys.executable, *lenh], cwd=str(CH.ROOT), stdout=f,
+                                                         stderr=subprocess.STDOUT))
+
+
+_DA_BAO: set = set()
+
+
+def _bao_viec_nen() -> None:
+    """Việc nền vừa kết thúc: in mã thoát + cuối nhật ký ra log máy chủ (bản chạy trên mạng chỉ xem được log này,
+    không mở được thư mục logs/). Nhật ký việc nền đã che thông tin nhạy cảm (K10)."""
+    for ten, (_t, p) in list(_lan_thu().items()):
+        rc = p.poll()
+        if rc is None or id(p) in _DA_BAO:
+            continue
+        _DA_BAO.add(id(p))
+        try:
+            cuoi = (CH.ROOT / "logs" / f"tu_dong_{ten}.log").read_text(encoding="utf-8", errors="replace").splitlines()[-6:]
+        except OSError:
+            cuoi = []
+        trong = shutil.disk_usage(CH.ROOT).free / 2 ** 30
+        print(f"[OrderTempo] việc nền {ten} kết thúc, mã {rc}, ổ đĩa trống {trong:.1f} GB", *cuoi, sep="\n  ",
+              file=sys.stderr, flush=True)
 
 
 def _vua_thu(ten: str, phut: float = 10) -> bool:
@@ -84,6 +105,7 @@ def khoi_dong() -> None:
     """Gọi mỗi lần chạy app.py; chỉ khởi động tiến trình khi thật sự cần (và không lặp lại trong 10 phút)."""
     if _gia_lap():
         return
+    _bao_viec_nen()
     if cho_mo_goi():
         if not K.dang_chay(CH.data_dir(), "mo_goi", 120) and not _vua_thu("mo_goi", 5):
             _chay_nen("mo_goi", [str(CH.ROOT / "cong_cu" / "goi_du_lieu.py"), "--mo"])
