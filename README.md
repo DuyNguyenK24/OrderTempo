@@ -62,8 +62,7 @@ Kho này deploy thẳng lên [Streamlit Community Cloud](https://share.streamlit
   `py cong_cu/goi_du_lieu.py --dong`.
 - **Tự ghi, tự lưu phiên mới:** trong giờ giao dịch, mở trang là máy chủ tự bật bộ ghi (luồng trực tiếp SSI, sổ lệnh 3
   bước giá thật); hết phiên, phiên vừa ghi được nén và đẩy vào `du_lieu_goc/` trên GitHub (cần khóa `GITHUB_TOKEN` chỉ
-  có quyền ghi nội dung kho này, đặt trong Secrets). Lịch [.github/workflows/danh_thuc.yml](.github/workflows/danh_thuc.yml)
-  tự mở trang lúc 08:40–08:57 và 15:20 các ngày thứ Hai–thứ Sáu nên không cần ai mở; ứng dụng phải để chế độ công khai.
+  có quyền ghi nội dung kho này, đặt trong Secrets). Phải có người mở trang trong giờ giao dịch thì phiên mới được ghi.
 - **Không đưa lên kho:** `.env`, mật khẩu, khóa, thư mục `data/` đang chạy, nhật ký luyện tập, log, báo cáo sinh ra
   (xem `.gitignore`). Nhật ký luyện tập trên bản mạng mất khi máy chủ khởi động lại.
 
