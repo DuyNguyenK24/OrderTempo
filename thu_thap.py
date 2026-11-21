@@ -25,6 +25,7 @@ không có tài khoản NEO, hoặc NEO từ chối đăng nhập (sai IP, hết
 import argparse
 import asyncio
 import logging
+import os
 import sys
 from datetime import time
 from pathlib import Path
@@ -77,6 +78,7 @@ def main() -> None:
             log.info("Xong. Dữ liệu: %s", Path(path))
             if not a.khong_phan_tich:
                 _phan_tich_cuoi_ngay(Path(path))
+            _luu_github()
     except KeyboardInterrupt:
         log.info("Đã dừng bằng Ctrl+C. Dữ liệu đã ghi được giữ nguyên.")
 
@@ -96,6 +98,18 @@ async def _chay(settings, opts: RunOptions, nguon: str) -> Path | None:
             raise
         log.warning("NEO không dùng được (%s). Chuyển sang ghi trực tiếp từ SSI.", e)
         return await ssi()
+
+
+def _luu_github() -> None:
+    """Có GITHUB_TOKEN: lưu phiên vừa ghi lên du_lieu_goc/ trên GitHub ngay khi dừng ghi, không chờ ai mở trang (bản
+    chạy trên mạng mất dữ liệu khi máy chủ khởi động lại)."""
+    from src.du_lieu import goi_du_lieu as GD          # nạp cả .env (src/cau_hinh.py) trước khi đọc khóa
+    if not os.getenv("GITHUB_TOKEN"):
+        return
+    try:
+        GD.len_github(bao=log.info)
+    except Exception as e:  # noqa: BLE001
+        log.warning("Chưa lưu được phiên lên GitHub (%s); giao diện sẽ tự thử lại ngoài giờ.", type(e).__name__)
 
 
 def _giu_may_thuc() -> None:
