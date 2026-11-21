@@ -152,15 +152,33 @@ def anh_tu_nen(sym, ten, ng, ref, tran, san, d: pd.DataFrame, luc, dau: tuple = 
                            nghieng=nghieng), luc(hm, s)
 
 
-def dung(ngay: date, goc: Path | None = None, ra: Path | None = None) -> Path | None:
-    """Dựng file phiên từ nến phút SSI. Trả đường dẫn, hoặc None nếu ngày này không có nến phút."""
+def _dau(ngay: str, goc) -> str:
+    """Dấu dữ liệu SSI của ngày: phút cuối VNINDEX + đã có tổng hợp chỉ số chưa. Đổi thì file dựng toàn sàn đã cũ."""
+    return f"{LS.phut_cuoi('VNINDEX', ngay, goc)}|{len(LS.ngay_chi_so('VNINDEX', ngay, ngay, goc))}"
+
+
+def dung(ngay: date, goc: Path | None = None, ra: Path | None = None, tat_ca: bool = False) -> Path | None:
+    """Dựng file phiên từ nến phút SSI. Trả đường dẫn, hoặc None nếu ngày này không có nến phút hoặc tiến trình khác
+    đang dựng đúng ngày này (giao diện và việc nền tải lịch sử có thể cùng dựng).
+    Mặc định chỉ rổ VN30 (sàn mô phỏng, nhanh); `tat_ca`: mọi mã có nến (bảng giá trang chủ cho phiên chưa ghi)."""
+    from src.thu_thap import khoa as K
+    goc_dir, ten = goc or CH.data_dir(), f"dung_phien_{ngay.isoformat()}"
+    if K.dang_chay(goc_dir, ten, 180):
+        return None
+    K.danh_dau(goc_dir, ten)
+    try:
+        return _dung(ngay, goc, ra, tat_ca)
+    finally:
+        K.bo(goc_dir, ten)
+
+
+def _dung(ngay: date, goc: Path | None, ra: Path | None, tat_ca: bool) -> Path | None:
     ra = ra or thu_muc(goc)
     ng = ngay.isoformat()
     ma = [m for m in LS.ma_co_nen_phut(goc) if m not in ("VNINDEX", "VN30")]
-    # shortcut: chỉ rổ VN30 (lịch sử nay có nến phút toàn sàn 30 ngày cho "Xem nhanh"; dựng cả ~400 mã chậm gấp 10 lần),
-    # mở rộng nếu cần tập trên mã ngoài VN30 ở phiên dựng từ SSI
     vn30 = set(LS.vn30(goc))
-    ma = [m for m in ma if m in vn30] or ma
+    if not tat_ca:      # dựng cả ~400 mã chậm gấp 10 lần
+        ma = [m for m in ma if m in vn30] or ma
     nguon_ma = lambda m: "rest_vn30" if m in vn30 else "rest_hose"  # noqa: E731  chỉ mã trong rổ mới gắn nhãn VN30
     nen = {m: LS.nen_phut(m, ng, ng, goc) for m in ma}
     nen = {m: d for m, d in nen.items() if len(d)}
@@ -171,7 +189,8 @@ def dung(ngay: date, goc: Path | None = None, ra: Path | None = None) -> Path | 
     tam.mkdir(parents=True, exist_ok=True)
     (tam / f"{ng}.sqlite").unlink(missing_ok=True)
     store = DayStore(tam, ngay)
-    for k, v in (("nguon", "ssi_phut"), ("phien_ban_ssi", PHIEN_BAN), ("gia_lap", "1" if LS.la_gia_lap(goc) else "0")):
+    for k, v in (("nguon", "ssi_phut"), ("phien_ban_ssi", PHIEN_BAN), ("gia_lap", "1" if LS.la_gia_lap(goc) else "0"),
+                 ("tat_ca", "1" if tat_ca else "0"), ("dau_ssi", _dau(ng, goc))):
         store.conn.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", (k, v))
     dm = LS.dm_ma(goc).set_index("symbol") if LS.co_lich_su(goc) else pd.DataFrame()
     tz = CH.VN_TZ
@@ -249,8 +268,9 @@ def _chi_so(store: DayStore, ngay: date, goc, luc) -> None:
         store.add_session("rest_status", {"marketCode": "HOSE", "marketStatus": ph}, luc(hm, 0))
 
 
-def dam_bao(ngay: date, goc: Path | None = None) -> Path | None:
-    """Đường dẫn file phiên dùng cho sàn mô phỏng: file NEO nếu có, không thì file dựng từ SSI (dựng nếu thiếu/cũ)."""
+def dam_bao(ngay: date, goc: Path | None = None, tat_ca: bool = False) -> Path | None:
+    """Đường dẫn file phiên dùng cho sàn mô phỏng: file NEO nếu có, không thì file dựng từ SSI (dựng nếu thiếu/cũ).
+    `tat_ca`: cần file đủ mọi mã và khớp dữ liệu SSI mới nhất của ngày (bảng giá trang chủ)."""
     from src.du_lieu import reader as R
     neo = (goc or CH.data_dir()) / f"{ngay.isoformat()}.sqlite"
     if neo.exists() and not (R.dung_ssi_thay(ngay, goc) and ngay in cac_ngay(goc)):
@@ -259,13 +279,15 @@ def dam_bao(ngay: date, goc: Path | None = None) -> Path | None:
     if p.exists():
         try:
             conn = R.mo(ngay, thu_muc(goc))
-            ok = R.meta(conn).get("phien_ban_ssi") == PHIEN_BAN
+            m = R.meta(conn)
             conn.close()
+            ok = m.get("phien_ban_ssi") == PHIEN_BAN and (not tat_ca or (m.get("tat_ca") == "1"
+                                                                          and m.get("dau_ssi") == _dau(ngay.isoformat(), goc)))
             if ok:
                 return p
         except Exception:  # noqa: BLE001
             pass
-    return dung(ngay, goc)
+    return dung(ngay, goc, tat_ca=tat_ca)
 
 
 if __name__ == "__main__":      # tự kiểm: thứ tự giá trong nến và sổ lệnh ước tính

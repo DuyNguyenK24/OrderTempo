@@ -136,7 +136,10 @@ def test_chi_co_lich_su_ssi(du_lieu_nho, tmp_path, monkeypatch):
     _khong_loi(at, "trang chủ SSI")
     assert any("kl-bang-cs" in m.value for m in at.markdown)          # bảng chỉ số từ tổng hợp ngày SSI
     from src.du_lieu import lich_su as LS
-    at.session_state["tc_xem"] = LS.vn30()[0]           # bấm vào mã: hộp chi tiết (phiên chỉ có SSI)
+    # phiên chỉ có SSI: bảng giá đầy đủ như phiên đã ghi (dựng từ nến 1 phút, có bên mua/bên bán ước tính)
+    assert (tmp_path / "ssi_phien").exists()
+    at.session_state["tc_xem"] = LS.vn30()[0]           # bấm vào mã: hộp chi tiết
+    at.session_state["hop_tab_tc"] = "Dòng tiền"
     at.run()
     _khong_loi(at, "hộp chi tiết mã SSI")
     assert any("Chân dung mã so với toàn HOSE" in m.value for m in at.markdown)

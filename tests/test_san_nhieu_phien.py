@@ -50,6 +50,16 @@ def test_dung_phien_tu_nen_phut(du_lieu_nho, tmp_path):
     assert a["total_vol"].is_monotonic_increasing
     assert PS.dam_bao(ngay, tmp_path) == p                                             # đã có: không dựng lại
     n.dong()
+    # trang chủ cần đủ mọi mã: file chỉ rổ VN30 thì dựng lại toàn sàn; dữ liệu SSI của ngày đổi thì dựng lại
+    from src.du_lieu import reader as R
+    m0 = p.stat().st_mtime_ns
+    assert PS.dam_bao(ngay, tmp_path, tat_ca=True) == p and p.stat().st_mtime_ns != m0
+    conn = R.mo(ngay, tmp_path / "ssi_phien")
+    assert R.meta(conn)["tat_ca"] == "1" and len(R.doc_static(conn)) >= len(PS.LS.vn30(tmp_path))
+    conn.close()
+    m1 = p.stat().st_mtime_ns
+    assert PS.dam_bao(ngay, tmp_path, tat_ca=True) == p and p.stat().st_mtime_ns == m1    # còn mới: không dựng lại
+    assert PS.dam_bao(ngay, tmp_path) == p                                             # sàn mô phỏng dùng luôn file toàn sàn
 
 
 def test_ma_thieu_loai_chung_khoan_van_dat_lenh_duoc():

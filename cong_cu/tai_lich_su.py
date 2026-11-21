@@ -94,7 +94,24 @@ async def chay(chi: set | None, hom_nay: bool = False, ma: list[str] | None = No
             print("  -", x)
     if not hom_nay and not ma and not cuoi_ngay:
         _ghi_lai_bao_cao()
+    if not ma:
+        _dung_truoc_phien_moi()
     return 0 if not kq.loi else 3
+
+
+def _dung_truoc_phien_moi() -> None:
+    """Phiên mới nhất trong lịch sử SSI mà bộ ghi không ghi (máy tắt cả phiên): dựng sẵn bảng giá toàn sàn từ nến 1 phút
+    (sổ lệnh ước tính) để trang chủ mở ngay, không phải chờ dựng."""
+    from src.du_lieu import phien_ssi as PS
+    from src.du_lieu import reader as R
+    moi = LS.ngay_moi_nhat()
+    if moi is None or moi in R.danh_sach_ngay():
+        return
+    try:
+        PS.dam_bao(moi, tat_ca=True)
+        print(f"  Dựng sẵn bảng giá phiên {moi:%d/%m/%Y} từ nến 1 phút.")
+    except Exception as e:  # noqa: BLE001
+        print(f"  Chưa dựng được bảng giá phiên {moi:%d/%m/%Y}: {e}")
 
 
 def _ghi_lai_bao_cao(so_ngay: int = 7) -> None:

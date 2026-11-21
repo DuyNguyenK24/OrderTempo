@@ -12,6 +12,7 @@ import pandas as pd
 import streamlit as st
 
 from src import cau_hinh as CH
+from src.du_lieu import phien_ssi as PS
 from src.du_lieu import reader as R
 from src.luat import hose as H
 from src.phan_tich.mo_phong import dong_ho as DH
@@ -19,9 +20,10 @@ from src.phan_tich.mo_phong import dong_ho as DH
 from src.giao_dien.thanh_phan import bang_gia as BG
 from src.giao_dien.thanh_phan import bieu_do as BD
 from src.giao_dien.thanh_phan import ho_so_ma as HSM
+from src.giao_dien.thanh_phan import tu_dong as TD
 from src.giao_dien.thanh_phan import xu_huong as XH
-from src.giao_dien.thanh_phan.chung import (CHAN_TRANG, GIAM, TANG, TC, ghim_doi, ghim_ds, gian, mau_gia, nguon_ngay,
-                                            so, tien)
+from src.giao_dien.thanh_phan.chung import (CHAN_TRANG, GIAM, TANG, TC, cho, ghim_doi, ghim_ds, gian, mau_gia,
+                                            nguon_ngay, so, tien)
 
 
 # Trang chủ kịch khung như bảng điện công ty chứng khoán: trang không cuộn, chỉ bảng giá cuộn (bảng tự đo phần màn hình
@@ -38,10 +40,19 @@ _CSS_KHUNG = ("<style>.block-container{padding-bottom:0 !important;}"
 
 def hien(ctx, dn) -> None:
     st.markdown(_CSS_KHUNG, unsafe_allow_html=True)
-    if ctx.dung_ssi:
-        _trang_ssi(ctx)
-        return
-    if not ctx.ds_ngay:
+    ngay_ssi = None
+    if ctx.dung_ssi and not (ctx.ds_ngay and TD.dang_tai_lich_su()):   # đang tải phiên mới: giữ phiên đã ghi tới khi xong
+        # Phiên mới nhất bộ ghi không ghi (máy tắt cả phiên): bảng giá đầy đủ như phiên đã ghi, dựng từ nến 1 phút SSI
+        # (giá, khối lượng thật; sổ lệnh 3 bước giá ước tính). Không dựng được thì bảng cuối phiên SSI.
+        try:
+            with cho(f"Đang dựng bảng giá phiên {ctx.ngay_ssi:%d/%m}"):
+                ngay_ssi = ctx.ngay_ssi if PS.dam_bao(ctx.ngay_ssi, tat_ca=True) else None
+        except Exception:  # noqa: BLE001
+            ngay_ssi = None
+        if ngay_ssi is None:
+            _trang_ssi(ctx)
+            return
+    elif not ctx.ds_ngay:
         st.markdown("<div class='kl-hero'><div class='tag'>Chưa có dữ liệu</div><h1>Bảng giá sẽ hiện ở đây</h1>"
                     "<p>Cách bắt đầu: (1) điền khóa SSI FastConnect (SSI_API_KEY, SSI_API_SECRET) vào .env: trang tự tải "
                     "lịch sử và tự bật bảng giá trực tiếp trong giờ giao dịch (có tài khoản NEO API thì dùng NEO); "
@@ -53,7 +64,7 @@ def hien(ctx, dn) -> None:
     if not truc_tiep and _truoc_phien():
         _trang_truoc_phien(ctx)
         return
-    ngay = ctx.ngay if truc_tiep else ctx.ds_ngay[-1]
+    ngay = ctx.ngay if truc_tiep else (ngay_ssi or ctx.ds_ngay[-1])
     nguon = nguon_ngay(ngay)
     if ctx.gia_lap or nguon.gia_lap:
         st.markdown("<div class='kl-banner do'><b>DỮ LIỆU GIẢ LẬP</b> · số liệu sinh ngẫu nhiên để thử hệ thống, "
