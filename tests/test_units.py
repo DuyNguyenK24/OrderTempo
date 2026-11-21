@@ -1423,7 +1423,7 @@ def test_k11_bo_anh_truoc_phien_va_phien_ghi_do_dang(monkeypatch):
     monkeypatch.setattr(LS, "ngay_ma", lambda **k: ssi)
     monkeypatch.setattr(R, "danh_sach_ngay", lambda *a: [d1, d2])
     monkeypatch.setattr(R, "mo", lambda d, *a: _C(d))
-    monkeypatch.setattr(R, "doc_quote", lambda c: quote[c.d])
+    monkeypatch.setattr(R, "doc_quote", lambda c, tu_ms=0, **k: quote[c.d][quote[c.d]["ts_ms"] >= tu_ms])
     kq = KC.k11_neo_ssi()
     assert kq["ket_qua"] == "DAT" and kq["chi_tiet"]["so_ma_ngay"] == 1
     assert kq["chi_tiet"]["phien_bo"] == ["20/11 (bộ ghi dừng 13:21)"] and "20/11" in kq["tom_tat"]

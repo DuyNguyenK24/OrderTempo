@@ -117,14 +117,16 @@ def nguon_cua_ma(conn) -> dict[str, str]:
 
 
 def doc_quote(conn, symbol: str | None = None, den_ms: int | None = None, tu_ms: int | None = None,
-              nguon: dict[str, str] | None = None) -> pd.DataFrame:
-    """Ảnh chụp sổ lệnh theo nguồn tốt nhất của từng mã, sắp theo (symbol, ts_ms)."""
+              nguon: dict[str, str] | None = None, cot: list[str] | None = None) -> pd.DataFrame:
+    """Ảnh chụp sổ lệnh theo nguồn tốt nhất của từng mã, sắp theo (symbol, ts_ms). `cot`: chỉ đọc các cột này (luôn
+    kèm symbol, src, ts_ms) để đỡ tốn bộ nhớ khi đọc cả sàn."""
+    cot = list(dict.fromkeys(["symbol", "src", "ts_ms", *cot])) if cot else COT_QUOTE
     nguon = nguon or nguon_cua_ma(conn)
     cond, params = [], []
     if symbol:
         src = nguon.get(symbol)
         if not src:
-            return pd.DataFrame(columns=COT_QUOTE)
+            return pd.DataFrame(columns=cot)
         cond.append("symbol=? AND src=?")
         params += [symbol, src]
     else:
@@ -136,7 +138,7 @@ def doc_quote(conn, symbol: str | None = None, den_ms: int | None = None, tu_ms:
     if tu_ms is not None:
         cond.append("ts_ms>=?")
         params.append(int(tu_ms))
-    df = _df(conn, f"SELECT {','.join(COT_QUOTE)} FROM quote WHERE {' AND '.join(cond)} ORDER BY symbol, ts_ms",
+    df = _df(conn, f"SELECT {','.join(cot)} FROM quote WHERE {' AND '.join(cond)} ORDER BY symbol, ts_ms",
              params)
     if not symbol and len(df):
         best = pd.Series(nguon)

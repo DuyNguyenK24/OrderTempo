@@ -58,7 +58,7 @@ def k1_luat(thu_muc=None) -> dict:
     sai_buoc, tong = 0, 0
     for d in R.danh_sach_ngay(thu_muc)[-3:]:
         c = R.mo(d, thu_muc)
-        q = R.doc_quote(c)
+        q = R.doc_quote(c, cot=["bid_price1", "ask_price1", "last_price"])
         c.close()
         G = q[["bid_price1", "ask_price1", "last_price"]].apply(pd.to_numeric, errors="coerce").values.ravel()
         G = G[~np.isnan(G)]
@@ -350,10 +350,10 @@ def k11_neo_ssi(thu_muc=None) -> dict:
             continue
         c = R.mo(d, thu_muc)
         try:
-            q = R.doc_quote(c)
+            q = R.doc_quote(c, tu_ms=ms_luc(d, time(9, 0)), cot=["total_vol", "total_val", "open_price", "high_price",
+                                                                 "low_price"])
         finally:
             c.close()
-        q = q[q["ts_ms"] >= ms_luc(d, time(9, 0))]
         if not len(q):
             continue
         if q["ts_ms"].max() < ms_luc(d, time(14, 45)):
