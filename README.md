@@ -177,7 +177,7 @@ OrderTempo/
 ├── windows/                   Nhấp đúp: cai_dat.bat, mo_giao_dien.bat, mo_giao_dien_mau.bat, lịch tự động
 ├── du_lieu_goc/               Gói dữ liệu đã ghi (nén xz): các phiên sổ lệnh thật, lịch sử SSI, tổng hợp, mô hình
 ├── docs/                      Tài liệu chi tiết, đọc theo số thứ tự
-├── tests/                     164 kiểm thử tự động, máy chủ NEO/SSI giả
+├── tests/                     165 kiểm thử tự động, máy chủ NEO/SSI giả
 └── src/
     ├── cau_hinh.py            Đường dẫn và đọc cấu hình
     ├── ket_noi/               Lớp 1: neo/ (auth, rest, stream), ssi/ (rest, stream)
@@ -414,7 +414,7 @@ Mọi tham số nằm trong `config/thong_so.json`; mỗi kết quả ghi kèm m
 | K12 | Chiều chủ động hai nguồn | Lee–Ready trên sổ lệnh NEO so với nhãn của luồng khớp lệnh SSI |
 | P1 | Phiếu báo trước chi phí | Lệnh đặt khi trục đỏ tốn hơn (Mann–Whitney một phía, ngoài mẫu) |
 
-**Kiểm thử tự động:** 164 bài (`py -m pytest`), dùng máy chủ NEO giả (`tests/fake_neo.py`) và SSI giả
+**Kiểm thử tự động:** 165 bài (`py -m pytest`), dùng máy chủ NEO giả (`tests/fake_neo.py`) và SSI giả
 (`tests/fake_ssi.py`), không gọi API thật. Kết quả kiểm chứng mới nhất xem ở trang *Dữ liệu & kiểm chứng*.
 
 ---

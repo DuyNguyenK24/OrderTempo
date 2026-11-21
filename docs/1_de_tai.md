@@ -37,10 +37,10 @@ cụ minh họa chi phí thực hiện. Phụ: chuyên viên phân tích dùng t
    tra và chi phí — không có nó sản phẩm không tồn tại. SSI bổ sung phần lịch sử mà NEO không cung cấp.
 2. **Logic tài chính:** implementation shortfall 4 thành phần (Perold 1988), VWAP khoảng, phân loại chiều giao dịch
    Lee–Ready (1991), xếp hạng phân vị so với lịch sử chính mã, mô hình xác suất khớp, quản trị rủi ro theo % vốn và ATR.
-3. **Chạy được:** thu thập tự động mỗi ngày → lưu trữ → phân tích → giao diện 7 trang; có chế độ dữ liệu giả lập để
+3. **Chạy được:** thu thập tự động mỗi ngày → lưu trữ → phân tích → giao diện 8 trang; có chế độ dữ liệu giả lập để
    người chấm chạy ngay không cần tài khoản.
 4. **Kiểm chứng:** K1–K12 (luật, máy khớp, chi phí, VWAP, chất lượng dữ liệu, tái lập, không nhìn trước, an toàn,
-   đối chiếu NEO–SSI, Lee–Ready so với nhãn SSI), kiểm định Mann–Whitney ngoài mẫu cho phiếu kiểm tra, 77 kiểm thử
+   đối chiếu NEO–SSI, Lee–Ready so với nhãn SSI), kiểm định Mann–Whitney ngoài mẫu cho phiếu kiểm tra, 165 kiểm thử
    tự động, nhật ký các lần chạy thật.
 
 ## Ý nghĩa
