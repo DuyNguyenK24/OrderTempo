@@ -335,11 +335,15 @@ def k10_an_toan() -> dict:
 
 # ---------------------------------------------------------------- K11, K12: hai nguồn kiểm chứng lẫn nhau
 def k11_neo_ssi(thu_muc=None) -> dict:
-    """So số liệu cả ngày NEO (ảnh chụp cuối phiên) với tổng hợp ngày SSI: khối lượng khớp, mở/cao/thấp, giá trị."""
+    """So số liệu cả ngày NEO (ảnh chụp cuối phiên) với tổng hợp ngày SSI: khối lượng khớp, mở/cao/thấp, giá trị.
+
+    Chỉ so được khi bộ ghi có mặt tới hết phiên (ảnh chụp cuối từ 14:45): phiên dừng giữa chừng có lũy kế dở dang nên
+    lệch là tất nhiên, không nói gì về chất lượng dữ liệu; các phiên đó được bỏ và ghi rõ trong kết quả. Ảnh chụp trước
+    09:00 (bộ ghi chạy thử ngoài giờ) mang số của phiên trước nên cũng bỏ."""
     from src.du_lieu import lich_su as LS
     if not LS.co_lich_su(thu_muc):
         return _kq("K11", "CHUA_DU", "Chưa có lịch sử SSI (chạy cong_cu/tai_lich_su.py)")
-    rows = []
+    rows, bo = [], []
     for d in R.danh_sach_ngay(thu_muc):
         ssi = LS.ngay_ma(tu=d.isoformat(), den=d.isoformat(), thu_muc=thu_muc)
         if not len(ssi):
@@ -349,7 +353,11 @@ def k11_neo_ssi(thu_muc=None) -> dict:
             q = R.doc_quote(c)
         finally:
             c.close()
+        q = q[q["ts_ms"] >= ms_luc(d, time(9, 0))]
         if not len(q):
+            continue
+        if q["ts_ms"].max() < ms_luc(d, time(14, 45)):
+            bo.append(f"{d:%d/%m} (bộ ghi dừng {datetime.fromtimestamp(q['ts_ms'].max() / 1000, CH.VN_TZ):%H:%M})")
             continue
         cuoi = q.sort_values("ts_ms").groupby("symbol").agg(kl=("total_vol", "max"), gt=("total_val", "max"),
                                                            mo=("open_price", "last"), cao=("high_price", "max"),
@@ -363,15 +371,18 @@ def k11_neo_ssi(thu_muc=None) -> dict:
                          "gt_lech_pct": 100 * abs(r["gt"] - r["gt_khop"]) / r["gt_khop"] if r["gt_khop"] else None,
                          "gia_khop": bool(r["mo"] == r["mo_ssi"] and r["cao"] == r["cao_ssi"] and r["thap"] == r["thap_ssi"])})
     if not rows:
-        return _kq("K11", "CHUA_DU", "Chưa có ngày nào có cả dữ liệu NEO và tổng hợp SSI")
+        return _kq("K11", "CHUA_DU", "Chưa có phiên nào ghi tới hết phiên mà có cả tổng hợp SSI"
+                   + (f"; bỏ {', '.join(bo)}" if bo else ""))
     df = pd.DataFrame(rows)
     ty_kl = float((df["kl_lech_pct"] <= 0.5).mean())
     ty_gia = float(df["gia_khop"].mean())
     ok = ty_kl >= 0.95 and ty_gia >= 0.95
     return _kq("K11", "DAT" if ok else "KHONG_DAT",
-               f"{len(df)} mã-ngày: khối lượng khớp lệch ≤ 0,5% ở {ty_kl * 100:.1f}%; mở/cao/thấp trùng ở {ty_gia * 100:.1f}%; "
-               f"giá trị lệch trung vị {df['gt_lech_pct'].median():.2f}%",
-               so_ma_ngay=len(df), ty_kl=ty_kl, ty_gia=ty_gia, gt_lech_trung_vi=float(df["gt_lech_pct"].median()))
+               f"{len(df)} mã-ngày, {df['ngay'].nunique()} phiên ghi tới hết phiên: khối lượng khớp lệch ≤ 0,5% ở "
+               f"{ty_kl * 100:.1f}%; mở/cao/thấp trùng ở {ty_gia * 100:.1f}%; giá trị lệch trung vị "
+               f"{df['gt_lech_pct'].median():.2f}%" + (f". Không so (thiếu cuối phiên): {', '.join(bo)}" if bo else ""),
+               so_ma_ngay=len(df), ty_kl=ty_kl, ty_gia=ty_gia, gt_lech_trung_vi=float(df["gt_lech_pct"].median()),
+               phien_bo=bo)
 
 
 def k12_lee_ready_ssi(thu_muc=None) -> dict:

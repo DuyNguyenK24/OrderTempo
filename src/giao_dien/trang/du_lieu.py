@@ -594,7 +594,8 @@ KIEM = [("K1", "Luật giao dịch HOSE", "Bước giá, lô, biên độ, loạ
         ("K9", "Không nhìn trước", "Phiếu kiểm tra giống hệt khi cắt bỏ mọi dữ liệu sau thời điểm đặt"),
         ("K10", "Không lệnh thật, không lộ thông tin", "Mọi đường đặt lệnh thật đều bị chặn; mã nguồn, tài liệu, báo "
          "cáo không chứa mật khẩu, khóa, token, địa chỉ IP (log trên máy được tự che)"),
-        ("K11", "Đối chiếu hai nguồn", "Khối lượng khớp cả ngày lệch ≤ 0,5% và mở/cao/thấp trùng ở ≥ 95% mã-ngày"),
+        ("K11", "Đối chiếu hai nguồn", "Khối lượng khớp cả ngày lệch ≤ 0,5% và mở/cao/thấp trùng ở ≥ 95% mã-ngày, "
+         "trên các phiên ghi tới hết phiên"),
         ("K12", "Chiều chủ động hai nguồn", "Tỷ lệ trùng giữa chiều suy từ sổ lệnh và nhãn của luồng khớp lệnh"),
         ("P1", "Phiếu báo trước chi phí", "Lệnh đặt khi trục đỏ tốn hơn lệnh đặt khi không đỏ (Mann–Whitney một "
          "phía, ngoài mẫu)")]

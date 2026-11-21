@@ -29,15 +29,16 @@
 4. [Luồng hoạt động](#-luồng-hoạt-động)
 5. [Kiến trúc dự án](#️-kiến-trúc-dự-án)
 6. [Cấu trúc thư mục](#-cấu-trúc-thư-mục)
-7. [Bắt đầu sử dụng](#-bắt-đầu-sử-dụng)
-8. [Hướng dẫn sử dụng](#-hướng-dẫn-sử-dụng)
-9. [Đặc tả kỹ thuật](#-đặc-tả-kỹ-thuật)
-10. [Kiểm chứng và kiểm thử](#-kiểm-chứng-và-kiểm-thử)
-11. [Bản chạy trên web](#️-bản-chạy-trên-web)
-12. [An toàn và bảo mật](#-an-toàn-và-bảo-mật)
-13. [Giới hạn](#️-giới-hạn)
-14. [Tài liệu chi tiết](#-tài-liệu-chi-tiết)
-15. [Tuyên bố miễn trừ trách nhiệm](#️-tuyên-bố-miễn-trừ-trách-nhiệm)
+7. [Cấu trúc dữ liệu](#️-cấu-trúc-dữ-liệu)
+8. [Bắt đầu sử dụng](#-bắt-đầu-sử-dụng)
+9. [Hướng dẫn sử dụng](#-hướng-dẫn-sử-dụng)
+10. [Đặc tả kỹ thuật](#-đặc-tả-kỹ-thuật)
+11. [Kiểm chứng và kiểm thử](#-kiểm-chứng-và-kiểm-thử)
+12. [Bản chạy trên web](#️-bản-chạy-trên-web)
+13. [An toàn và bảo mật](#-an-toàn-và-bảo-mật)
+14. [Giới hạn](#️-giới-hạn)
+15. [Tài liệu chi tiết](#-tài-liệu-chi-tiết)
+16. [Tuyên bố miễn trừ trách nhiệm](#️-tuyên-bố-miễn-trừ-trách-nhiệm)
 
 ---
 
@@ -194,6 +195,36 @@ OrderTempo/
 ```
 
 Thư mục tự sinh khi chạy, không đưa lên kho: `data/`, `data_mau/`, `logs/`, `bao_cao_*`, `.env`.
+
+---
+
+## 🗄️ Cấu Trúc Dữ Liệu
+
+Mọi dữ liệu lưu bằng SQLite, dấu thời gian theo giờ Việt Nam (`Asia/Ho_Chi_Minh`, UTC+7): cột `ts` dạng ISO 8601 có
+`+07:00`, cột `ts_ms` là mili-giây Unix. Mỗi tệp chỉ có một tiến trình ghi.
+
+| Tệp | Ghi bởi | Bảng chính | Nội dung |
+|---|---|---|---|
+| `data/YYYY-MM-DD.sqlite` | `thu_thap.py` | `quote`, `trade`, `idx`, `static`, `session`, `raw`, `event`, `meta` | Một phiên ghi trực tiếp: ảnh chụp giá và sổ lệnh 3 bước giá từng mã, khớp lệnh có chiều chủ động, chỉ số, tham chiếu/trần/sàn, trạng thái phiên, bản ghi gốc của API, sự kiện bộ ghi |
+| `data/ssi_lich_su.sqlite` | `cong_cu/tai_lich_su.py` | `nen_phut`, `nen_ngay`, `ngay_ma`, `ngay_chi_so`, `tran_san`, `su_kien`, `dm_ma` | Lịch sử 1 năm: nến 1 phút và nến ngày, tổng hợp ngày từng mã và chỉ số (khối ngoại, tự doanh, thỏa thuận), trần/sàn, sự kiện quyền, danh mục và ngành |
+| `data/tong_hop.sqlite` | `cong_cu/phan_tich.py` | `phien`, `phut`, `khung`, `ngay_ma`, `mau_c1`, `mo_hinh`, `kiem_chung` | Chất lượng từng phiên, chỉ số vi cấu trúc theo phút và khung 30 phút, mẫu huấn luyện, sổ đăng ký mô hình, kết quả kiểm chứng |
+| `data/mo_hinh/` | `cong_cu/phan_tich.py` | — | Mô hình đã huấn luyện và thẻ mô tả |
+| `data/ssi_phien/` | giao diện | như tệp phiên | Phiên dựng lại từ nến 1 phút cho các ngày không ghi trực tiếp (sổ lệnh ước tính, `meta.nguon = ssi_phut`) |
+| `data/nguoi_dung/<mã>/nhat_ky.sqlite` | giao diện | `phieu`, `lenh`, `khop`, `buoi_tap`, `vong`, `lenh_dk`, `ke_hoach`, `cai_dat` | Nhật ký luyện tập của một tài khoản: phiếu kiểm tra, lệnh ảo, khớp mô phỏng, lần tập, trọn vòng mua–bán, lệnh điều kiện |
+
+Trường chính của bảng `quote` (một dòng là một ảnh chụp một mã):
+
+| Nhóm | Trường |
+|---|---|
+| Thời gian, nguồn | `ts`, `ts_ms`, `symbol`, `session`, `src`: `ws` (WebSocket NEO), `rest_vn30`/`rest_hose` (REST NEO), `ssi_vn30`/`ssi_hose` (luồng SSI) |
+| Sổ lệnh 3 bước giá | `bid_price1..3`, `bid_vol1..3`, `ask_price1..3`, `ask_vol1..3`, `total_bid_qtty`, `total_ask_qtty` |
+| Khớp lệnh | `last_price`, `last_vol`, `total_vol`, `total_val`, `avg_price`, `open_price`, `high_price`, `low_price` |
+| Khối ngoại | `f_buy_vol`, `f_sell_vol`, `f_buy_val`, `f_sell_val`, `f_net_val`, `f_remain` |
+| Chất lượng | `avg_check` (giá bình quân nhất quán với lũy kế khớp), `partial` (tin chỉ gửi phần thay đổi, đã ghép với ảnh chụp trước) |
+
+Quy trình làm sạch (chuẩn hóa kiểu số, bỏ bản ghi trùng, đánh dấu thiếu trường, phát hiện mất kết nối và dữ liệu đến
+muộn, đối chiếu với tổng hợp ngày SSI) và báo cáo chất lượng từng phiên: [docs/3_phuong_phap.md](docs/3_phuong_phap.md),
+trang *Dữ liệu & kiểm chứng*.
 
 ---
 
@@ -379,7 +410,7 @@ Mọi tham số nằm trong `config/thong_so.json`; mỗi kết quả ghi kèm m
 | K8 | Tái lập | Chạy lại hai lần ra kết quả giống hệt |
 | K9 | Không nhìn trước | Phiếu kiểm tra giống hệt khi cắt bỏ dữ liệu sau thời điểm đặt |
 | K10 | An toàn | Mọi đường đặt lệnh thật bị chặn; không có mật khẩu, khóa, token, IP trong mã và báo cáo |
-| K11 | Đối chiếu NEO ↔ SSI | Khối lượng cả ngày lệch ≤ 0,5%, mở/cao/thấp trùng ở ≥ 95% mã-ngày |
+| K11 | Đối chiếu NEO ↔ SSI | Khối lượng cả ngày lệch ≤ 0,5%, mở/cao/thấp trùng ở ≥ 95% mã-ngày (chỉ các phiên ghi tới hết phiên; phiên dừng giữa chừng được liệt kê riêng) |
 | K12 | Chiều chủ động hai nguồn | Lee–Ready trên sổ lệnh NEO so với nhãn của luồng khớp lệnh SSI |
 | P1 | Phiếu báo trước chi phí | Lệnh đặt khi trục đỏ tốn hơn (Mann–Whitney một phía, ngoài mẫu) |
 

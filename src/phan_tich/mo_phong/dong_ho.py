@@ -259,12 +259,16 @@ class NguonNgay:
     def ts_dau_cuoi(self) -> tuple[int | None, int | None]:
         # theo rowid (id) thay vì MIN/MAX(ts_ms): không phải quét cả bảng mỗi giây khi file trong ngày đã rất lớn
         a = self.conn.execute("SELECT ts_ms FROM quote WHERE src!='eod' ORDER BY id LIMIT 1").fetchone()
-        b = self.conn.execute("SELECT MAX(ts_ms) FROM (SELECT ts_ms FROM quote WHERE src!='eod' ORDER BY id DESC "
-                              "LIMIT 2000)").fetchone()
-        b = b[0] if b else None
+        b = self.cuoi_ghi()
         if self._xong() and b:  # phiên đã xong: dữ liệu (bộ ghi + nến SSI + đóng cửa ATC) phủ tới hết phiên 15:00
             b = max(b, self._cuoi_ssi() or 0, ms_luc(self.ngay, time(15, 0)))
         return (a[0] if a else None), b
+
+    def cuoi_ghi(self) -> int | None:
+        """Giờ (ms) bản ghi cuối cùng trong tệp phiên, chưa tính phần nối từ nến SSI."""
+        b = self.conn.execute("SELECT MAX(ts_ms) FROM (SELECT ts_ms FROM quote WHERE src!='eod' ORDER BY id DESC "
+                              "LIMIT 2000)").fetchone()
+        return b[0] if b else None
 
     def _cuoi_ssi(self) -> int | None:
         """Hết nến 1 phút SSI cuối cùng của ngày (theo VNINDEX), ms; đệm theo lần đổi của kho lịch sử."""

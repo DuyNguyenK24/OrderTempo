@@ -32,8 +32,8 @@ MAU_CHE_DO = {DH.TRUC_TIEP: "#45d483", DH.CUOI_NGAY: "#9aa3b4", DH.PHAT_LAI: "#7
 TRANG_THAI_VN = {"CHO_HIEU_LUC": "Chờ hiệu lực", "DANG_CHO": "Đang chờ", "KHOP_MOT_PHAN": "Khớp một phần",
                  "KHOP_DU": "Khớp đủ", "DA_HUY": "Đã hủy", "HUY_TU_DONG": "Tự hủy", "HET_HAN": "Hết hạn"}
 CANH_BAO = "Chỉ đánh giá cách đặt lệnh trên lệnh ảo. Không phải khuyến nghị đầu tư."
-CHAN_TRANG = ("Mọi lệnh trong hệ thống là lệnh ảo, không gửi đến sàn, không dùng tiền thật. "
-              "Không phải khuyến nghị đầu tư.")
+CHAN_TRANG = ("Công cụ phân tích học thuật, không phải khuyến nghị đầu tư. Mọi lệnh trong hệ thống là lệnh ảo, không "
+              "gửi đến sàn, không dùng tiền thật.")
 
 
 # ---------------------------------------------------------------- định dạng

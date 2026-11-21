@@ -1397,3 +1397,33 @@ def test_ket_nhat_ky_ma_hoa_rieng_tung_tai_khoan(tmp_path, monkeypatch):
     assert sqlite3.connect(b).execute("SELECT COUNT(*) FROM buoi").fetchone() == (2,)
     monkeypatch.delenv("NHAT_KY_KHOA")
     assert KET.dong_bo(ma, a) == "tat"
+
+
+def test_k11_bo_anh_truoc_phien_va_phien_ghi_do_dang(monkeypatch):
+    """K11: ảnh chụp trước 09:00 (số phiên trước) không được tính; phiên bộ ghi dừng trước 14:45 bị bỏ và ghi tên."""
+    from datetime import date, time
+    import pandas as pd
+    from src.du_lieu import lich_su as LS
+    from src.du_lieu import reader as R
+    from src.phan_tich import kiem_chung as KC
+    from src.phan_tich.mo_phong.dong_ho import ms_luc
+    d1, d2 = date(2026, 11, 4), date(2026, 11, 20)
+
+    def anh(d, gio, kl):
+        return {"symbol": "ACB", "ts_ms": ms_luc(d, gio), "total_vol": kl, "total_val": kl * 25.0,
+                "open_price": 25.0, "high_price": 26.0, "low_price": 24.0}
+    quote = {d1: pd.DataFrame([anh(d1, time(1, 11), 9_999_999), anh(d1, time(14, 50), 1000)]),
+             d2: pd.DataFrame([anh(d2, time(13, 21), 400)])}
+    ssi = pd.DataFrame([{"symbol": "ACB", "kl_khop": 1000, "gt_khop": 25000.0, "mo": 25.0, "cao": 26.0, "thap": 24.0}])
+
+    class _C:
+        def __init__(self, d): self.d = d
+        def close(self): pass
+    monkeypatch.setattr(LS, "co_lich_su", lambda *a: True)
+    monkeypatch.setattr(LS, "ngay_ma", lambda **k: ssi)
+    monkeypatch.setattr(R, "danh_sach_ngay", lambda *a: [d1, d2])
+    monkeypatch.setattr(R, "mo", lambda d, *a: _C(d))
+    monkeypatch.setattr(R, "doc_quote", lambda c: quote[c.d])
+    kq = KC.k11_neo_ssi()
+    assert kq["ket_qua"] == "DAT" and kq["chi_tiet"]["so_ma_ngay"] == 1
+    assert kq["chi_tiet"]["phien_bo"] == ["20/11 (bộ ghi dừng 13:21)"] and "20/11" in kq["tom_tat"]

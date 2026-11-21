@@ -161,7 +161,8 @@ def hien(ctx, dn) -> None:
         "<div><div class='ten'>OrderTempo · Master the Rhythm of Execution</div>"
         "<h1>Luyện cách đặt lệnh, trước khi đặt bằng tiền thật.</h1>"
         "<p class='dan'>Sàn tập đặt lệnh trên dữ liệu thật của HOSE. Mỗi lệnh ảo được kiểm tra trước khi đặt, khớp theo "
-        "đúng luật sàn, rồi được đo xem cách đặt đó tốn của bạn bao nhiêu.</p>"
+        "đúng luật sàn, rồi được đo xem cách đặt đó tốn của bạn bao nhiêu. Dành cho nhà đầu tư cá nhân muốn rèn kỷ "
+        "luật đặt lệnh, người mới cần nơi tập không mất tiền, giảng viên và môi giới cần minh họa chi phí thực hiện.</p>"
         f"<div class='gt-nut'>{lien(san, 'Mở sàn mô phỏng', 'chinh')}{lien(chu, 'Xem bảng giá')}</div></div>"
         f"<div>{_phieu()}</div></section>"
         # ---- dải thông số
