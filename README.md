@@ -7,7 +7,7 @@
 ![Data](https://img.shields.io/badge/D%E1%BB%AF%20li%E1%BB%87u-NEO%20API%20%C2%B7%20SSI%20FastConnect-0A7E8C)
 ![Market](https://img.shields.io/badge/S%C3%A0n-HOSE-1F6FEB)
 ![Orders](https://img.shields.io/badge/L%E1%BB%87nh-100%25%20%E1%BA%A3o%2C%20kh%C3%B4ng%20ti%E1%BB%81n%20th%E1%BA%ADt-2EA043)
-![Tests](https://img.shields.io/badge/Ki%E1%BB%83m%20th%E1%BB%AD-164%20passed-2EA043)
+![Tests](https://img.shields.io/badge/Ki%E1%BB%83m%20th%E1%BB%AD-165%20passed-2EA043)
 ![Deploy](https://img.shields.io/badge/Deploy-Streamlit%20Cloud-FF4B4B)
 
 **🌐 Dùng ngay trên web:** <https://ordertempo-rzjnkrc8bt4hzcrmltihha.streamlit.app/>
