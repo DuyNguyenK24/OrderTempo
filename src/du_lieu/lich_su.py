@@ -395,10 +395,6 @@ def tran_san(symbol: str, ngay: str, thu_muc: Path | None = None) -> dict | None
     return d.iloc[0].to_dict() if len(d) else None
 
 
-def co_tran_san(thu_muc: Path | None = None) -> bool:
-    return bool(len(_doc("SELECT 1 FROM tran_san LIMIT 1", thu_muc=thu_muc)))
-
-
 def tran_san_ngay(ngay: str, thu_muc: Path | None = None) -> pd.DataFrame:
     """Trần/sàn/tham chiếu mọi mã của một ngày (masterdata SSI), chỉ mục = mã."""
     return _doc("SELECT * FROM tran_san WHERE ngay=?", (ngay,), COT["tran_san"], thu_muc).set_index("symbol")
@@ -525,6 +521,17 @@ def bang_ngay(ngay: str, thu_muc: Path | None = None) -> pd.DataFrame:
                 thu_muc=thu_muc)
 
 
+def do_rong_ro_ngay(ngay: str, ro: list, thu_muc: Path | None = None) -> dict | None:
+    """Độ rộng cuối ngày của một rổ, tự đếm từ giá đóng cửa và trần/sàn của từng mã trong rổ."""
+    b = bang_ngay(ngay, thu_muc)
+    b = b[b["symbol"].isin(ro) & b["dong"].notna() & b["tc"].notna()]
+    if len(b) < VN30_MIN:
+        return None
+    d = b["dong"] - b["tc"]
+    return {"so_tang": int((d > 0).sum()), "so_giam": int((d < 0).sum()), "so_dung": int((d == 0).sum()),
+            "so_tran": int((b["dong"] >= b["tran"]).sum()), "so_san": int((b["dong"] <= b["san"]).sum())}
+
+
 def chi_so_trong_ngay(ma: str, ngay: str, thu_muc: Path | None = None) -> pd.DataFrame:
     """Chỉ số trong ngày theo phút, cùng dạng bảng `idx` của file ngày NEO (để dùng lại biểu đồ chỉ số)."""
     n = nen_phut(ma, ngay, ngay, thu_muc)
@@ -537,7 +544,11 @@ def chi_so_trong_ngay(ma: str, ngay: str, thu_muc: Path | None = None) -> pd.Dat
     out = pd.DataFrame({"ts_ms": ms, "value": n["c"], "change": n["c"] - tc,
                         "total_vol": n["v"].cumsum()})
     if len(cs):
-        r = cs.iloc[0]
+        r = cs.iloc[0].copy()
+        tong = sum(int(r[k] or 0) for k in ("so_tang", "so_giam", "so_dung"))
+        if ma == "VN30" and not 0 < tong <= 40:     # SSI trả 0 (hoặc số toàn sàn) cho rổ VN30: tự đếm trong rổ
+            for k, v in (do_rong_ro_ngay(ngay, vn30(thu_muc), thu_muc) or {}).items():
+                r[k] = v
         out.loc[out.index[-1], ["pct_change", "total_val", "advances", "declines", "no_change", "ceiling_count",
                                 "floor_count"]] = [r["thay_doi_pct"], r["gt_khop"], r["so_tang"], r["so_giam"],
                                                    r["so_dung"], r["so_tran"], r["so_san"]]

@@ -1238,3 +1238,24 @@ def test_lan_dau_may_trong(tmp_path, monkeypatch):
     monkeypatch.setenv("NEO_DATA_DIR", str(tmp_path))
     assert CH.data_dir() == tmp_path
     assert TD.lan_dau()
+
+
+def test_do_rong_vn30_cuoi_ngay_tu_dem(tmp_path):
+    """SSI trả 0 tăng/giảm/đứng cho VN30: thẻ chỉ số trang chủ (bản chạy mạng) tự đếm trong rổ từ giá đóng cửa."""
+    import json
+
+    from src.du_lieu import lich_su as LS
+    ngay = "2026-11-20"
+    kho = LS.KhoLichSu(tmp_path)
+    kho.conn.execute("INSERT OR REPLACE INTO meta VALUES ('vn30', ?)", (json.dumps(["AAA", "BBB", "CCC"]),))
+    kho.conn.commit()
+    # đóng cửa/thay đổi: AAA +500 (chạm trần 10.700), BBB −200, CCC đứng giá
+    kho.ghi("ngay_ma", [(s, ngay, None, None, None, d, None, ch) + (None,) * 15
+                        for s, d, ch in (("AAA", 10700, 700), ("BBB", 9800, -200), ("CCC", 10000, 0))])
+    kho.ghi("tran_san", [(s, ngay, "HOSE", 10700, 9300, 10000) for s in ("AAA", "BBB", "CCC")])
+    kho.ghi("ngay_chi_so", [("VN30", ngay, 1786.84, -1.67, -0.09, 2e8, 6e12) + (None,) * 2 + (0, 0, 0, 0, 0)
+                            + (None,) * 8])
+    kho.ghi("nen_phut", [("VN30", f"{ngay} 09:15", ngay, 1, 1, 1, 1788.0, 10)])
+    kho.dong()
+    r = LS.chi_so_trong_ngay("VN30", ngay, tmp_path).iloc[-1]
+    assert (r["advances"], r["declines"], r["no_change"], r["ceiling_count"], r["floor_count"]) == (1, 1, 1, 1, 0)

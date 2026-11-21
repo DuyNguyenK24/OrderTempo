@@ -208,9 +208,11 @@ def lan_dau() -> bool:
     from src.du_lieu import reader as R
     if _gia_lap() or R.danh_sach_ngay():
         return False
-    if LS.ngay_moi_nhat() is None:
+    moi = LS.ngay_moi_nhat()
+    if moi is None:
         return True
-    return dang_tai_lich_su() and not LS.co_tran_san()
+    # trần/sàn tải theo cửa sổ 30 ngày từ cũ tới mới: chờ tới khi có cả ngày mới nhất
+    return dang_tai_lich_su() and not len(LS.tran_san_ngay(moi.isoformat()))
 
 
 # Bước của lượt tải lịch sử đầu tiên, nhận ra từ dòng tiến độ mới nhất trong nhật ký (src/thu_thap/tai_lich_su.py).
