@@ -1,0 +1,243 @@
+{
+  "mo_ta": "Moi tham so dieu chinh duoc cua he thong. Xem dac ta muc 19.3.",
+  "chat_luong": {
+    "dat_uptime_pct": 95,
+    "dat_loi_pct": 1,
+    "ma_toi_thieu_phut_pct": 80
+  },
+  "luoi": {
+    "giay_vn30": 5,
+    "giay_khac": 10,
+    "cu_toi_da_giay": 60
+  },
+  "khung": [
+    {
+      "ma": "K1",
+      "tu": "09:15",
+      "den": "09:45"
+    },
+    {
+      "ma": "K2",
+      "tu": "09:45",
+      "den": "10:15"
+    },
+    {
+      "ma": "K3",
+      "tu": "10:15",
+      "den": "10:45"
+    },
+    {
+      "ma": "K4",
+      "tu": "10:45",
+      "den": "11:15"
+    },
+    {
+      "ma": "K5",
+      "tu": "11:15",
+      "den": "11:30"
+    },
+    {
+      "ma": "K6",
+      "tu": "13:00",
+      "den": "13:30"
+    },
+    {
+      "ma": "K7",
+      "tu": "13:30",
+      "den": "14:00"
+    },
+    {
+      "ma": "K8",
+      "tu": "14:00",
+      "den": "14:30"
+    }
+  ],
+  "moc": {
+    "m1_so_phien": 10,
+    "m1_toi_thieu_phien": 5,
+    "m1_toi_thieu_mau": 60,
+    "m2_toi_thieu_phut": 15,
+    "m3_toi_thieu_ma": 20
+  },
+  "mau": {
+    "vang_tu": 75,
+    "do_tu": 90
+  },
+  "phieu": {
+    "r2_nguong": [
+      0.2,
+      0.5,
+      1.0
+    ],
+    "r2_diem": [
+      0,
+      75,
+      90,
+      100
+    ],
+    "r5_buoc_sat": 3,
+    "r6_phut_truoc_nghi": 5
+  },
+  "khop": {
+    "do_tre_anh": 1,
+    "canh_bao_lenh_lon_pct": 20,
+    "khoang_trong_giay": 60
+  },
+  "chi_phi": {
+    "phi_mac_dinh_pct": 0.15,
+    "thue_ban_pct": 0.1,
+    "beta": 1.0
+  },
+  "huan_luyen": {
+    "toi_thieu_lenh": 10,
+    "nguong_truc_pct": 30,
+    "toi_thieu_bang_chung": 3,
+    "toi_da_nhan_xet": 3,
+    "duoi_gia_pct_5p": 0.3
+  },
+  "du_bao": {
+    "toi_thieu_phien": 8,
+    "ty_le_huan_luyen": 0.7,
+    "toi_thieu_phien_kiem_tra": 3,
+    "c1_buoc_phut": 10,
+    "c1_gia_tri": 100000000,
+    "c1_k": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "c1_h_phut": [
+      5,
+      15,
+      30
+    ],
+    "c2_so_thoi_diem": 20,
+    "c2_cho_phut": 15,
+    "c2_so_lenh_con": 4,
+    "c2_cach_phut": 5,
+    "b2_k_co": [
+      1,
+      2,
+      4
+    ]
+  },
+  "giao_dien": {
+    "lam_moi_giay": 1,
+    "lam_moi_bang_gia_giay": 0.5,
+    "canh_bao_tre_giay": 30,
+    "toc_do_phat_lai": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "du_lieu_cham_giay": 60
+  },
+  "mo_phong": {
+    "_ghi_chu": "Sàn mô phỏng: vốn ảo (đồng) chỉ để ước lượng, không phải tiền thật",
+    "von_ao": [
+      100000000,
+      500000000,
+      1000000000,
+      5000000000
+    ],
+    "von_mac_dinh": 500000000,
+    "cp_san_moi_ma": 10000,
+    "nguong_radar": {
+      "mac_dinh": [
+        75,
+        90
+      ],
+      "nhay_hon": [
+        70,
+        85
+      ],
+      "it_hon": [
+        80,
+        95
+      ]
+    },
+    "ngung_ghi_dong_ho_giay": 20
+  },
+  "tien_trien": {
+    "_ghi_chu": "Chỉ kết luận sự thay đổi khi đủ số lần tập, đủ dài và đổi đủ lớn",
+    "toi_thieu_buoi": 6,
+    "nguong_doi_diem": 15,
+    "toi_thieu_lenh_buoi": 3,
+    "khau_vi_muc": [
+      30,
+      50,
+      70
+    ]
+  },
+  "rui_ro": {
+    "_ghi_chu": "Rủi ro danh mục ảo (src/phan_tich/mo_phong/rui_ro.py): VaR/ES lịch sử 1 ngày, thời gian thanh lý theo tỷ lệ tham gia ADV",
+    "var_muc_pct": 95,
+    "var_so_phien": 250,
+    "var_toi_thieu_phien": 60,
+    "adv_so_phien": 20,
+    "ty_le_tham_gia_pct": 20
+  },
+  "phan_bo": {
+    "_ghi_chu": "Chia mua / chia bán: nhà đầu tư chuyên nghiệp không dồn toàn bộ vốn (all-in) vào một lệnh mà chia 3–5 lần. Ngưỡng tính theo % tổng tài sản ảo lúc đặt.",
+    "canh_bao_mua_pct_tai_san": 50,
+    "lenh_lon_pct_tai_san": 30,
+    "ban_het_pct_co_phieu": 90,
+    "ban_het_toi_thieu_pct_tai_san": 15,
+    "chia_tot_lan_lon_nhat_pct": 60,
+    "so_lan_goi_y": "3–5"
+  },
+  "lich_su": {
+    "_ghi_chu": "Lịch sử SSI (tai_lich_su.py): nến phút tối đa 1 năm theo tài liệu SSI",
+    "lan_dau_ngay": 365,
+    "so_nam_nen_ngay": 3,
+    "chi_so": [
+      "VNINDEX",
+      "VN30"
+    ],
+    "cua_so_phut_ngay": 7,
+    "phut_toan_san_ngay": 30,
+    "chi_so_phu": [
+      "HNX30",
+      "VNXALL",
+      "HNXIndex",
+      "HNXUpcomIndex"
+    ],
+    "chi_so_phu_ngay": 30
+  },
+  "boi_canh": {
+    "_ghi_chu": "So với chính mã đó trong quá khứ (nến phút SSI, không dùng ngày đang xét)",
+    "so_ngay_so_sanh": 20,
+    "so_ngay_cham": 120,
+    "cua_so_gio_phut": 30,
+    "phut_cham": [
+      15,
+      30,
+      60
+    ],
+    "khung_phut": 15,
+    "nguong_cao": 1.8,
+    "nguong_thap": 0.5,
+    "toi_thieu_ngay": 5
+  },
+  "ke_hoach": {
+    "_ghi_chu": "Phòng tập lệnh điều kiện ảo: chỉ mô phỏng trên nến phút SSI, không gửi lệnh điều kiện thật",
+    "von_mac_dinh": 100000000,
+    "rui_ro_toi_da_pct_von": 2,
+    "rr_toi_thieu": 1.5,
+    "sl_hep_atr": 0.5,
+    "sl_rong_atr": 3,
+    "truot_gia_buoc": 1,
+    "han_mac_dinh_phien": 20,
+    "phuong_an_sl_pct": [
+      3,
+      5,
+      7
+    ],
+    "phuong_an_trailing_pct": 5,
+    "phuong_an_tp_pct": 10,
+    "so_diem_vao_kiem_dinh": 80,
+    "chot_loi_non_r": 1.0
+  }
+}

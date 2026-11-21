@@ -1,0 +1,26 @@
+# Secrets: never commit (mọi biến thể .env, trừ tệp mẫu không chứa giá trị)
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Generated data, logs, reports
+data/
+logs/
+bao_cao_chat_luong/
+ket_qua_kiem_thu/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+__pycache__/
+.pytest_cache/
+.venv/
+data_mau/
+data_*/
+*.rar
+*.zip
+xuat/
+bao_cao_kiem_chung/
+mo_hinh/
+.streamlit/secrets.toml

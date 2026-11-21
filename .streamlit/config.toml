@@ -1,0 +1,23 @@
+# Địa chỉ máy chủ không khóa ở đây: trên máy cá nhân, windows/mo_giao_dien*.bat tự chạy với --server.address localhost
+# (không mở ra mạng LAN); trên Streamlit Community Cloud, nền tảng tự đặt địa chỉ và cổng.
+
+# Tắt bộ nhớ đệm tin nhắn của Streamlit: các phần tự làm mới 0,5–3 giây làm trình duyệt xóa tin đã đệm trong khi máy
+# chủ vẫn gửi "tham chiếu" tới tin đó -> lỗi "Cached ForwardMsg MISS". Chạy trên máy mình nên gửi đủ cũng không chậm.
+[global]
+minCachedMessageSize = 1e12
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+# Giao diện tối, nền đen sâu (như bảng điện CTCK), nhấn xanh dương. Chỉ dùng các khóa có ở mọi bản Streamlit >= 1.50;
+# phông chữ (Inter) và các màu còn lại nằm trong CSS ở src/giao_dien/khung.py.
+[theme]
+base = "dark"
+primaryColor = "#3b78f0"
+backgroundColor = "#050608"
+secondaryBackgroundColor = "#0e1116"
+textColor = "#e9ecf2"
+font = "Inter, sans-serif"

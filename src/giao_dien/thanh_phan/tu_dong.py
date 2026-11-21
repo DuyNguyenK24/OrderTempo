@@ -1,0 +1,290 @@
+"""
+TỰ LẤY DỮ LIỆU KHI MỞ GIAO DIỆN — không cần chạy tay trước.
+
+Giao diện không tự gọi API (giữ nguyên kiến trúc: mỗi file dữ liệu chỉ một tiến trình ghi). Thay vào đó, khi mở trang nó
+khởi động đúng tiến trình ghi dữ liệu ở chế độ nền, nếu cần và nếu chưa có tiến trình nào đang chạy:
+
+  - Lịch sử SSI cũ hơn phiên giao dịch gần nhất đã kết thúc -> chạy cong_cu/tai_lich_su.py (nến phút HÔM NAY trước,
+    rồi mới bù phần lịch sử còn thiếu).
+  - Đang trong phiên (09:00–15:05) -> cứ 5 phút lấy lại nến 1 phút hôm nay từ SSI (tai_lich_su.py --hom-nay), nên mở
+    giao diện lúc nào cũng thấy diễn biến từ 09:00, kể cả khi bộ thu thập NEO bật muộn.
+  - Đang trong giờ thu thập (08:55–15:05 ngày giao dịch), bộ thu thập chưa chạy -> chạy thu_thap.py: có tài khoản NEO
+    thì ghi từ NEO, không có (hoặc NEO từ chối) thì ghi trực tiếp từ SSI. Không cần ai đăng nhập: bảng giá luôn trực
+    tiếp miễn là .env có khóa SSI hoặc tài khoản NEO. (Máy có lịch Windows 08:45 thì lịch vẫn là cách chính.)
+
+Không bao giờ chạy với thư mục dữ liệu GIẢ LẬP. Nhật ký tiến trình nền: logs/tu_dong_*.log.
+"""
+
+import os
+import subprocess
+import sys
+import time
+from datetime import date, datetime, timedelta
+from datetime import time as gio
+
+import streamlit as st
+
+from src import cau_hinh as CH
+from src.du_lieu import lich_su as LS
+from src.ket_noi.ssi.config import load_ssi_settings
+from src.thu_thap import khoa as K
+
+
+def ngay_can_co(now: datetime) -> date:
+    """Phiên gần nhất mà SSI đã có số liệu cuối ngày (sau 15:10 thì tính cả hôm nay)."""
+    d = now.date() if now.time() >= gio(15, 10) else now.date() - timedelta(days=1)
+    while not CH.la_ngay_giao_dich(d):
+        d -= timedelta(days=1)
+    return d
+
+
+def _gia_lap() -> bool:
+    return (CH.data_dir() / "DU_LIEU_GIA_LAP.txt").exists() or (LS.co_lich_su() and LS.la_gia_lap())
+
+
+def _co_neo() -> bool:
+    try:
+        from dotenv import dotenv_values
+        v = dotenv_values(CH.ROOT / ".env")
+    except Exception:  # noqa: BLE001
+        v = {}
+    return bool((v.get("NEO_USERNAME") or os.getenv("NEO_USERNAME")) and (v.get("NEO_PASSWORD") or os.getenv("NEO_PASSWORD")))
+
+
+@st.cache_resource(show_spinner=False)
+def _lan_thu() -> dict:
+    return {}
+
+
+def _chay_nen(ten: str, lenh: list[str]) -> None:
+    log = CH.ROOT / "logs"
+    log.mkdir(exist_ok=True)
+    with open(log / f"tu_dong_{ten}.log", "a", encoding="utf-8") as f:
+        f.write(f"\n--- {datetime.now(CH.VN_TZ):%Y-%m-%d %H:%M:%S} giao diện khởi động {ten} ---\n")
+        f.flush()
+        _lan_thu()[ten] = (time.time(), subprocess.Popen([sys.executable, *lenh], cwd=str(CH.ROOT), stdout=f,
+                                                         stderr=subprocess.STDOUT))
+
+
+def _vua_thu(ten: str, phut: float = 10) -> bool:
+    x = _lan_thu().get(ten)
+    return bool(x) and (x[1].poll() is None or time.time() - x[0] < phut * 60)
+
+
+def _can_cuoi_ngay(now: datetime) -> bool:
+    """Còn phải hỏi SSI số cuối ngày hôm nay: chưa đủ tổng hợp từng mã hoặc chưa có tổng hợp chỉ số. Thôi sau 19:00
+    (SSI có ngày công bố muộn hoặc không trả tự doanh; trang sẽ ghi "chưa có" thay vì hỏi mãi)."""
+    ngay = now.date().isoformat()
+    return now.time() < gio(19, 0) and not (LS.nn_du(ngay) and LS.co_chi_so_ngay(ngay, can_tu_doanh=True))
+
+
+def khoi_dong() -> None:
+    """Gọi mỗi lần chạy app.py; chỉ khởi động tiến trình khi thật sự cần (và không lặp lại trong 10 phút)."""
+    if _gia_lap():
+        return
+    now = datetime.now(CH.VN_TZ)
+    thu = CH.data_dir()
+    trong_gio = CH.la_ngay_giao_dich(now.date()) and gio(8, 55) <= now.time() < gio(15, 5)
+    sau_phien = CH.la_ngay_giao_dich(now.date()) and now.time() >= gio(15, 0)
+    from src.thu_thap.tai_lich_su import phien_da_xong
+    ngx = phien_da_xong(now)        # phiên gần nhất đã kết thúc (mở máy ngoài giờ, cuối tuần: phiên vừa rồi)
+    can_cn = _can_cuoi_ngay(now) if sau_phien else \
+        not (LS.nn_du(ngx.isoformat()) and LS.co_chi_so_ngay(ngx.isoformat(), can_tu_doanh=True))
+    if load_ssi_settings().co_khoa and LS.co_lich_su() and LS.ngay_moi_nhat() is not None and can_cn \
+            and not K.dang_chay(thu, "ssi_cuoi_ngay", 120) and not _vua_thu("ssi_cuoi_ngay", 3 if sau_phien else 10):
+        # hết phiên (hoặc mở máy sau đó): lấy ngay khối ngoại, tự doanh, thỏa thuận của phiên vừa xong
+        _chay_nen("ssi_cuoi_ngay", [str(CH.ROOT / "cong_cu" / "tai_lich_su.py"), "--cuoi-ngay"])
+    pc = LS.phut_cuoi("VNINDEX", ngx.isoformat()) if LS.co_lich_su() else None
+    if load_ssi_settings().co_khoa and LS.co_lich_su() and not trong_gio and (pc is None or pc < "14:29") \
+            and not K.dang_chay(thu, "ssi_hom_nay", 300) and not _vua_thu("ssi_hom_nay", 10):
+        # bộ ghi tắt giữa phiên rồi mở lại ngoài giờ: bù nến 1 phút của phiên vừa rồi (biểu đồ, bảng giá)
+        _chay_nen("ssi_hom_nay", [str(CH.ROOT / "cong_cu" / "tai_lich_su.py"), "--hom-nay"])
+    if load_ssi_settings().co_khoa and LS.co_lich_su() and not LS.co_ro_vn30() and not _vua_thu("ssi_ro_vn30"):
+        _chay_nen("ssi_ro_vn30", [str(CH.ROOT / "cong_cu" / "tai_lich_su.py"), "--ro-vn30"])
+    if load_ssi_settings().co_khoa and not K.dang_chay(thu, "tai_lich_su", 300) and not _vua_thu("tai_lich_su"):
+        moi = LS.ngay_moi_nhat()
+        if moi is None or moi < ngay_can_co(now):
+            _chay_nen("tai_lich_su", [str(CH.ROOT / "cong_cu" / "tai_lich_su.py")])
+        elif trong_gio and now.time() >= gio(9, 0) and not K.dang_chay(thu, "ssi_hom_nay", 300) \
+                and not _vua_thu("ssi_hom_nay", 5):
+            _chay_nen("ssi_hom_nay", [str(CH.ROOT / "cong_cu" / "tai_lich_su.py"), "--hom-nay"])
+    if trong_gio and (_co_neo() or load_ssi_settings().co_khoa) and not K.dang_chay(thu, "thu_thap") \
+            and not _vua_thu("thu_thap"):
+        _chay_nen("thu_thap", [str(CH.ROOT / "thu_thap.py")])
+    if not trong_gio and not _vua_thu("phan_tich", 60):
+        co = _can_phan_tich(str(thu))
+        if co:      # ngoài giờ: tổng hợp phiên còn thiếu, huấn luyện mô hình, chạy kiểm chứng (vài phút, chạy nền)
+            _chay_nen("phan_tich", [str(CH.ROOT / "cong_cu" / "phan_tich.py"), *co])
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def _can_phan_tich(_thu: str) -> list[str]:
+    """Cờ cho cong_cu/phan_tich.py: --cap-nhat (có ngày ghi chưa tổng hợp), --huan-luyen (đủ phiên đạt mà chưa có mô
+    hình), --kiem-chung (chưa chạy lần nào, có phiên mới tổng hợp, hoặc vừa cài bản mã nguồn mới hơn lần chạy gần
+    nhất — để kết quả kiểm chứng luôn ứng với đúng phiên bản đang chạy)."""
+    import sqlite3
+    from src.du_lieu import reader as R
+    ngay = {d.isoformat() for d in R.danh_sach_ngay()}
+    p = CH.tong_hop_path()
+    if not ngay:
+        return []
+    if not p.exists():
+        return ["--cap-nhat", "--kiem-chung"]
+    try:
+        c = sqlite3.connect(f"file:{p.as_posix()}?mode=ro", uri=True)
+        try:
+            phien = {r[0]: r[1] for r in c.execute("SELECT ngay, trang_thai FROM phien")}
+            moi = c.execute("SELECT MAX(cap_nhat_luc) FROM phien").fetchone()[0]
+            kc = c.execute("SELECT MAX(luc) FROM kiem_chung").fetchone()[0]
+            mh = c.execute("SELECT COUNT(*) FROM mo_hinh").fetchone()[0]
+        finally:
+            c.close()
+    except sqlite3.Error:
+        return ["--cap-nhat", "--kiem-chung"]
+    co = []
+    if ngay - set(phien):
+        co.append("--cap-nhat")
+    if not mh and sum(v == "DAT" for v in phien.values()) >= CH.tham_so("du_bao", "toi_thieu_phien"):
+        co.append("--huan-luyen")
+    if co or not kc or (moi and str(moi) > str(kc)) or _ma_moi_hon(kc):
+        co.append("--kiem-chung")
+    return co
+
+
+def _ma_moi_hon(luc_iso: str) -> bool:
+    """Có tệp .py nào trong src/ sửa sau thời điểm `luc_iso` (vd vừa giải nén bản cập nhật)."""
+    try:
+        moc = datetime.fromisoformat(str(luc_iso)).timestamp()
+    except ValueError:
+        return False
+    return any(f.stat().st_mtime > moc for f in (CH.ROOT / "src").rglob("*.py"))
+
+
+def dang_phan_tich() -> bool:
+    """Tiến trình nền tổng hợp phiên / kiểm chứng (do trang này bật) còn đang chạy."""
+    x = _lan_thu().get("phan_tich")
+    return bool(x) and x[1].poll() is None
+
+
+def tai_ma(symbol: str) -> str:
+    """Mở một mã chưa có nến ngày trong lịch sử: tự tải riêng mã đó từ SSI ở chế độ nền.
+    Trả 'dang_tai' (đang/vừa khởi động), 'khong_khoa' (chưa có khóa SSI), 'gia_lap' hoặc 'that_bai' (đã thử, vẫn trống)."""
+    if _gia_lap():
+        return "gia_lap"
+    if not load_ssi_settings().co_khoa:
+        return "khong_khoa"
+    ten = f"ssi_ma_{symbol}"
+    x = _lan_thu().get(ten)
+    if x and x[1].poll() is None:
+        return "dang_tai"
+    if x:                                  # đã chạy xong lần trước mà vẫn chưa có dữ liệu
+        return "that_bai" if time.time() - x[0] < 600 else _bat_tai(ten, symbol)
+    return _bat_tai(ten, symbol)
+
+
+def _bat_tai(ten: str, symbol: str) -> str:
+    _chay_nen(ten, [str(CH.ROOT / "cong_cu" / "tai_lich_su.py"), "--ma", symbol])
+    return "dang_tai"
+
+
+def _esc(x: str) -> str:
+    import html
+    return html.escape(x, quote=False)
+
+
+def dang_bu() -> bool:
+    """Tiến trình nền bù nến 1 phút hoặc số cuối ngày (do trang này bật) còn đang chạy."""
+    return any(x[1].poll() is None for t, x in _lan_thu().items() if t in ("ssi_hom_nay", "ssi_cuoi_ngay"))
+
+
+def dang_tai_lich_su() -> bool:
+    return K.dang_chay(CH.data_dir(), "tai_lich_su", 300)
+
+
+def ly_do_chua_truc_tiep(now: datetime | None = None) -> str:
+    """Một câu giải thích vì sao đang giờ khớp lệnh mà chưa có dữ liệu trực tiếp, đọc từ nhật ký bộ thu thập hôm nay.
+    Chỉ lấy câu thông báo của chương trình (không in .env, không in mật khẩu/token: nhật ký không ghi những thứ đó)."""
+    now = now or datetime.now(CH.VN_TZ)
+    thu = CH.data_dir()
+    if not (_co_neo() or load_ssi_settings().co_khoa):
+        return "Máy chưa có tài khoản NEO hoặc khóa SSI trong .env nên không có nguồn dữ liệu trực tiếp."
+    if K.dang_chay(thu, "thu_thap"):
+        return ("Bộ thu thập đang chạy nhưng chưa ghi được dữ liệu hôm nay (đang đăng nhập hoặc chờ máy chủ trả lời). "
+                "Trang tự chuyển sang trực tiếp khi có dữ liệu.")
+    loi = None
+    for f in (CH.ROOT / "logs" / "tu_dong_thu_thap.log", CH.ROOT / "logs" / f"thu_thap_{now:%Y-%m-%d}.log"):
+        try:
+            dong = f.read_text(encoding="utf-8", errors="replace").splitlines()[-300:]
+        except OSError:
+            continue
+        dau = [i for i, d in enumerate(dong) if d.startswith(f"--- {now:%Y-%m-%d}")]
+        if f.name == "tu_dong_thu_thap.log":         # tệp ghi nối nhiều ngày: chỉ xét lần chạy hôm nay
+            dong = dong[dau[-1]:] if dau else []
+        x = [d for d in dong if any(k in d for k in ("WARNING", "ERROR", "Error:", "Exception", "SystemExit"))]
+        if x:
+            loi = x[-1].split(" | ")[-1].strip()[:220]
+            break
+    if loi:
+        return f"Bộ thu thập đã dừng. Lỗi gần nhất trong nhật ký: «{loi}». Trang sẽ thử chạy lại sau ít phút."
+    return ("Bộ thu thập chưa chạy hôm nay (lịch Windows 08:45 không chạy hoặc máy vừa bật). "
+            "Trang đang tự khởi động bộ thu thập.")
+
+
+def bang_tin(ctx=None) -> None:
+    """Đang tải lịch sử SSI thì lặng lẽ theo dõi, tải xong tự làm mới trang (không hiện thông báo); đang giờ khớp lệnh mà chưa có dữ liệu trực
+    tiếp thì cứ 20 giây thử bật lại bộ thu thập, nói rõ lý do và tự chuyển sang trực tiếp khi có dữ liệu."""
+    if ctx is not None and not st.session_state.get("san"):
+        from src.giao_dien.thanh_phan.khung import tinh_trang_phien
+        from src.phan_tich.mo_phong import dong_ho as DH
+        if ctx.che_do != DH.TRUC_TIEP and tinh_trang_phien(DH.bay_gio_thuc())[1] and not _gia_lap():
+            @st.fragment(run_every=20)
+            def cho_truc_tiep():
+                # trang mở từ trước khi có dữ liệu (hoặc bộ thu thập chết giữa phiên): không có lượt chạy lại nào
+                # khác gọi khoi_dong() nên phải tự thử lại ở đây
+                khoi_dong()
+                if DH.nhan_biet_che_do()[0] == DH.TRUC_TIEP:
+                    st.rerun(scope="app")
+                st.markdown("<div class='kl-banner'><span class='kl-cham' style='background:#f2c94c'></span>"
+                            f"<b>Chưa có dữ liệu trực tiếp.</b> {_esc(ly_do_chua_truc_tiep())} Trong lúc chờ, bảng "
+                            "dưới đây là phiên gần nhất đã lưu.</div>", unsafe_allow_html=True)
+            cho_truc_tiep()
+    now = datetime.now(CH.VN_TZ)
+    if ctx is not None and not _gia_lap() and load_ssi_settings().co_khoa and CH.la_ngay_giao_dich(now.date()) \
+            and now.time() >= gio(15, 0) and _can_cuoi_ngay(now):
+        @st.fragment(run_every=60)
+        def cho_cuoi_ngay():
+            # không hiện gì: thử lấy khối ngoại/tự doanh hôm nay, có rồi thì làm mới trang
+            khoi_dong()
+            if not _can_cuoi_ngay(datetime.now(CH.VN_TZ)):
+                st.cache_data.clear()
+                st.rerun(scope="app")
+        cho_cuoi_ngay()
+    if ctx is not None and dang_bu():
+        m0 = LS.moc_doi()
+
+        @st.fragment(run_every=15)
+        def cho_bu():
+            # bù nến phút / số cuối ngày đang chạy nền: có dữ liệu mới (hoặc chạy xong) thì vẽ lại cả trang
+            if LS.moc_doi() != m0 or not dang_bu():
+                st.cache_data.clear()
+                st.rerun(scope="app")
+        cho_bu()
+    if not dang_tai_lich_su():
+        return
+
+    @st.fragment(run_every=15)
+    def theo_doi():
+        # tải lịch sử SSI chạy nền, không hiện thông báo; xong thì tự làm mới trang
+        if not dang_tai_lich_su():
+            st.cache_resource.clear()
+            st.cache_data.clear()
+            st.rerun(scope="app")
+
+    theo_doi()
+
+
+if __name__ == "__main__":     # tự kiểm
+    t = datetime(2026, 11, 9, 10, 0, tzinfo=CH.VN_TZ)             # thứ Hai 10:00 -> phiên thứ Sáu 06/11
+    assert ngay_can_co(t) == date(2026, 11, 6), ngay_can_co(t)
+    assert ngay_can_co(t.replace(hour=15, minute=30)) == date(2026, 11, 9)
+    print("ok")
