@@ -1289,3 +1289,42 @@ def test_goi_du_lieu_dong_mo(tmp_path):
     assert (dich / "mo_hinh" / "A1" / "the_mo_hinh.json").exists() and (dich / "ssi_lich_su.sqlite").stat().st_size == 0
     assert GD.can_mo(goi, dich) == [] and not list(dich.glob(".*dang_mo"))
     assert GD.can_mo(tmp_path / "khong_co", dich) == []
+
+
+def test_len_github_tu_luu_phien_moi(tmp_path, monkeypatch):
+    """Phiên bộ ghi vừa ghi xong được nén và đẩy lên du_lieu_goc/ của GitHub một lần; không có khóa thì không làm gì."""
+    import base64
+    import json
+    import sqlite3
+
+    from src.du_lieu import goi_du_lieu as GD
+    sqlite3.connect(tmp_path / "2026-11-20.sqlite").execute("CREATE TABLE t(x)").connection.close()
+    sqlite3.connect(tmp_path / "2026-11-19.sqlite").execute("CREATE TABLE t(x)").connection.close()
+    kho = {"du_lieu_goc/danh_muc.json": json.dumps({"tep": [{"ten": "2026-11-20.sqlite"}]}).encode()}
+
+    class Tra:
+        def __init__(self, ma, j=None):
+            self.status_code, self._j = ma, j
+
+        def json(self):
+            return self._j
+
+        def raise_for_status(self):
+            assert self.status_code < 400
+
+    def gh(pt, duong, token, json=None):
+        assert token == "khoa-thu"
+        if pt == "GET":
+            return Tra(200, {"content": base64.b64encode(kho[duong]).decode(), "sha": "s"}) if duong in kho else Tra(404)
+        kho[duong] = base64.b64decode(json["content"])
+        return Tra(201)
+
+    monkeypatch.setattr(GD, "_gh", gh)
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    assert GD.len_github(bao=lambda m: None, dich=tmp_path) == []
+    monkeypatch.setenv("GITHUB_TOKEN", "khoa-thu")
+    assert GD.len_github(bao=lambda m: None, dich=tmp_path) == ["2026-11-19.sqlite"]
+    assert "du_lieu_goc/2026-11-19.sqlite.xz" in kho
+    assert [t["ten"] for t in json.loads(kho["du_lieu_goc/danh_muc.json"])["tep"]] == ["2026-11-19.sqlite",
+                                                                                          "2026-11-20.sqlite"]
+    assert GD.len_github(bao=lambda m: None, dich=tmp_path) == []                       # đã lên kho: không đẩy lại

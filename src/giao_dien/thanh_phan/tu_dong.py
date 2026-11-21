@@ -143,6 +143,11 @@ def khoi_dong() -> None:
         co = _can_phan_tich(str(thu))
         if co:      # ngoài giờ: tổng hợp phiên còn thiếu, huấn luyện mô hình, chạy kiểm chứng (vài phút, chạy nền)
             _chay_nen("phan_tich", [str(CH.ROOT / "cong_cu" / "phan_tich.py"), *co])
+    if not trong_gio and os.getenv("GITHUB_TOKEN") and not _vua_thu("len_github", 30) \
+            and thu.resolve() == (CH.ROOT / "data").resolve():
+        from src.du_lieu import goi_du_lieu as GD
+        if GD.phien_chua_luu():     # phiên bộ ghi vừa ghi xong: lưu lên GitHub để máy chủ khởi động lại vẫn còn
+            _chay_nen("len_github", [str(CH.ROOT / "cong_cu" / "goi_du_lieu.py"), "--len-github"])
 
 
 @st.cache_data(ttl=600, show_spinner=False)

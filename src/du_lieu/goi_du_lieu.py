@@ -8,8 +8,12 @@ ký với VPBankS.
 
 Gói chỉ gồm dữ liệu thị trường: file ngày (YYYY-MM-DD.sqlite), lịch sử SSI, tổng hợp phiên + kiểm chứng, mô hình.
 KHÔNG gồm nhật ký luyện tập (data/nguoi_dung), .env, log. Mỗi tệp nén xz riêng, dưới giới hạn 100 MB/tệp của GitHub.
+
+Tự lưu phiên mới (`len_github`): có GITHUB_TOKEN (Secrets của Streamlit hoặc .env) thì mỗi phiên bộ ghi ghi xong được
+nén và đẩy thẳng vào du_lieu_goc/ trên GitHub, kèm cập nhật danh_muc.json; lần khởi động sau tự có phiên đó.
 """
 
+import base64
 import json
 import lzma
 import os
@@ -104,3 +108,62 @@ def mo_goi(goi: Path = GOI, dich: Path | None = None, bao=print) -> int:
             tam.replace(dich / t["ten"])
         bao(f"Mở gói: {i}/{len(con)} tệp ({t['ten']})")
     return len(con)
+
+
+KHO_GITHUB = os.getenv("GITHUB_REPO", "DuyNguyenK24/OrderTempo")
+
+
+def _gh(phuong_thuc: str, duong: str, token: str, **kw):
+    import requests
+    return requests.request(phuong_thuc, f"https://api.github.com/repos/{KHO_GITHUB}/contents/{duong}",
+                            headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
+                            timeout=300, **kw)
+
+
+def phien_chua_luu(dich: Path | None = None, goi: Path = GOI) -> list[Path]:
+    """Phiên bộ ghi đã ghi xong (ngày đã qua, hoặc hôm nay sau 15:05 và bộ ghi đã dừng) mà gói chưa có."""
+    from src.thu_thap import khoa as K
+    dich = dich or CH.data_dir()
+    try:
+        co = {t["ten"] for t in json.loads((goi / DANH_MUC).read_text(encoding="utf-8")).get("tep", [])}
+    except (OSError, ValueError):
+        co = set()
+    now = datetime.now(CH.VN_TZ)
+    xong_hom_nay = now.strftime("%H:%M") >= "15:05" and not K.dang_chay(dich, "thu_thap")
+    return [p for p in sorted(dich.glob("????-??-??.sqlite")) if p.name not in co
+            and (p.stem < now.date().isoformat() or (p.stem == now.date().isoformat() and xong_hom_nay))]
+
+
+def len_github(bao=print, dich: Path | None = None) -> list[str]:
+    """Nén và đẩy các phiên chưa lưu lên du_lieu_goc/ của kho GitHub; trả tên các tệp đã đẩy. Không có GITHUB_TOKEN:
+    không làm gì. Danh mục lấy từ GitHub (không phải bản trên máy) nên chạy lại nhiều lần không đẩy trùng."""
+    token = os.getenv("GITHUB_TOKEN", "").strip()
+    if not token:
+        return []
+    r = _gh("GET", f"du_lieu_goc/{DANH_MUC}", token)
+    r.raise_for_status()
+    j = r.json()
+    dm, sha_dm = json.loads(base64.b64decode(j["content"])), j["sha"]
+    tren_kho = {t["ten"] for t in dm["tep"]}
+    da_day = []
+    for p in phien_chua_luu(dich, goi=Path("/khong_co")):
+        if p.name in tren_kho:
+            continue
+        with tempfile.TemporaryDirectory() as td:
+            t = _nen((p, Path(td)))
+            noi = base64.b64encode((Path(td) / t["goi"]).read_bytes()).decode()
+        cu = _gh("GET", f"du_lieu_goc/{t['goi']}", token)          # tệp nén có sẵn (lần trước đẩy dở): cần sha để ghi đè
+        r = _gh("PUT", f"du_lieu_goc/{t['goi']}", token,
+                json={"message": f"Phiên {p.stem} do máy chủ tự ghi", "content": noi,
+                      **({"sha": cu.json()["sha"]} if cu.status_code == 200 else {})})
+        r.raise_for_status()
+        dm["tep"] = sorted([x for x in dm["tep"] if x["ten"] != t["ten"]] + [t],
+                           key=lambda x: (not x["ten"][:4].isdigit(), x["ten"]))
+        da_day.append(t["ten"])
+        bao(f"Đã lưu lên GitHub: {t['goi']} ({len(noi) * 3 // 4 / 2 ** 20:.1f} MB)")
+    if da_day:
+        r = _gh("PUT", f"du_lieu_goc/{DANH_MUC}", token,
+                json={"message": f"Danh mục gói: thêm {', '.join(x[:10] for x in da_day)}", "sha": sha_dm,
+                      "content": base64.b64encode(json.dumps(dm, ensure_ascii=False, indent=1).encode()).decode()})
+        r.raise_for_status()
+    return da_day

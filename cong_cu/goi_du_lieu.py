@@ -3,6 +3,8 @@ GÓI DỮ LIỆU ĐÃ GHI (du_lieu_goc/) cho bản chạy trên mạng. Xem src/
 
     py cong_cu/goi_du_lieu.py --dong    nén dữ liệu thị trường trong data/ vào du_lieu_goc/ (rồi đưa lên GitHub)
     py cong_cu/goi_du_lieu.py --mo      mở gói vào data/ những tệp còn thiếu (giao diện tự gọi khi máy chủ khởi động)
+    py cong_cu/goi_du_lieu.py --len-github   đẩy các phiên mới ghi lên du_lieu_goc/ trên GitHub (cần GITHUB_TOKEN;
+                                             giao diện tự gọi ngoài giờ giao dịch)
 """
 
 import sys as _sys
@@ -23,11 +25,16 @@ def main() -> int:
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--dong", action="store_true")
     g.add_argument("--mo", action="store_true")
+    g.add_argument("--len-github", action="store_true")
     p.add_argument("--nguon", type=_Path, default=None, help="Thư mục dữ liệu để đóng gói (mặc định data/)")
     a = p.parse_args()
     if a.dong:
         dm = GD.dong_goi(a.nguon or CH.data_dir())
         print(f"Xong: {len(dm['tep'])} tệp trong {GD.GOI}")
+        return 0
+    if a.len_github:
+        da = GD.len_github()
+        print(f"Xong: lưu {len(da)} phiên lên GitHub." if da else "Không có phiên mới cần lưu (hoặc chưa có GITHUB_TOKEN).")
         return 0
     thu = CH.data_dir()
     if K.dang_chay(thu, "mo_goi", 120):

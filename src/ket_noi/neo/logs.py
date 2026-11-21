@@ -14,9 +14,10 @@ from src.ket_noi.neo.config import VN_TZ
 # dãy số dài hơn — nên số tiền kiểu 1.200.100.000 không bị nhầm là IP). Dùng chung cho bộ lọc log và kiểm chứng K10.
 MAU_NHAY_CAM = {
     "token JWT": re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}(?:\.[A-Za-z0-9_-]+)?"),
-    "khóa/mật khẩu": re.compile(r"(?i)\b(?:NEO_PASSWORD|NEO_USERNAME|SSI_API_SECRET|SSI_API_KEY|SSI_PRIVATE_KEY|password|"
-                                r"api_?secret|api_?key)\b[\"']?[ \t]*[=:][ \t]*[\"']?[^\s\"',#}]{4,}"),
+    "khóa/mật khẩu": re.compile(r"(?i)\b(?:NEO_PASSWORD|NEO_USERNAME|SSI_API_SECRET|SSI_API_KEY|SSI_PRIVATE_KEY|"
+                                r"GITHUB_TOKEN|password|api_?secret|api_?key)\b[\"']?[ \t]*[=:][ \t]*[\"']?[^\s\"',#}]{4,}"),
     "tham số token": re.compile(r"(?i)\b(?:access_?token|connection_?token|token)=[^\s&\"']{8,}"),
+    "khóa GitHub": re.compile(r"\b(?:ghp|gho|ghu|ghs|github_pat)_[A-Za-z0-9_]{20,}"),
     "địa chỉ IP": re.compile(r"(?<![\d.,])(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}"
                              r"(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?![\d.,]|\.\d)"),
 }
@@ -25,7 +26,7 @@ _BO_QUA_IP = ("127.", "0.0.0.0")
 
 # Trong mã nguồn, «password = os.getenv(...)» là tham chiếu biến, không phải bí mật: chỉ tính khi tên biến môi trường
 # được gán thẳng một giá trị; mã nguồn cũng được phép chứa 127.0.0.1 / IP của máy chủ giả lập.
-_KHOA_MA_NGUON = re.compile(r"(?:NEO_PASSWORD|SSI_API_SECRET|SSI_API_KEY|SSI_PRIVATE_KEY)[ \t]*=[ \t]*[^\s#]{4,}")
+_KHOA_MA_NGUON = re.compile(r"(?:NEO_PASSWORD|SSI_API_SECRET|SSI_API_KEY|SSI_PRIVATE_KEY|GITHUB_TOKEN)[ \t]*=[ \t]*[^\s#]{4,}")
 
 
 def tim_nhay_cam(txt: str, ma_nguon: bool = False) -> list[str]:
