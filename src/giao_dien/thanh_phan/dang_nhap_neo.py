@@ -92,6 +92,38 @@ def ghi_cookie() -> None:
             st.html(f"<script>document.cookie='{c};path=/;SameSite=Strict';</script>", unsafe_allow_javascript=True)
         except TypeError:
             pass
+    _doc_cookie_trinh_duyet()
+
+
+# Streamlit Community Cloud không chuyển cookie của trình duyệt vào st.context.cookies (luôn rỗng), nên F5 trên bản chạy
+# mạng làm khách mất phiên. Đọc thẳng cookie trong trình duyệt: có mã khách thì gửi về, lượt chạy lại dùng mã đó.
+_JS_COOKIE = """
+export default function(c) {
+  const m = document.cookie.match(/(?:^|;\\s*)kll_khach=([0-9a-f]{12})(?:;|$)/);
+  if (m) c.setTriggerValue('khach', m[1]);
+}
+"""
+
+
+@st.cache_resource(show_spinner=False)
+def _thanh_phan_cookie():
+    return st.components.v2.component("doc_cookie_kl", html="", js=_JS_COOKIE)
+
+
+def _nhan_cookie() -> None:
+    v = st.session_state.get("_ck_khach")
+    ma = (v.get("khach") if hasattr(v, "get") else getattr(v, "khach", None)) if v is not None else None
+    if isinstance(ma, str) and _MA_KHACH.fullmatch(ma) and not st.session_state.get("da_dang_xuat") \
+            and not st.session_state.get("dang_nhap"):
+        st.session_state["khach"] = ma
+
+
+def _doc_cookie_trinh_duyet() -> None:
+    if "khach" in st.session_state or st.session_state.get("da_dang_xuat") or st.session_state.get("dang_nhap"):
+        return
+    from src.giao_dien.thanh_phan import bang_dien
+    if bang_dien.co_san():
+        _thanh_phan_cookie()(key="_ck_khach", on_khach_change=_nhan_cookie)
 
 
 def thong_tin() -> dict | None:

@@ -36,8 +36,12 @@ CSS = """
 .stApp code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important;font-size:.9em;background:#171c26;
   color:#c9cfdb;border:1px solid #222938;border-radius:5px;padding:1px 5px;}
 .stApp h1, .stApp h2, .stApp h3{letter-spacing:-.012em;}
-[data-testid="stHeader"]{background:transparent;height:0;}
-[data-testid="stToolbar"]{top:4px;right:8px;}
+/* Streamlit Cloud gắn nút Share/ghim/sửa vào thanh công cụ, làm khung đầu trang (cao 60px, nằm trên cùng) che hết
+   thanh điều hướng riêng: bỏ thanh công cụ và cho mọi cú bấm xuyên qua khung đầu trang. */
+[data-testid="stHeader"]{background:transparent;height:0 !important;min-height:0 !important;pointer-events:none !important;}
+[data-testid="stToolbar"]{display:none !important;}
+.st-key-_ck_khach{display:none !important;}
+.st-key-kl_cho_tai{max-width:820px;}
 .block-container{padding:0 1.5rem 2rem !important;max-width:none !important;}
 [data-testid="stMain"] .block-container > [data-testid="stVerticalBlock"]{gap:.85rem;}
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"]{display:none;}
@@ -178,7 +182,12 @@ div[data-testid="stExpander"] details{border-color:#283041;border-radius:12px;ba
   padding:0 12px 0 6px;}
 .st-key-nguoi_dung [data-testid="stPageLink"] a p{color:#e9ecf2;font-weight:600;}
 .st-key-nguoi_dung [data-testid="stIconMaterial"]{color:#7aa7ff;font-size:22px;}
-@media (max-width:1350px){.kl-logo small{display:none;} .st-key-thanh_tren [data-testid="stPageLink"] p{font-size:13.5px;}}
+/* màn laptop 1280–1536px: thanh trên cùng không đủ chỗ, nút đăng nhập bị đẩy ra ngoài -> thu gọn dần */
+@media (max-width:1550px){.kl-logo small{display:none;}
+  .st-key-thanh_tren [data-testid="stPageLink"] a{padding:0 8px;}}
+@media (max-width:1400px){.st-key-thanh_tren [data-testid="stPageLink"] a{padding:0 6px;}}
+@media (max-width:1350px){.st-key-thanh_tren [data-testid="stPageLink"] p{font-size:13.5px;}
+  .st-key-thanh_tren{gap:8px !important;}}
 [data-testid="stPopoverBody"]{min-width:min(780px,94vw);}
 .kl-menu-tieu{font-size:13px;color:#8a93a5;font-weight:600;margin:2px 0 8px;}
 [class*="st-key-mu_"]{position:relative;border:1px solid #283041;background:#11151d;border-radius:12px;padding:12px 14px 16px !important;box-sizing:border-box;

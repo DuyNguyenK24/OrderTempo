@@ -39,7 +39,8 @@ def hien(ctx) -> None:
                 "sử và tổng hợp ngày từ SSI; điểm so sánh với lịch sử của chính mã.</p>", unsafe_allow_html=True)
     if not ctx.ds_ngay:      # chưa có phiên NEO nào: vẫn xem được toàn bộ phần lịch sử SSI
         if ctx.ngay_ssi:
-            st.caption("Chưa có phiên NEO nào (sổ lệnh, vi cấu trúc, khung giờ cần bộ thu thập NEO). Đang hiển thị lịch sử SSI.")
+            st.caption("Chưa có phiên nào được ghi sổ lệnh từng giây, nên chưa có phần sổ lệnh, vi cấu trúc và khung giờ. "
+                       "Dưới đây là lịch sử một năm.")
             _lich_su(ctx.ngay_ssi)
         else:
             st.warning("Chưa có dữ liệu: chạy bộ thu thập NEO trong giờ giao dịch, hoặc `py cong_cu/tai_lich_su.py` để "
@@ -342,7 +343,7 @@ def _vi_cau_truc(nguon, bay_gio: int, th, chi_vn30: bool) -> None:
 
 def _khung_gio(th, nguon, ngay) -> None:
     if th is None:
-        st.info("Chưa có dữ liệu tổng hợp. Chạy `py cong_cu/phan_tich.py --cap-nhat`.")
+        st.info("Chưa có dữ liệu tổng hợp các phiên. Hệ thống tự tổng hợp ngoài giờ giao dịch.")
         return
     with st.container(key="kp_tt_kg"):
         cot = st.segmented_control("Chỉ số", ["gt_khop", "spread_pct_tv"], default="gt_khop", key="tt_kg_cot",
@@ -475,8 +476,7 @@ def _lich_su(ngay) -> None:
             BD.nen_ngay(nen, key="tt_ls_vni", cao=330, don_vi=1)
         elif len(vni):      # chưa có nến ngày của chỉ số: vẽ đường giá trị đóng cửa từ tổng hợp chỉ số
             BD.duong_lich_su(vni, "gia_tri", key="tt_ls_vni", ten="VN-Index", cao=330)
-            st.caption("Chưa có nến ngày của VN-Index (chạy lại `py cong_cu/tai_lich_su.py` để tải); tạm vẽ giá trị "
-                       "đóng cửa.")
+            st.caption("Chưa có nến ngày của VN-Index, tạm vẽ giá trị đóng cửa.")
         else:
             st.caption("Chưa có dữ liệu VN-Index trong lịch sử SSI.")
     with c2, st.container(key="kp_tt_ls_dt"):

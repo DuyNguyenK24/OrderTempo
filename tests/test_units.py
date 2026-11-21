@@ -1214,3 +1214,27 @@ def test_ma_moi_hon_lan_kiem_chung():
     from src.giao_dien.thanh_phan import tu_dong as TD
     assert TD._ma_moi_hon("2000-01-01T00:00:00+07:00") and not TD._ma_moi_hon("2999-01-01T00:00:00+07:00")
     assert not TD._ma_moi_hon("khong-phai-ngay")
+
+
+def test_tien_do_tai_lan_dau():
+    """Màn chờ lần đầu đọc đúng bước và tiến độ từ nhật ký lượt tải lịch sử mới nhất."""
+    from src.giao_dien.thanh_phan import tu_dong as TD
+    cu = ["--- 2026-11-20 08:00:00 giao diện khởi động tai_lich_su ---", "  Tổng hợp chỉ số: 250 ngày"]
+    moi = ["--- 2026-11-21 16:59:50 giao diện khởi động tai_lich_su ---", "Rổ VN30: lưu 30 mã"]
+    assert TD.tien_do_tai(cu + moi) == (1, 0.0, "", "2026-11-21 16:59:50")
+    b, p, ct, _ = TD.tien_do_tai(cu + moi + ["Danh mục: 400 cổ phiếu HOSE, rổ VN30 30 mã",
+                                            "  Nến 1 phút ACB      (11/33): 60.000 nến từ 21/11/2025"])
+    assert (b, ct) == (2, "11/33 mã") and abs(p - (1 + 11 / 33) / 6) < 1e-9
+    assert TD.tien_do_tai(moi + ["  Nến 1 phút toàn sàn: 100/400 mã, 5.000 nến"])[:3] == (3, (2 + .25) / 6, "100/400 mã")
+    assert TD.tien_do_tai(moi + ["  Nến ngày: 90.000 dòng"])[:3] == (5, 4 / 6, "")
+    assert TD.tien_do_tai(moi + ["  Tổng hợp ngày từng mã: 98.000 dòng"])[0] == 6
+    assert TD.tien_do_tai([]) == (1, 0.0, "", None)
+
+
+def test_lan_dau_may_trong(tmp_path, monkeypatch):
+    """Ổ đĩa trống (bản chạy mạng vừa khởi động lại): trang cần dữ liệu thị trường hiện màn chờ."""
+    from src import cau_hinh as CH
+    from src.giao_dien.thanh_phan import tu_dong as TD
+    monkeypatch.setenv("NEO_DATA_DIR", str(tmp_path))
+    assert CH.data_dir() == tmp_path
+    assert TD.lan_dau()

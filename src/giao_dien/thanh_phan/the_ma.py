@@ -116,7 +116,7 @@ def thong_ke(symbol: str, den: str, key: str) -> None:
                              key=f"{key}_tk", label_visibility="collapsed") or "Lịch sử giá"
     d = _nm(symbol, den).head(30)
     if d.empty:
-        st.caption("Chưa có tổng hợp ngày SSI của mã này (chạy cong_cu/tai_lich_su.py).")
+        st.caption("Chưa có tổng hợp ngày của mã này.")
         return
     hang = []
     if k == "Lịch sử giá":

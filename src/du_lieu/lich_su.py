@@ -395,6 +395,10 @@ def tran_san(symbol: str, ngay: str, thu_muc: Path | None = None) -> dict | None
     return d.iloc[0].to_dict() if len(d) else None
 
 
+def co_tran_san(thu_muc: Path | None = None) -> bool:
+    return bool(len(_doc("SELECT 1 FROM tran_san LIMIT 1", thu_muc=thu_muc)))
+
+
 def tran_san_ngay(ngay: str, thu_muc: Path | None = None) -> pd.DataFrame:
     """Trần/sàn/tham chiếu mọi mã của một ngày (masterdata SSI), chỉ mục = mã."""
     return _doc("SELECT * FROM tran_san WHERE ngay=?", (ngay,), COT["tran_san"], thu_muc).set_index("symbol")

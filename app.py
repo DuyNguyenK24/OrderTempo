@@ -79,21 +79,25 @@ ctx = C.ngu_canh()
 dn = DN.thong_tin()
 
 
-def _bo(ham, mo: bool = False):
-    """Trang chỉ mở khi đã đăng nhập (tài khoản hoặc khách); `mo` = ai cũng xem được."""
+def _bo(ham, mo: bool = False, can_tt: bool = False):
+    """Trang chỉ mở khi đã đăng nhập (tài khoản hoặc khách); `mo` = ai cũng xem được. `can_tt`: trang cần dữ liệu thị
+    trường, máy chưa có dữ liệu (vừa khởi động lại) thì hiện màn chờ tải thay cho trang dở dang."""
     def chay():
-        if dn or mo:
-            ham(ctx, dn)
-        else:
+        if not (dn or mo):
             trang_dang_nhap.hien(ctx, None, can=True)
+        elif can_tt and TD.lan_dau():
+            TD.man_cho()
+        else:
+            ham(ctx, dn)
     return chay
 
 
 KG.TRANG.update({
-    "trang_chu": st.Page(_bo(trang_chu.hien, mo=True), title="Trang chủ", url_path="trang-chu", default=True),
-    "san": st.Page(_bo(trang_san_mo_phong.hien), title="Sàn mô phỏng", url_path="san-mo-phong"),
+    "trang_chu": st.Page(_bo(trang_chu.hien, mo=True, can_tt=True), title="Trang chủ", url_path="trang-chu",
+                         default=True),
+    "san": st.Page(_bo(trang_san_mo_phong.hien, can_tt=True), title="Sàn mô phỏng", url_path="san-mo-phong"),
     "xem_lai": st.Page(_bo(trang_xem_lai.hien), title="Xem lại lần mô phỏng", url_path="xem-lai"),
-    "thi_truong": st.Page(_bo(lambda c, _d: trang_thi_truong.hien(c)), title="Thị trường chuyên sâu",
+    "thi_truong": st.Page(_bo(lambda c, _d: trang_thi_truong.hien(c), can_tt=True), title="Thị trường chuyên sâu",
                           url_path="thi-truong"),
     "ho_so": st.Page(_bo(trang_ho_so.hien), title="Hồ sơ của tôi", url_path="ho-so"),
     "du_lieu": st.Page(_bo(lambda c, _d: trang_du_lieu.hien(c)), title="Dữ liệu & kiểm chứng", url_path="du-lieu"),

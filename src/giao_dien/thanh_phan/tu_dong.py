@@ -201,6 +201,98 @@ def dang_tai_lich_su() -> bool:
     return K.dang_chay(CH.data_dir(), "tai_lich_su", 300)
 
 
+def lan_dau() -> bool:
+    """Máy chưa có dữ liệu nào (bản chạy trên mạng vừa khởi động lại với ổ đĩa trống, hoặc máy mới): chưa có phiên ghi,
+    lượt tải lịch sử đầu tiên chưa có tổng hợp ngày, hoặc còn đang tải mà chưa tới bước trần/sàn. Lúc đó bảng giá dựng ra
+    sẽ thiếu (vài mã, chưa có chỉ số), nên trang cần dữ liệu thị trường hiện màn chờ thay cho bảng dở dang."""
+    from src.du_lieu import reader as R
+    if _gia_lap() or R.danh_sach_ngay():
+        return False
+    if LS.ngay_moi_nhat() is None:
+        return True
+    return dang_tai_lich_su() and not LS.co_tran_san()
+
+
+# Bước của lượt tải lịch sử đầu tiên, nhận ra từ dòng tiến độ mới nhất trong nhật ký (src/thu_thap/tai_lich_su.py).
+# Nến ngày (bước 4) không in tiến độ giữa chừng: trang giữ nhãn bước 3 tới khi bước 4 xong.
+BUOC_TAI = ("Danh mục mã và phiên gần nhất", "Giá từng phút rổ VN30 và chỉ số, một năm",
+            "Giá từng phút toàn sàn, các phiên gần đây", "Giá từng ngày", "Tổng hợp ngày từng mã",
+            "Chỉ số, trần/sàn, sự kiện quyền")
+
+
+def tien_do_tai(dong: list[str]) -> tuple[int, float, str, str | None]:
+    """Từ các dòng nhật ký: (bước 1–6, phần đã xong của cả lượt 0–1, chi tiết 'i/n mã' hoặc '', giờ bắt đầu lượt)."""
+    import re
+    dau = [i for i, d in enumerate(dong) if d.startswith("--- ") and "tai_lich_su" in d]
+    luot = dong[dau[-1]:] if dau else dong
+    bat_dau = luot[0][4:23] if dau else None
+    buoc, phan, chi_tiet = 1, 0.0, ""
+    for d in reversed(luot):
+        m = re.search(r"(\d+)/(\d+)", d)
+        if any(k in d for k in ("Tổng hợp chỉ số", "Trần/sàn", "Sự kiện quyền")) or ("Tổng hợp ngày từng mã" in d and not m):
+            buoc = 6
+        elif "Tổng hợp ngày từng mã" in d:
+            buoc = 5
+        elif "Nến ngày:" in d:
+            buoc = 5
+        elif "toàn sàn" in d:
+            buoc = 3
+        elif "Nến 1 phút" in d and m and "hôm nay" not in d:
+            buoc = 2
+        else:
+            continue
+        if m and buoc in (2, 3, 5):
+            i, n = int(m.group(1)), int(m.group(2))
+            phan, chi_tiet = (i / n if n else 0.0), f"{i}/{n} mã"
+        break
+    return buoc, min(1.0, (buoc - 1 + phan) / len(BUOC_TAI)), chi_tiet, bat_dau
+
+
+def man_cho() -> None:
+    """Màn chờ của trang cần dữ liệu thị trường khi `lan_dau()`: tiến độ tải, tự mở trang khi đủ dữ liệu."""
+    @st.fragment(run_every=10)
+    def cho():
+        if not lan_dau():
+            st.cache_data.clear()
+            st.cache_resource.clear()
+            st.rerun(scope="app")
+        dang = dang_tai_lich_su()
+        if not dang and not load_ssi_settings().co_khoa:
+            st.markdown("<div class='kl-hero'><div class='tag'>Chưa có dữ liệu</div><h1>Bảng giá sẽ hiện ở đây</h1>"
+                        "<p>Máy này chưa có nguồn dữ liệu thị trường. Cách bắt đầu: (1) điền khóa SSI FastConnect "
+                        "(SSI_API_KEY, SSI_API_SECRET) vào .env: trang tự tải lịch sử và tự bật bảng giá trực tiếp trong "
+                        "giờ giao dịch (có tài khoản NEO API thì dùng NEO); hoặc (2) thử ngay với dữ liệu giả lập: "
+                        "<code>py cong_cu/phan_tich.py --tao-du-lieu-mau 10</code> rồi mở "
+                        "<code>windows/mo_giao_dien_mau.bat</code>.</p></div>", unsafe_allow_html=True)
+            return
+        st.markdown("<div class='kl-hero'><div class='tag'>Lần đầu khởi động</div><h1>Đang chuẩn bị dữ liệu thị trường</h1>"
+                    "<p>Hệ thống đang tải giá một năm gần nhất của sàn HOSE. Việc này chỉ diễn ra khi máy chủ vừa khởi "
+                    "động lại và thường mất vài chục phút. Trang tự mở khi xong, bạn không cần tải lại trang.</p></div>",
+                    unsafe_allow_html=True)
+        if not dang:
+            st.caption("Lượt tải vừa dừng giữa chừng. Hệ thống tự thử lại sau ít phút.")
+            return
+        try:
+            dong = (CH.ROOT / "logs" / "tu_dong_tai_lich_su.log").read_text(encoding="utf-8", errors="replace") \
+                .splitlines()[-400:]
+        except OSError:
+            dong = []
+        buoc, phan, chi_tiet, bat_dau = tien_do_tai(dong)
+        with st.container(key="kl_cho_tai"):
+            st.progress(phan, text=f"Bước {buoc}/{len(BUOC_TAI)}: {BUOC_TAI[buoc - 1]}"
+                                   + (f" ({chi_tiet})" if chi_tiet else ""))
+            phut = None
+            if bat_dau:
+                try:
+                    phut = int((datetime.now(CH.VN_TZ).replace(tzinfo=None)
+                                - datetime.fromisoformat(bat_dau)).total_seconds() // 60)
+                except ValueError:
+                    pass
+            if phut is not None:
+                st.caption(f"Đã chạy {phut} phút.")
+    cho()
+
+
 def ly_do_chua_truc_tiep(now: datetime | None = None) -> str:
     """Một câu giải thích vì sao đang giờ khớp lệnh mà chưa có dữ liệu trực tiếp, đọc từ nhật ký bộ thu thập hôm nay.
     Chỉ lấy câu thông báo của chương trình (không in .env, không in mật khẩu/token: nhật ký không ghi những thứ đó)."""
