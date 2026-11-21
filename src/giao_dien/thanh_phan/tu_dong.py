@@ -62,8 +62,10 @@ def _chay_nen(ten: str, lenh: list[str]) -> None:
     with open(log / f"tu_dong_{ten}.log", "a", encoding="utf-8") as f:
         f.write(f"\n--- {datetime.now(CH.VN_TZ):%Y-%m-%d %H:%M:%S} giao diện khởi động {ten} ---\n")
         f.flush()
+        # máy chủ trên mạng chỉ có ít CPU: việc nền nhường cho giao diện (Windows không có os.nice, chạy như cũ)
+        nhuong = (lambda: os.nice(10)) if hasattr(os, "nice") else None
         _lan_thu()[ten] = (time.time(), subprocess.Popen([sys.executable, *lenh], cwd=str(CH.ROOT), stdout=f,
-                                                         stderr=subprocess.STDOUT))
+                                                         stderr=subprocess.STDOUT, preexec_fn=nhuong))
 
 
 def _vua_thu(ten: str, phut: float = 10) -> bool:
@@ -82,6 +84,10 @@ def khoi_dong() -> None:
     """Gọi mỗi lần chạy app.py; chỉ khởi động tiến trình khi thật sự cần (và không lặp lại trong 10 phút)."""
     if _gia_lap():
         return
+    if cho_mo_goi():
+        if not K.dang_chay(CH.data_dir(), "mo_goi", 120) and not _vua_thu("mo_goi", 5):
+            _chay_nen("mo_goi", [str(CH.ROOT / "cong_cu" / "goi_du_lieu.py"), "--mo"])
+        return          # mở xong gói dữ liệu đã ghi rồi mới tải phần SSI mới hơn gói
     now = datetime.now(CH.VN_TZ)
     thu = CH.data_dir()
     trong_gio = CH.la_ngay_giao_dich(now.date()) and gio(8, 55) <= now.time() < gio(15, 5)
@@ -201,12 +207,26 @@ def dang_tai_lich_su() -> bool:
     return K.dang_chay(CH.data_dir(), "tai_lich_su", 300)
 
 
+def cho_mo_goi() -> bool:
+    """Thư mục dữ liệu còn thiếu tệp có trong gói du_lieu_goc/ (máy chủ vừa khởi động lại), trừ khi lần mở gói trước
+    đã hỏng (khi đó bỏ qua gói, tải từ SSI như thường)."""
+    from src.du_lieu import goi_du_lieu as GD
+    if CH.data_dir().resolve() != (CH.ROOT / "data").resolve():      # thư mục dữ liệu riêng (mẫu, kiểm thử): bỏ qua gói
+        return False
+    x = _lan_thu().get("mo_goi")
+    return not (x and x[1].poll() not in (None, 0)) and bool(GD.can_mo())
+
+
 def lan_dau() -> bool:
     """Máy chưa có dữ liệu nào (bản chạy trên mạng vừa khởi động lại với ổ đĩa trống, hoặc máy mới): chưa có phiên ghi,
     lượt tải lịch sử đầu tiên chưa có tổng hợp ngày, hoặc còn đang tải mà chưa tới bước trần/sàn. Lúc đó bảng giá dựng ra
     sẽ thiếu (vài mã, chưa có chỉ số), nên trang cần dữ liệu thị trường hiện màn chờ thay cho bảng dở dang."""
     from src.du_lieu import reader as R
-    if _gia_lap() or R.danh_sach_ngay():
+    if _gia_lap():
+        return False
+    if cho_mo_goi():
+        return True
+    if R.danh_sach_ngay():
         return False
     moi = LS.ngay_moi_nhat()
     if moi is None:
@@ -258,6 +278,21 @@ def man_cho() -> None:
             st.cache_data.clear()
             st.cache_resource.clear()
             st.rerun(scope="app")
+        if cho_mo_goi():
+            st.markdown("<div class='kl-hero'><div class='tag'>Máy chủ vừa khởi động lại</div><h1>Đang chuẩn bị dữ liệu "
+                        "thị trường</h1><p>Hệ thống đang mở dữ liệu đã ghi sẵn (sổ lệnh các phiên đã ghi và lịch sử một "
+                        "năm), thường mất khoảng một phút. Trang tự mở khi xong, bạn không cần tải lại trang.</p></div>",
+                        unsafe_allow_html=True)
+            import re
+            try:
+                dong = (CH.ROOT / "logs" / "tu_dong_mo_goi.log").read_text(encoding="utf-8", errors="replace").splitlines()
+            except OSError:
+                dong = []
+            m = next((re.search(r"(\d+)/(\d+) tệp", d) for d in reversed(dong) if d.startswith(("Mở gói", "---"))), None)
+            i, n = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+            with st.container(key="kl_cho_tai"):
+                st.progress(i / n if n else 0.0, text=f"Đã mở {i}/{n} tệp" if n else "Đang mở gói dữ liệu")
+            return
         dang = dang_tai_lich_su()
         if not dang and not load_ssi_settings().co_khoa:
             st.markdown("<div class='kl-hero'><div class='tag'>Chưa có dữ liệu</div><h1>Bảng giá sẽ hiện ở đây</h1>"

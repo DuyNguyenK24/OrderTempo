@@ -54,10 +54,14 @@ Kho này deploy thẳng lên [Streamlit Community Cloud](https://share.streamlit
 - **NEO API** chỉ trả dữ liệu cho máy có IP đã đăng ký với VPBankS. Máy chủ Streamlit không có IP đó, nên trên bản chạy
   mạng, dữ liệu trực tiếp được ghi từ SSI (ứng dụng tự chuyển, không cần cấu hình). Trang Đăng nhập NEO vẫn hoạt động
   (mật khẩu chỉ dùng để kiểm tra với máy chủ VPBankS, không lưu). Trên máy cá nhân có IP đã đăng ký, NEO là nguồn chính.
-- **Không đưa lên kho:** `.env`, mật khẩu, khóa, dữ liệu (`data/`), log, báo cáo sinh ra (xem `.gitignore`).
-- **Ổ đĩa của Streamlit không lưu lâu dài:** lần khởi động đầu (và sau mỗi lần máy chủ khởi động lại), ứng dụng tự tải
-  lại lịch sử SSI ở chế độ nền (vài phút tới vài chục phút); nhật ký luyện tập trên bản mạng cũng mất khi máy chủ khởi
-  động lại. Ứng dụng ngủ khi lâu không có người vào; lần mở sau chờ khoảng một phút để thức dậy.
+- **Dữ liệu đã ghi đi kèm kho: [du_lieu_goc/](du_lieu_goc/).** Các phiên sổ lệnh thật ghi bằng NEO API (mỗi phiên một
+  tệp `YYYY-MM-DD.sqlite.xz`), lịch sử một năm từ SSI, tổng hợp phiên + kết quả kiểm chứng và mô hình, nén xz từng tệp
+  (danh sách trong `danh_muc.json`). Không gồm nhật ký luyện tập, `.env`, log. Ổ đĩa của Streamlit không lưu lâu dài
+  (ứng dụng ngủ sau 12 giờ không có người vào, thức dậy với ổ đĩa trống): mỗi lần khởi động, ứng dụng tự mở gói này
+  vào `data/` (khoảng một phút) rồi chỉ tải thêm từ SSI các phiên mới hơn gói. Đóng gói lại từ máy ghi dữ liệu:
+  `py cong_cu/goi_du_lieu.py --dong`.
+- **Không đưa lên kho:** `.env`, mật khẩu, khóa, thư mục `data/` đang chạy, nhật ký luyện tập, log, báo cáo sinh ra
+  (xem `.gitignore`). Nhật ký luyện tập trên bản mạng mất khi máy chủ khởi động lại.
 
 ## Tài liệu
 

@@ -1259,3 +1259,33 @@ def test_do_rong_vn30_cuoi_ngay_tu_dem(tmp_path):
     kho.dong()
     r = LS.chi_so_trong_ngay("VN30", ngay, tmp_path).iloc[-1]
     assert (r["advances"], r["declines"], r["no_change"], r["ceiling_count"], r["floor_count"]) == (1, 1, 1, 1, 0)
+
+
+def test_goi_du_lieu_dong_mo(tmp_path):
+    """Gói dữ liệu đã ghi: đóng gói lấy cả phần còn trong -wal, bỏ nhật ký người dùng; mở gói chỉ bù tệp còn thiếu."""
+    import sqlite3
+
+    from src.du_lieu import goi_du_lieu as GD
+    nguon, goi, dich = tmp_path / "data", tmp_path / "goi", tmp_path / "moi"
+    (nguon / "mo_hinh" / "A1").mkdir(parents=True)
+    (nguon / "mo_hinh" / "A1" / "the_mo_hinh.json").write_text("{}", encoding="utf-8")
+    (nguon / "nguoi_dung").mkdir()
+    (nguon / "nguoi_dung" / "nhat_ky.sqlite").write_bytes(b"rieng tu")
+    c = sqlite3.connect(nguon / "2026-11-20.sqlite")
+    c.execute("PRAGMA journal_mode=WAL")
+    c.execute("CREATE TABLE t(x)")
+    c.execute("INSERT INTO t VALUES (42)")
+    c.commit()                                  # chưa checkpoint: dòng 42 vẫn nằm trong -wal
+    sqlite3.connect(nguon / "ssi_lich_su.sqlite").execute("CREATE TABLE u(y)").connection.close()
+    dm = GD.dong_goi(nguon, goi, bao=lambda m: None)
+    c.close()
+    assert {t["ten"] for t in dm["tep"]} == {"2026-11-20.sqlite", "ssi_lich_su.sqlite", "mo_hinh"}
+    assert not list(goi.glob("*nhat_ky*"))
+    dich.mkdir()
+    (dich / "ssi_lich_su.sqlite").write_bytes(b"")          # đã có: không ghi đè
+    assert {t["ten"] for t in GD.can_mo(goi, dich)} == {"2026-11-20.sqlite", "mo_hinh"}
+    assert GD.mo_goi(goi, dich, bao=lambda m: None) == 2
+    assert sqlite3.connect(dich / "2026-11-20.sqlite").execute("SELECT x FROM t").fetchall() == [(42,)]
+    assert (dich / "mo_hinh" / "A1" / "the_mo_hinh.json").exists() and (dich / "ssi_lich_su.sqlite").stat().st_size == 0
+    assert GD.can_mo(goi, dich) == [] and not list(dich.glob(".*dang_mo"))
+    assert GD.can_mo(tmp_path / "khong_co", dich) == []
