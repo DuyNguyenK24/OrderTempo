@@ -51,7 +51,8 @@ export default function(component) {
     const f = JSON.parse(data.fig);
     f.layout = f.layout || {}; f.layout.autosize = true; delete f.layout.width; f.layout.uirevision = data.key;
     const cot = f.layout.meta && f.layout.meta.cot_hover;
-    P.react(el, f.data || [], f.layout, {displayModeBar: false, responsive: true});
+    P.react(el, f.data || [], f.layout, {responsive: true, displaylogo: false,
+      modeBarButtons: [['zoomIn2d', 'zoomOut2d', 'resetScale2d']]});    // +/− và nút về khung ban đầu
     el.__goc = {shapes: f.layout.shapes || [], annotations: f.layout.annotations || []};
     if (cot && !el.__cot) {            // cột sáng nhạt theo chuột (rộng 9px), nằm dưới đường giá
       el.__cot = true;

@@ -104,45 +104,60 @@ def hien_phieu(p: dict, key: str, conn_th=None, nguon: NguonNgay | None = None, 
         xs = cho["xac_suat"]
         st.markdown("Xác suất khớp đủ (mô hình khớp thận trọng): " +
                     " · ".join(f"{h} phút **{pct((v or 0) * 100, 0)}**" for h, v in xs.items()))
-    with st.expander("Xem chi tiết: so sánh 4 cách đặt lệnh, xác suất khớp"):
-        bang = []
-        for t in p["truc"]:
-            h = t.get("hang") or {}
-            f = lambda m: (f"{h[m][0]:.0f} (n={h[m][1]})" if m in h else "—")  # noqa: E731
-            bang.append({"Trục": t["ten_hien_thi"], "Giá trị": so(t["gia_tri"], 3 if t.get("don_vi") == "%" else 0),
-                         "Đơn vị": t.get("don_vi", ""), "Hạng M1": f("M1"), "Hạng M2": f("M2"), "Hạng M3": f("M3"),
-                         "Điểm": so(t["diem"]), "Mốc dùng": t.get("moc_dung") or "—",
-                         "Ghi chú": "; ".join(x for x in (t.get("phu"), t.get("ghi_chu")) if x)})
-        st.dataframe(pd.DataFrame(bang), hide_index=True, width="stretch")
-        st.caption("Điểm 0 = thuận lợi, 100 = bất lợi. M1: cùng mã, cùng khung giờ, các phiên ĐẠT trước; M2: các phút "
-                   "đã qua hôm nay; M3: các mã khác cùng lúc. Không có điểm tổng.")
-        if cho and cho.get("bang"):
-            st.markdown("**Xác suất khớp đủ theo khoảng cách giá (k bước giá lùi so với giá tốt nhất cùng phía)**")
-            b = pd.DataFrame(cho["bang"])
-            hien = pd.DataFrame({"k (bước giá lùi)": b["k"]})
-            for c in [c for c in b.columns if c.startswith("p_")]:
-                hien[c.replace("p_", "") + " phút"] = [pct(v * 100, 0) if v == v else "—" for v in b[c]]
-            st.dataframe(hien, hide_index=True)
-            st.caption(f"Nguồn: {cho['nguon']}.")
-        if conn_th is not None and nguon is not None and p.get("khung"):
-            if st.button("So sánh 4 cách đặt lệnh (C2)", key=f"c2_{key}",
-                         help="Mô phỏng các cách đặt tại những thời điểm quá khứ có điều kiện tương tự. Mất vài giây."):
-                with st.spinner("Đang mô phỏng..."):
-                    gia_tri = p["kl"] * (p.get("gia") or p.get("gia_quyet_dinh") or 0)
-                    bang = DB.so_sanh_cach_dat(conn_th, p["symbol"], p["chieu"], gia_tri, nguon.ngay, p["khung"],
-                                               p.get("spread_pct"), nguon.thu_muc)
-                mh = DB.mo_hinh_moi_nhat(conn_th, "C2", chi_thang=False)
-                if bang is None:
-                    st.info("Chưa đủ thời điểm tương tự trong lịch sử để so sánh.")
-                else:
-                    bang = bang.rename(columns={"ten": "Cách đặt", "trung_vi_pct": "Chi phí trung vị %",
-                                                "p10_pct": "P10 %", "p90_pct": "P90 %",
-                                                "ty_le_khop_du": "Tỷ lệ khớp đủ", "phut_tv": "Phút khớp (trung vị)",
-                                                "so_thoi_diem": "Số thời điểm"})
-                    st.dataframe(bang.drop(columns=["cach", "khop_lenh_pct", "co_hoi_pct"], errors="ignore"),
-                                 hide_index=True, width="stretch")
-                    if not (mh and mh["thang_moc"]):
-                        st.caption("Ước tính đơn giản: kiểm chứng ngoài mẫu chưa đạt tiêu chí độ phủ 70–90%.")
+    if gon:     # cạnh khung đặt lệnh (cột hẹp): mở hộp rộng để các bảng nằm ngang, khỏi bị cắt cột
+        if st.button("Xem chi tiết: so sánh 4 cách đặt lệnh, xác suất khớp", key=f"ct_{key}", width="stretch",
+                     icon=":material/open_in_full:"):
+            _hop_chi_tiet(p, key, conn_th, nguon, cho)
+    else:
+        with st.expander("Xem chi tiết: so sánh 4 cách đặt lệnh, xác suất khớp"):
+            _chi_tiet(p, key, conn_th, nguon, cho)
+
+
+def _chi_tiet(p: dict, key: str, conn_th, nguon, cho) -> None:
+    """Bảng trục (hạng M1/M2/M3), xác suất khớp theo khoảng cách giá, so sánh 4 cách đặt lệnh (C2)."""
+    bang = []
+    for t in p["truc"]:
+        h = t.get("hang") or {}
+        f = lambda m: (f"{h[m][0]:.0f} (n={h[m][1]})" if m in h else "—")  # noqa: E731
+        bang.append({"Trục": t["ten_hien_thi"], "Giá trị": so(t["gia_tri"], 3 if t.get("don_vi") == "%" else 0),
+                     "Đơn vị": t.get("don_vi", ""), "Hạng M1": f("M1"), "Hạng M2": f("M2"), "Hạng M3": f("M3"),
+                     "Điểm": so(t["diem"]), "Mốc dùng": t.get("moc_dung") or "—",
+                     "Ghi chú": "; ".join(x for x in (t.get("phu"), t.get("ghi_chu")) if x)})
+    st.dataframe(pd.DataFrame(bang), hide_index=True, width="stretch")
+    st.caption("Điểm 0 = thuận lợi, 100 = bất lợi. M1: cùng mã, cùng khung giờ, các phiên ĐẠT trước; M2: các phút "
+               "đã qua hôm nay; M3: các mã khác cùng lúc. Không có điểm tổng.")
+    if cho and cho.get("bang"):
+        st.markdown("**Xác suất khớp đủ theo khoảng cách giá (k bước giá lùi so với giá tốt nhất cùng phía)**")
+        b = pd.DataFrame(cho["bang"])
+        hien = pd.DataFrame({"k (bước giá lùi)": b["k"]})
+        for c in [c for c in b.columns if c.startswith("p_")]:
+            hien[c.replace("p_", "") + " phút"] = [pct(v * 100, 0) if v == v else "—" for v in b[c]]
+        st.dataframe(hien, hide_index=True)
+        st.caption(f"Nguồn: {cho['nguon']}.")
+    if conn_th is not None and nguon is not None and p.get("khung"):
+        if st.button("So sánh 4 cách đặt lệnh (C2)", key=f"c2_{key}",
+                     help="Mô phỏng các cách đặt tại những thời điểm quá khứ có điều kiện tương tự. Mất vài giây."):
+            with st.spinner("Đang mô phỏng..."):
+                gia_tri = p["kl"] * (p.get("gia") or p.get("gia_quyet_dinh") or 0)
+                bang = DB.so_sanh_cach_dat(conn_th, p["symbol"], p["chieu"], gia_tri, nguon.ngay, p["khung"],
+                                           p.get("spread_pct"), nguon.thu_muc)
+            mh = DB.mo_hinh_moi_nhat(conn_th, "C2", chi_thang=False)
+            if bang is None:
+                st.info("Chưa đủ thời điểm tương tự trong lịch sử để so sánh.")
+            else:
+                bang = bang.rename(columns={"ten": "Cách đặt", "trung_vi_pct": "Chi phí trung vị %",
+                                            "p10_pct": "P10 %", "p90_pct": "P90 %",
+                                            "ty_le_khop_du": "Tỷ lệ khớp đủ", "phut_tv": "Phút khớp (trung vị)",
+                                            "so_thoi_diem": "Số thời điểm"})
+                st.dataframe(bang.drop(columns=["cach", "khop_lenh_pct", "co_hoi_pct"], errors="ignore"),
+                             hide_index=True, width="stretch")
+                if not (mh and mh["thang_moc"]):
+                    st.caption("Ước tính đơn giản: kiểm chứng ngoài mẫu chưa đạt tiêu chí độ phủ 70–90%.")
+
+
+@st.dialog("Chi tiết phiếu: so sánh 4 cách đặt lệnh, xác suất khớp", width="large")
+def _hop_chi_tiet(p: dict, key: str, conn_th, nguon, cho) -> None:
+    _chi_tiet(p, key, conn_th, nguon, cho)
 
 
 def bieu_do_gia(nguon: NguonNgay, symbol: str, den_ms: int, diem_dat: list | None = None, tu_ms: int | None = None,

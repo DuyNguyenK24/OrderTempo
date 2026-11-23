@@ -502,8 +502,7 @@ def _dat_lenh(san: dict, nk, nguon, nhip) -> None:
     phien = H.phien_luc(DH.tu_ms(bay_gio))
     k_ll = f"ws{san['buoi']}_loai_lenh"
     with st.container(key="ws_the_lenh"):
-        st.tabs(LOAI_KHUNG, key=k_ll, on_change="rerun")
-    ll = st.session_state.get(k_ll) or LOAI_KHUNG[0]
+        ll = _the_ca_trang(LOAI_KHUNG, k_ll, {"Lệnh nhanh"})
     if ll == "Lệnh nhanh":
         with st.container(key="ws_khung_nhanh"):
             @st.fragment(run_every=nhip)
@@ -569,8 +568,7 @@ def _dat_lenh(san: dict, nk, nguon, nhip) -> None:
         TP.boi_canh_lenh(yd, nguon, bay_gio, anh)
     with st.container(key="ws_khung_phieu"):
         k_tp = f"ws{san['buoi']}_the_phai"
-        st.tabs(THE_PHAI, key=k_tp, on_change="rerun")
-        tp = st.session_state.get(k_tp) or THE_PHAI[0]
+        tp = _the_ca_trang(THE_PHAI, k_tp, set(THE_PHAI[1:]))
         if tp == "Đánh giá lệnh":          # tính năng riêng: phiếu kiểm tra lệnh đứng đầu, cạnh Khớp lệnh như VPBS
           with st.container(key="ws_tp_danh_gia"):
             if vua_dat:
@@ -593,6 +591,21 @@ def _dat_lenh(san: dict, nk, nguon, nhip) -> None:
 
 
 THE_PHAI = ["Đánh giá lệnh", "Khớp lệnh", "Giao dịch", "Thống kê"]
+
+
+def _the_ca_trang(ds: list[str], key: str, tu_lam_moi: set[str]) -> str:
+    """Đổi thẻ từ/sang thẻ có phần tự làm mới (`tu_lam_moi`): vẽ lại CẢ TRANG. Chỉ chạy lại khung chứa thì Streamlit chưa
+    dọn bộ hẹn giờ của phần tự làm mới cũ; máy chủ chậm là hai thẻ cùng hiện và kẹt tới lượt vẽ lại cả trang (đo với máy
+    chủ chạy 30% CPU: 3/10 lần sang Lệnh nhanh kẹt quá 15 giây). Hai thẻ tĩnh với nhau thì chỉ chạy lại khung (nhanh hơn)."""
+    cu = st.session_state.get(key) or ds[0]
+
+    def doi():
+        if cu in tu_lam_moi or (st.session_state.get(key) or ds[0]) in tu_lam_moi:
+            st.session_state["_ws_doi_the"] = True
+    st.tabs(ds, key=key, on_change=doi)
+    if st.session_state.pop("_ws_doi_the", False):
+        st.rerun(scope="app")
+    return st.session_state.get(key) or ds[0]
 LOAI_KHUNG = ["Lệnh thường", "Lệnh nhanh", "Lệnh điều kiện"]
 
 
@@ -675,8 +688,7 @@ def _so_lenh(san: dict, nk, nguon, nhip) -> None:
     san["_so_sig"] = _chu_ky_so(nk, san)
     with st.container(key="ws_khung_so"):
         k_the = f"ws{san['buoi']}_the"
-        st.tabs(THE_SO, key=k_the, on_change="rerun")
-        the = st.session_state.get(k_the) or THE_SO[0]
+        the = _the_ca_trang(THE_SO, k_the, set(THE_SO) - {THE_SO[1]})
         if the == THE_SO[0]:
             @st.fragment(run_every=nhip)
             def bang_lenh():
@@ -778,9 +790,28 @@ def _bang(d_all: pd.DataFrame, san: dict, nguon) -> None:
         san["chon"] = moi
 
 
+# Bấm đổi Mua/Bán: khóa ngay nút Đặt (ngay trên trình duyệt) tới khi máy chủ gửi nút mới của chiều vừa chọn. Máy chủ chậm
+# thì nút cũ ("Đặt mua") còn hiện vài trăm ms sau khi đã chọn Bán; bấm vào đó là bấm nhầm chiều. Quá 4 giây thì mở lại.
+CHAN_NUT_CU = """<script>
+if (!window.__klChieu) { window.__klChieu = true;
+  document.addEventListener('click', (e) => {
+    const r = e.target.closest('[class*="_chieu"] [role="radio"]');
+    if (!r || r.getAttribute('aria-checked') === 'true') return;
+    const khung = r.closest('.st-key-ws_khung_lenh, .st-key-ws_khung_dk, [class*="st-key-ws_tp_"], .st-key-ws_khung_so') || document;
+    const ban = /Bán/.test(r.innerText);
+    khung.querySelectorAll('.st-key-ws_dat_mua button, .st-key-ws_dat_ban button').forEach((b) => {
+      b.disabled = true; b.style.opacity = '.55'; const p = b.querySelector('p'); if (p) p.textContent = ban ? 'Đặt bán' : 'Đặt mua';
+      setTimeout(() => { if (b.isConnected) { b.disabled = false; b.style.opacity = ''; } }, 4000);
+    });
+  }, true);
+}
+</script>"""
+
+
 def _form(san: dict, symbol: str, phien: str, anh, tk, nguon) -> H.YDinh:
     """Khung đặt lệnh gọn: Mua/Bán, mã + giá hiện tại, loại lệnh, giá, khối lượng, giá trị lệnh và sức mua."""
     k = f"ws{san['buoi']}"
+    st.html(CHAN_NUT_CU, unsafe_allow_javascript=True)
     chieu = chon_mot("Chiều", ["MUA", "BAN"], "MUA", key=f"{k}_chieu", label_visibility="collapsed",
                      format_func=lambda x: "Mua" if x == "MUA" else "Bán", width="stretch")
     tt = nguon.thong_tin_ma(symbol)
@@ -978,6 +1009,7 @@ def _lenh_dk(san: dict, nk, tk, nguon, bay_gio: int, symbol: str, dk: pd.DataFra
              dat: bool = True) -> None:
     """`hep`: khung đặt lệnh điều kiện (thẻ Lệnh điều kiện). `dat=False`: sổ lệnh điều kiện (xem, sửa, hủy)."""
     if hep and dat:
+        st.html(CHAN_NUT_CU, unsafe_allow_javascript=True)
         _dk_form(san, nk, tk, nguon, bay_gio, symbol, dk)
     else:
         _ds_dk(nk, dk, tk, bay_gio)

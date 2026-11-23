@@ -26,8 +26,8 @@ CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');   /* @import phải đứng đầu, nếu không trình duyệt bỏ qua phông */
 /* Không làm mờ phần đang cập nhật: trang tự làm mới mỗi giây nên hiệu ứng mờ-sáng của Streamlit gây nhấp nháy */
-[data-stale="true"], .stale-element, [data-testid="stElementContainer"][data-stale="true"] * {
-  opacity:1 !important; transition:none !important; filter:none !important;}
+/* chỉ khung bọc phần tử, KHÔNG ép cả phần tử con: chữ chú thích (vốn mờ 60%) sẽ sáng lên mỗi lượt làm mới = nhấp nháy */
+[data-stale="true"], .stale-element {opacity:1 !important; transition:none !important; filter:none !important;}
 .stApp, .stApp p, .stApp li, .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp label, .stApp button, .stApp input,
 .stApp textarea, .stApp td, .stApp th, .stApp div, .stApp a, .stApp span:not([data-testid="stIconMaterial"]):not([class*="material"])
   {font-family:'Inter',system-ui,sans-serif;}
@@ -188,18 +188,18 @@ div[data-testid="stExpander"] details{border-color:#283041;border-radius:12px;ba
 @media (max-width:1400px){.st-key-thanh_tren [data-testid="stPageLink"] a{padding:0 6px;}}
 @media (max-width:1350px){.st-key-thanh_tren [data-testid="stPageLink"] p{font-size:13.5px;}
   .st-key-thanh_tren{gap:8px !important;}}
-[data-testid="stPopoverBody"]{min-width:min(780px,94vw);}
+[data-testid="stPopoverBody"]{min-width:min(760px,94vw);max-width:94vw !important;}
 .kl-menu-tieu{font-size:13px;color:#8a93a5;font-weight:600;margin:2px 0 8px;}
-[class*="st-key-mu_"]{position:relative;border:1px solid #283041;background:#11151d;border-radius:12px;padding:12px 14px 16px !important;box-sizing:border-box;
-  gap:2px !important;transition:border-color .15s, background .15s;}
-div.stVerticalBlock[class*="st-key-mu_"]{height:108px !important;min-height:108px !important;max-height:108px !important;}
+[class*="st-key-mu_"]{position:relative;border:1px solid #283041;background:#11151d;border-radius:10px;padding:10px 14px !important;box-sizing:border-box;
+  gap:12px !important;flex-wrap:nowrap !important;transition:border-color .15s, background .15s;}
 [class*="st-key-mu_"]:hover{border-color:#2f6bea;background:#171c26;}
 [class*="st-key-mu_"] [data-testid="stPageLink"] a{padding:0 !important;background:transparent !important;}
-[class*="st-key-mu_"] [data-testid="stElementContainer"]{position:static !important;}
+[class*="st-key-mu_"] [data-testid="stElementContainer"]{position:static !important;align-self:center;}
 [class*="st-key-mu_"] [data-testid="stPageLink"] a::after{content:"";position:absolute;inset:0;border-radius:12px;z-index:2;}
-[class*="st-key-mu_"] [data-testid="stPageLink"] p{font-size:15.5px;font-weight:700;color:#e9ecf2;}
-.stApp .kl-mu-mo{font-size:12.5px !important;color:#9aa3b4;line-height:1.5;margin:2px 0 0 !important;}
-[class*="st-key-mu_"] [data-testid="stMarkdownContainer"]{margin-bottom:0 !important;}
+[class*="st-key-mu_"] [data-testid="stPageLink"] p{font-size:15px;font-weight:700;color:#e9ecf2;white-space:nowrap;}
+/* menu nằm trong popover, Streamlit gắn ngoài .stApp: không dùng tiền tố .stApp */
+[class*="st-key-mu_"] p.kl-mu-mo{font-size:13px !important;color:#9aa3b4;line-height:1.45;margin:0 !important;}
+[class*="st-key-mu_"] [data-testid="stMarkdownContainer"]{margin-bottom:0 !important;display:flex;align-items:center;min-height:100%;}
 /* khối nội dung (panel) */
 [class*="st-key-kp_"]{background:#11151d;border:1px solid #222938;border-radius:12px;padding:16px 18px !important;}
 [class*="st-key-kp_"].noi, [class*="st-key-kpn_"]{background:#171c26;border:1px solid #24365c;border-radius:12px;
@@ -407,6 +407,10 @@ div[data-testid="stDialog"] div[role="dialog"]:has(.kl-hop-dau){width:min(1440px
 .st-key-ws_dat_mua button *, .st-key-ws_dat_ban button *{color:#fffffe !important;}
 .st-key-ws_dat_mua button:disabled, .st-key-ws_dat_ban button:disabled{opacity:.45;}
 .st-key-ws_khung_so [data-baseweb="tab-list"]{gap:4px;}
+/* sổ lệnh: khung cao cố định, cuộn bên trong (đặt nhiều lệnh không đẩy trang dài ra); thanh thẻ đứng yên khi cuộn */
+.st-key-ws_khung_so{max-height:440px;overflow-y:auto !important;}
+.st-key-ws_khung_so [data-testid="stTabs"] [data-baseweb="tab-list"]{position:sticky;top:-10px;z-index:3;background:#11151d;}
+.st-key-ws_khung_so .kl-so-lenh{max-height:none;}
 </style>
 """
 
@@ -495,12 +499,10 @@ def thanh_tren(ctx, dn: dict | None, hien=None) -> None:
         with st.container(key="menu", width=52), st.popover("", icon=":material/menu:", help="Mở menu đầy đủ"):
             st.markdown("<div class='kl-menu-tieu'>MỤC LỤC</div>", unsafe_allow_html=True)
             ds = [m for m in MENU if not (m[0] == "xem_lai" and not st.session_state.get("xem_buoi"))]
-            for i in range(0, len(ds), 2):           # từng hàng 2 ô, mọi ô cùng chiều cao
-                cot = st.columns(2, gap="small")
-                for c, (k, ten, mo_ta) in zip(cot, ds[i:i + 2]):
-                    with c, st.container(key=f"mu_{k}"):
-                        st.page_link(TRANG[k], label=ten)
-                        st.markdown(f"<p class='kl-mu-mo'>{mo_ta}</p>", unsafe_allow_html=True)
+            for k, ten, mo_ta in ds:                 # danh sách dọc, mỗi mục một hàng: tên bên trái, mô tả bên phải
+                with st.container(key=f"mu_{k}", horizontal=True, vertical_alignment="center", gap="small"):
+                    st.page_link(TRANG[k], label=ten, width=190)
+                    st.markdown(f"<p class='kl-mu-mo'>{mo_ta}</p>", unsafe_allow_html=True, width="stretch")
             st.caption(CHAN_TRANG)
         st.markdown(f"<div class='kl-logo'>{LOGO}<span><b>OrderTempo</b>"
                     "<small>Thấu hiểu nhịp điệu thực thi lệnh</small></span></div>", unsafe_allow_html=True)
