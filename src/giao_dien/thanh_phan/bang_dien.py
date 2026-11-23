@@ -19,7 +19,7 @@ CSS = """
 table{border-collapse:collapse;width:100%;min-width:1560px;table-layout:fixed;font-family:'Inter',system-ui,sans-serif;
   font-variant-numeric:tabular-nums;font-size:12px;font-weight:500;white-space:nowrap;color:#ffffff;}
 thead th{position:sticky;background:#12161e;color:#a3abba;font-weight:500;font-family:'Inter',system-ui,sans-serif;
-  font-size:11.5px;padding:6px 5px;border-bottom:1px solid #2c323d;border-right:1px solid #232831;text-align:right;z-index:2;}
+  font-size:11.5px;padding:6px 5px;border-bottom:1px solid #2c323d;border-right:1px solid #232831;text-align:center;z-index:2;}
 thead tr.nhom th{top:0;font-size:11px;letter-spacing:.08em;font-weight:600;text-align:center;border-bottom:2px solid #2f384a;}
 thead tr.cot th{top:var(--h1,0px);}
 thead th.trai, td.trai{text-align:left;}
