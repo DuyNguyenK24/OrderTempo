@@ -13,7 +13,6 @@ import streamlit as st
 
 from src import cau_hinh as CH
 from src.du_lieu import phien_ssi as PS
-from src.du_lieu import reader as R
 from src.luat import hose as H
 from src.phan_tich.mo_phong import dong_ho as DH
 
@@ -28,7 +27,7 @@ from src.giao_dien.thanh_phan.chung import (CHAN_TRANG, GIAM, TANG, TC, cho, ghi
 
 # Trang chủ kịch khung như bảng điện công ty chứng khoán: trang không cuộn, chỉ bảng giá cuộn (bảng tự đo phần màn hình
 # còn lại, xem bang_dien.py). DUOI_BANG: chừa cho dòng chú thích dưới bảng và lề đáy.
-DUOI_BANG = 58
+DUOI_BANG = 36
 _CSS_KHUNG = ("<style>.block-container{padding-bottom:0 !important;}"
               "[data-testid='stMain'] .block-container > [data-testid='stVerticalBlock']{gap:.6rem;}"
               # chân trang chung bị ẩn ở trang này: câu lưu ý đã nằm trong dòng chú thích ngay dưới bảng giá
@@ -108,30 +107,7 @@ def hien(ctx, dn) -> None:
     chi_so()
     bang()
     # chú giải nằm NGOÀI phần tự làm mới: trong đó nó bị vẽ lại mỗi 0,5 giây và nhấp nháy
-    st.caption(_nguon_du_lieu(nguon, truc_tiep) + " "
-               "Giá: nghìn đồng, KL: cổ phiếu. Bấm vào mã để mở chi tiết, rê chuột để xem tên công ty và sự kiện quyền "
-               "(🔔), bấm ☆ để ghim."
-               + (f" Dữ liệu {'SSI FastConnect' if _nguon_file(ngay) == 'SSI' else 'NEO API'}: VN30 mỗi 2 giây, "
-                  "mã HOSE khác mỗi 10 giây." if truc_tiep else "") + " " + CHAN_TRANG)
-
-
-def _nguon_du_lieu(nguon, truc_tiep: bool) -> str:
-    """Phiên đang hiện, dữ liệu tới giờ nào, và phần nào là sổ lệnh ước tính (không ghi trực tiếp) — nói rõ ngay dưới
-    bảng giá để không ai hiểu nhầm sổ lệnh dựng lại là sổ lệnh thật."""
-    from datetime import time
-    ngay = nguon.ngay.strftime("%d/%m/%Y")
-    if truc_tiep:
-        return f"Phiên {ngay}, dữ liệu trực tiếp."
-    cuoi = nguon.ts_dau_cuoi()[1]
-    s = f"Phiên {ngay}, dữ liệu đến {DH.tu_ms(cuoi):%H:%M}." if cuoi else f"Phiên {ngay}."
-    if nguon.uoc_tinh:
-        return s + (" Phiên này không được ghi trực tiếp: giá, khối lượng lấy từ nến 1 phút SSI, sổ lệnh 3 bước giá là "
-                    "ước tính.")
-    ghi = nguon.cuoi_ghi()
-    if ghi and nguon._xong() and DH.tu_ms(ghi).time() < time(14, 45):
-        s += (f" Bộ ghi dừng lúc {DH.tu_ms(ghi):%H:%M}: phần sau đó lấy giá, khối lượng từ nến 1 phút SSI, sổ lệnh 3 "
-              "bước giá là ước tính.")
-    return s
+    st.caption(CHAN_TRANG)
 
 
 def _nua_giay(x: float) -> float:
@@ -373,7 +349,6 @@ def _trang_truoc_phien(ctx) -> None:
     cho()
 
 
-_nguon_file = st.cache_data(ttl=60, show_spinner=False)(R.nguon_file)
 
 
 def moc_du_lieu(moi_ms: int | None, now_ms: int, hom_nay: bool, nguong_giay: float) -> tuple[str, bool]:
