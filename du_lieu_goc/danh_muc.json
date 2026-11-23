@@ -67,6 +67,16 @@
    "co": 33243136
   },
   {
+   "ten": "2026-11-23.sqlite",
+   "goi": "2026-11-23.sqlite.xz",
+   "co": 32690176
+  },
+  {
+   "ten": "mo_hinh",
+   "goi": "mo_hinh.tar.xz",
+   "thu_muc": true
+  },
+  {
    "ten": "ssi_lich_su.sqlite",
    "goi": "ssi_lich_su.sqlite.xz",
    "co": 249421824
@@ -75,11 +85,6 @@
    "ten": "tong_hop.sqlite",
    "goi": "tong_hop.sqlite.xz",
    "co": 168865792
-  },
-  {
-   "ten": "mo_hinh",
-   "goi": "mo_hinh.tar.xz",
-   "thu_muc": true
   }
  ]
 }
