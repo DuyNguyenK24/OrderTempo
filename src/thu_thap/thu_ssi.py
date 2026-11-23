@@ -161,6 +161,7 @@ class ThuSSI:
         self.phien: str | None = None
         self._started = _time.monotonic()
         self.thieu_gia: set[str] = set()         # mã chưa có trần/sàn/tham chiếu thật từ masterdata
+        self.dong_truoc: dict[str, float] = {}   # giá đóng cửa phiên trước (tham chiếu tạm)
         self.tc_cs: dict[str, float] = {}        # điểm tham chiếu chỉ số (đóng cửa phiên trước)
         self.kl_ny: dict[str, float] = {}        # khối lượng niêm yết (trọng số ước tính chỉ số)
         self.cs_moi: dict[str, float] = {}       # chỉ số -> lúc nhận khung gần nhất (monotonic)
@@ -243,7 +244,6 @@ class ThuSSI:
     async def _nap_danh_muc(self, client: SSIClient) -> None:
         """Mã cổ phiếu HOSE + tên, rổ VN30, trần/sàn/tham chiếu hôm nay (REST, một lần lúc khởi động)."""
         hom_nay = self.now().date()
-        ngay = hom_nay.strftime("%d/%m/%Y")
         ten: dict[str, str] = {}
         try:
             for r in await client.danh_muc_ma(board="HOSE"):
@@ -252,10 +252,13 @@ class ThuSSI:
                     ten[x[0]] = x[2] or ""
         except SSIError as e:
             log.warning("Không lấy được danh mục HOSE: %s", e)
-        try:
-            self.vn30 = {str(r.get("symbol") or "").upper() for r in await client.danh_muc_ma(index="VN30")} - {""}
-        except SSIError as e:
-            log.warning("Không lấy được rổ VN30: %s", e)
+        if not ten:     # 23/11/2026: REST lỗi lúc khởi động -> danh sách rỗng, mọi khung giá bị bỏ: dùng danh mục SSI đã tải
+            try:
+                ten = {r.symbol: r.ten if isinstance(r.ten, str) else "" for r in LS.dm_ma().itertuples()
+                       if LS.la_co_phieu(r.symbol)}
+            except Exception as e:  # noqa: BLE001
+                log.warning("Không đọc được danh mục mã đã lưu: %s", e)
+        await self._nap_ro_vn30(client)
         gia = await self._masterdata(client)
         # chưa có masterdata hôm nay: tham chiếu tạm = đóng cửa phiên trước, trần/sàn ±7% (hỏi lại sau, xem _bo_sung_gia)
         dong_truoc: dict[str, float] = {}
@@ -285,19 +288,35 @@ class ThuSSI:
             for cs, v in cs_f.items():
                 if ngay_f > ngay_cs.get(cs, ""):
                     self.tc_cs[cs] = v
+        self.dong_truoc = dong_truoc
         for sym in sorted(set(ten) | {m for m in gia if LS.la_co_phieu(m)} | self.vn30):
-            tran, san, tc = gia.get(sym, (None, None, None))
-            if not tc:
-                self.thieu_gia.add(sym)
-                if dong_truoc.get(sym):
-                    tc = int(round(dong_truoc[sym] / 10) * 10)
-                    tran, san = H.tran_san_tu_tc(tc)
-            self.ma[sym] = {"symbol": sym, "stockName": ten.get(sym) or None, "exchangeCode": "HOSE",
-                            "marketCode": "HOSE", "stockType": "ST", "tradingDate": ngay,
-                            "refPrice": tc, "ceilingPrice": tran, "floorPrice": san}
+            self._them_ma(sym, ten.get(sym), gia.get(sym))
         if self.thieu_gia:
             log.info("Masterdata hôm nay mới có %d/%d mã: mã còn lại tạm dùng giá đóng cửa phiên trước.",
                      len(self.ma) - len(self.thieu_gia), len(self.ma))
+
+    def _them_ma(self, sym: str, ten: str | None = None, gia: tuple | None = None) -> None:
+        """Bản ghi một mã. Chưa có trần/sàn/tham chiếu thật: tạm theo đóng cửa phiên trước, _bo_sung_gia hỏi lại."""
+        tran, san, tc = gia or (None, None, None)
+        if not tc:
+            self.thieu_gia.add(sym)
+            if self.dong_truoc.get(sym):
+                tc = int(round(self.dong_truoc[sym] / 10) * 10)
+                tran, san = H.tran_san_tu_tc(tc)
+        self.ma[sym] = {"symbol": sym, "stockName": ten or None, "exchangeCode": "HOSE", "marketCode": "HOSE",
+                        "stockType": "ST", "tradingDate": self.now().strftime("%d/%m/%Y"),
+                        "refPrice": tc, "ceilingPrice": tran, "floorPrice": san}
+
+    async def _nap_ro_vn30(self, client: SSIClient) -> None:
+        try:
+            self.vn30 = {str(r.get("symbol") or "").upper() for r in await client.danh_muc_ma(index="VN30")} - {""}
+        except SSIError as e:
+            log.warning("Không lấy được rổ VN30: %s", e)
+        if not LS.ro_hop_le(self.vn30):     # rổ SSI đã tải hoặc rổ bộ ghi lưu ở file ngày gần nhất
+            try:
+                self.vn30 = set(LS.vn30(self.data_dir)) or self.vn30
+            except Exception as e:  # noqa: BLE001
+                log.warning("Không đọc được rổ VN30 đã lưu: %s", e)
 
     async def _masterdata(self, client: SSIClient) -> dict[str, tuple]:
         hom_nay = self.now().date()
@@ -312,9 +331,13 @@ class ThuSSI:
         return gia
 
     async def _bo_sung_gia(self, client: SSIClient) -> None:
-        """Hỏi lại masterdata mỗi 2 phút cho tới khi mọi mã có trần/sàn/tham chiếu thật."""
-        while self.thieu_gia and not self.stop_event.is_set():
+        """Mỗi 2 phút: hỏi lại masterdata cho mã chưa có trần/sàn/tham chiếu thật, và rổ VN30 nếu lúc đầu chưa lấy được."""
+        while not self.stop_event.is_set():
             await asyncio.sleep(120)
+            if not LS.ro_hop_le(self.vn30):
+                await self._nap_ro_vn30(client)
+            if not self.thieu_gia:
+                continue
             gia = await self._masterdata(client)
             for sym in [m for m in self.thieu_gia if m in gia]:
                 tran, san, tc = gia[sym]
@@ -344,8 +367,10 @@ class ThuSSI:
                 self.store.add_session("ssi", {"marketCode": "HOSE", "marketStatus": self.phien}, now)
             return
         sym = str(d.get("s") or "").strip().upper()
-        if kenh not in ("quote", "trade", "room") or sym not in self.ma:
-            return                              # mã ngoài danh sách cổ phiếu HOSE (chứng quyền, ETF...)
+        if kenh not in ("quote", "trade", "room") or not LS.la_co_phieu(sym):
+            return                              # chứng quyền, ETF... (luồng chỉ đăng ký HOSE)
+        if sym not in self.ma:                  # danh mục lúc khởi động thiếu mã này: thêm, không bỏ khung giá
+            self._them_ma(sym)
         if kenh == "trade":
             self.store.add_trade("ssi", d, now)
         m = self.ma[sym]

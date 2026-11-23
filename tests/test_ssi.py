@@ -440,3 +440,28 @@ def test_tham_chieu_tu_file_hom_truoc_khi_lich_su_cham(tmp_path, monkeypatch):
     assert c.execute("SELECT change, pct_change FROM idx").fetchone() == (0.18, 0.01)
     assert c.execute("SELECT bid_price2, bid_vol2 FROM quote").fetchone() == (None, None)
     c.close()
+
+
+def test_bo_ghi_ssi_khong_bo_gia_khi_danh_muc_loi(tmp_path, monkeypatch):
+    """23/11/2026: danh mục HOSE, rổ VN30 và masterdata lỗi lúc khởi động -> danh sách mã rỗng, mọi khung giá bị bỏ,
+    bảng giá trống dù chỉ số vẫn chạy. Nay: lấy danh mục SSI đã tải, rổ VN30 đã lưu, và mã lạ trong luồng vẫn được ghi."""
+    from src.thu_thap import thu_ssi as T
+    fake = FakeSSI(HOM_NAY, loi=("securitiesByBoard", "masterdata"))
+    monkeypatch.setattr(T.LS, "dm_ma", lambda: pd.DataFrame({"symbol": ["FPT", "E1VFVN30"], "ten": ["Công ty FPT", None],
+                                                             "kl_niem_yet": [1.5e9, None]}))
+    monkeypatch.setattr(T.LS, "vn30", lambda thu_muc=None: [f"M{i:02d}" for i in range(30)])
+    gio = datetime(2026, 11, 4, 9, 15, 30, tzinfo=VN_TZ)
+    thu = T.ThuSSI(tmp_path, run_now=True, now=lambda: gio)
+
+    async def nap():
+        async with httpx.AsyncClient(transport=fake.transport()) as http:
+            c = T.SSIClient(S, http, "https://ssi.gia")
+            await c.dang_nhap()
+            await thu._nap_danh_muc(c)
+    asyncio.run(nap())
+    assert set(thu.ma) >= {"FPT"} and "E1VFVN30" not in thu.ma and len(thu.vn30) == 30
+    thu.store = DayStore(tmp_path, HOM_NAY)
+    thu._tin("quote", {"s": "HPG", "bids": [[25000, 100]], "asks": [[25050, 100]]}, gio)
+    thu._tin("quote", {"s": "E1VFVN30", "bids": [[1, 1]], "asks": [[2, 2]]}, gio)
+    assert "HPG" in thu.ma and "HPG" in thu.doi and "HPG" in thu.thieu_gia and "E1VFVN30" not in thu.ma
+    thu.store.close()

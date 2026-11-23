@@ -47,7 +47,8 @@ def _d(s: str) -> date:
 
 class FakeSSI:
     def __init__(self, hom_nay: date, require_auth: bool = True, page_cap: int = 1000, chi_so_khong_co_nen: bool = False,
-                 nen_ngay_toi_da: int | None = None):
+                 nen_ngay_toi_da: int | None = None, loi: tuple = ()):
+        self.loi = set(loi)                          # endpoint trả lỗi (giả SSI lỗi lúc bộ ghi khởi động)
         self.chi_so_khong_co_nen = chi_so_khong_co_nen
         self.nen_ngay_toi_da = nen_ngay_toi_da       # như SSI thật: khoảng ngày nến ngày quá dài -> HTTP 400 mã 400213
         self.hom_nay = hom_nay
@@ -86,6 +87,8 @@ class FakeSSI:
         if self.require_auth and req.headers.get("Authorization") != "Bearer tok-gia":
             return httpx.Response(401, json={"code": 401})
         ten = path.rsplit("/", 1)[1]
+        if ten in self.loi:
+            return httpx.Response(400, json={"code": 400})
         if ten == "securitiesByBoard":
             ds = VN30 if q.get("index") == "VN30" else HOSE
             return self._ok([{"symbol": s, "symbolNameVi": f"Công ty {s}", "board": "HOSE", "icbName": "Ngân hàng"
