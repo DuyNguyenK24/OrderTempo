@@ -1,6 +1,6 @@
 """TRANG CHỦ: chỉ số thị trường (biểu đồ trong ngày, KL, GT, độ rộng) + bảng giá điện tử + hồ sơ mã đang chọn.
 
-Nguồn: trực tiếp -> NEO (cập nhật 2 giây). Không trực tiếp -> phiên mới nhất: nếu lịch sử SSI có phiên mới hơn file NEO
+Nguồn: trực tiếp -> bộ ghi đang chạy, NEO nếu máy có IP đã đăng ký, không thì SSI (VN30 mỗi 2 giây). Không trực tiếp -> phiên mới nhất: nếu lịch sử SSI có phiên mới hơn file NEO
 gần nhất thì dùng SSI (số liệu cuối ngày, không có sổ lệnh), ngược lại dùng file NEO (có sổ lệnh 3 bước giá).
 Bấm vào một dòng của bảng giá để xem hồ sơ mã đó. Ô tìm kiếm lọc theo mã hoặc tên công ty.
 """

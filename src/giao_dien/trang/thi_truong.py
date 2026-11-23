@@ -35,15 +35,16 @@ from src.giao_dien.thanh_phan.chung import CHU, CHU_PHU, GIAM, TANG, TC, conn_th
 
 def hien(ctx) -> None:
     st.markdown("<h1 style='margin:8px 0 2px;font-size:26px'>Thị trường chuyên sâu</h1><p class='kl-h2-phu'>Toàn cảnh "
-                "HOSE, thanh khoản và vi cấu trúc từng mã, khung giờ giao dịch, lịch sử 1 năm. Sổ lệnh từ NEO API, lịch "
-                "sử và tổng hợp ngày từ SSI; điểm so sánh với lịch sử của chính mã.</p>", unsafe_allow_html=True)
+                "HOSE, thanh khoản và vi cấu trúc từng mã, khung giờ giao dịch, lịch sử 1 năm. Sổ lệnh 3 bước giá do bộ "
+                "ghi lưu từ NEO API hoặc SSI FastConnect (nguồn ghi theo từng phiên), lịch sử và tổng hợp ngày từ SSI; điểm "
+                "so sánh với lịch sử của chính mã.</p>", unsafe_allow_html=True)
     if not ctx.ds_ngay:      # chưa có phiên NEO nào: vẫn xem được toàn bộ phần lịch sử SSI
         if ctx.ngay_ssi:
             st.caption("Chưa có phiên nào được ghi sổ lệnh từng giây, nên chưa có phần sổ lệnh, vi cấu trúc và khung giờ. "
                        "Dưới đây là lịch sử một năm.")
             _lich_su(ctx.ngay_ssi)
         else:
-            st.warning("Chưa có dữ liệu: chạy bộ thu thập NEO trong giờ giao dịch, hoặc `py cong_cu/tai_lich_su.py` để "
+            st.warning("Chưa có dữ liệu: chạy bộ thu thập (NEO hoặc SSI) trong giờ giao dịch, hoặc `py cong_cu/tai_lich_su.py` để "
                        "tải lịch sử SSI.")
         return
     ds = list(reversed(ctx.ds_ngay))
