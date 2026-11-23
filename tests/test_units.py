@@ -1427,3 +1427,12 @@ def test_k11_bo_anh_truoc_phien_va_phien_ghi_do_dang(monkeypatch):
     kq = KC.k11_neo_ssi()
     assert kq["ket_qua"] == "DAT" and kq["chi_tiet"]["so_ma_ngay"] == 1
     assert kq["chi_tiet"]["phien_bo"] == ["20/11 (bộ ghi dừng 13:21)"] and "20/11" in kq["tom_tat"]
+
+
+def test_loc_nhom_bang_rong_khong_loi():
+    """23/11/2026: reboot giờ nghỉ trưa -> file ngày có nhưng chưa có khung giá, bảng rỗng không cột -> KeyError 'symbol'."""
+    import pandas as pd
+    from src.giao_dien.thanh_phan import bang_gia as BG
+    for nhom in BG.NHOM:
+        assert BG.loc_nhom(pd.DataFrame(), None, "", nhom).empty
+    assert BG.loc_nhom(pd.DataFrame(), None, "FPT", "VN30").empty

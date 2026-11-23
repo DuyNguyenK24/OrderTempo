@@ -436,6 +436,8 @@ RONG_GHIM = "Chưa ghim mã nào. Bấm ☆ ở đầu dòng một mã (nhóm VN
 def loc_nhom(d_all: pd.DataFrame, nguon, tu_khoa: str, nhom: str) -> pd.DataFrame:
     """Tìm kiếm luôn trên toàn HOSE; không tìm thì theo nhóm (VN30 / toàn HOSE / mã đã ghim)."""
     from src.giao_dien.thanh_phan.chung import ghim_ds
+    if not len(d_all) or "symbol" not in d_all:   # bộ ghi vừa bật, chưa có khung giá nào (vd. reboot giờ nghỉ trưa)
+        return d_all
     if tu_khoa:
         return loc(d_all, nguon, tu_khoa)
     if nhom == "Danh mục của tôi":

@@ -40,7 +40,7 @@ cụ minh họa chi phí thực hiện. Phụ: chuyên viên phân tích dùng t
 3. **Chạy được:** thu thập tự động mỗi ngày → lưu trữ → phân tích → giao diện 8 trang; có chế độ dữ liệu giả lập để
    người chấm chạy ngay không cần tài khoản.
 4. **Kiểm chứng:** K1–K12 (luật, máy khớp, chi phí, VWAP, chất lượng dữ liệu, tái lập, không nhìn trước, an toàn,
-   đối chiếu NEO–SSI, Lee–Ready so với nhãn SSI), kiểm định Mann–Whitney ngoài mẫu cho phiếu kiểm tra, 166 kiểm thử
+   đối chiếu NEO–SSI, Lee–Ready so với nhãn SSI), kiểm định Mann–Whitney ngoài mẫu cho phiếu kiểm tra, 167 kiểm thử
    tự động, nhật ký các lần chạy thật.
 
 ## Ý nghĩa
