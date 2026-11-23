@@ -28,6 +28,8 @@ from src.giao_dien.thanh_phan.chung import (CHAN_TRANG, GIAM, TANG, TC, cho, ghi
 # Trang chủ kịch khung như bảng điện công ty chứng khoán: trang không cuộn, chỉ bảng giá cuộn (bảng tự đo phần màn hình
 # còn lại, xem bang_dien.py). DUOI_BANG: chừa cho dòng chú thích dưới bảng và lề đáy.
 DUOI_BANG = 36
+RONG_CHUA_GIA = ("Chưa có giá cổ phiếu nào trong phiên hôm nay: bộ ghi vừa bật hoặc sàn đang nghỉ trưa. Bảng tự hiện "
+                 "khi có lệnh khớp đầu tiên.")
 _CSS_KHUNG = ("<style>.block-container{padding-bottom:0 !important;}"
               "[data-testid='stMain'] .block-container > [data-testid='stVerticalBlock']{gap:.6rem;}"
               # chân trang chung bị ẩn ở trang này: câu lưu ý đã nằm trong dòng chú thích ngay dưới bảng giá
@@ -373,8 +375,10 @@ def _bang_gia(nguon, bay_gio: int, truc_tiep: bool) -> None:
                     "thập đã dừng, trang tự khởi động lại nó. Giá trên bảng là giá tại thời điểm ghi cuối cùng.</div>",
                     unsafe_allow_html=True)
     q, nhom = _thanh_bang(nhan if tre else "")      # chỉ hiện giờ dữ liệu khi đang trễ
-    d = BG.loc_nhom(BG.du_lieu_bang(nguon, bay_gio, chi_vn30=False), nguon, q, nhom)
-    moi = BG.bang_dien(d, nguon, "tc_bang", st.session_state.get("tc_xem"), cao=0, rong=BG.RONG_VN30 if nhom == "VN30" else BG.RONG_GHIM, duoi=DUOI_BANG,
+    d_all = BG.du_lieu_bang(nguon, bay_gio, chi_vn30=False)
+    d = BG.loc_nhom(d_all, nguon, q, nhom)
+    rong = (RONG_CHUA_GIA if not len(d_all) else BG.RONG_VN30 if nhom == "VN30" else BG.RONG_GHIM)
+    moi = BG.bang_dien(d, nguon, "tc_bang", st.session_state.get("tc_xem"), cao=0, rong=rong, duoi=DUOI_BANG,
                        ngay_moc=DH.bay_gio_thuc().date())
     if moi:
         st.session_state["tc_xem"] = moi
