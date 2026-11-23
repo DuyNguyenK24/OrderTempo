@@ -225,13 +225,13 @@ h2.kl-h2, .kl-h2{font-size:19px;font-weight:700;color:#e9ecf2;margin:14px 0 2px;
 .kl-ng-thanh::after{content:'';position:absolute;left:50%;top:-2px;width:1px;height:12px;background:#566074;}
 .kl-cs-chan{font-size:12.5px;color:#c9cfdb;line-height:1.55;font-variant-numeric:tabular-nums;}
 .kl-cs-chan span{color:#566074;margin:0 4px;} .kl-cs-chan i{font-style:normal;}
-[class*="st-key-kp_cs_"]{gap:2px !important;padding:8px 12px 8px !important;}
+[class*="st-key-kp_cs_"]{gap:0 !important;padding:5px 12px 4px !important;}
 .kl-cs-dong{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #222938;}
-.kl-cs-dong div{padding:5px 10px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;
+.kl-cs-dong div{padding:3px 10px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;
   column-gap:8px;cursor:help;}
 .kl-cs-dong div+div{border-left:1px solid #171c26;}
 .kl-cs-dong span{font-size:11px;color:#9aa3b4;} .kl-cs-dong b{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;}
-.kl-bang-cs.gon{margin:0;} .kl-bang-cs.gon td,.kl-bang-cs.gon th{padding:3px 6px;font-size:12px;line-height:1.35;white-space:nowrap;}
+.kl-bang-cs.gon{margin:0;} .kl-bang-cs.gon td,.kl-bang-cs.gon th{padding:2px 6px;font-size:12px;line-height:1.35;white-space:nowrap;}
 @media (max-width:1500px){.kl-bang-cs.gon td,.kl-bang-cs.gon th{padding:3px 4px;font-size:11px;}
   .kl-cs-chan{font-size:11.5px;white-space:nowrap;} .kl-cs-chan span{margin:0 2px;}
   .kl-cs-dong div{flex-direction:column;align-items:flex-start;}}
@@ -272,7 +272,7 @@ h2.kl-h2, .kl-h2{font-size:19px;font-weight:700;color:#e9ecf2;margin:14px 0 2px;
 .kl-nhom-cot span{display:inline-block;flex:none;box-sizing:border-box;text-align:center;border-bottom:2px solid #2f384a;padding-bottom:3px;border-right:2px solid transparent;}
 .kl-nhom-cot span:nth-child(2){border-color:#2f6a46;} .kl-nhom-cot span:nth-child(3){border-color:#2f6bea;}
 .kl-nhom-cot span:nth-child(4){border-color:#7a3434;} .kl-nhom-cot span:first-child{border-color:transparent;}
-.st-key-tc_dk_bang{margin-top:8px;} .st-key-tc_dk_bang .kl-chu-giai{margin:0;}
+.st-key-tc_dk_bang{margin-top:-6px;} .st-key-tc_dk_bang .kl-h2{margin-top:0 !important;} .st-key-tc_dk_bang .kl-chu-giai{margin:0;}
 /* đầu trang: tên trang + dòng phụ trên cùng một hàng */
 .kl-dau{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:10px 0 0;}
 .kl-dau b{font-size:22px;font-weight:700;color:#e9ecf2;letter-spacing:-.02em;line-height:1.2;}

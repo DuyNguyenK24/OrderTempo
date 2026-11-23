@@ -314,7 +314,7 @@ def _the(ten: str, ma: str, tk: dict, d, ngay, phien: str, uoc: bool = False) ->
                         + f"</div><div class='gt kl-mono' style='color:{m}'>{so(tk['gia_tri'], 2)}</div>"
                         f"<div class='doi kl-mono' style='color:{m}'>{t}</div></div>", unsafe_allow_html=True,
                         width="content")
-            BD.chi_so_gon(d if d is not None and len(d) else None, tk["tham_chieu"], ngay, key=f"tc_bd_{ma}", cao=135)
+            BD.chi_so_gon(d if d is not None and len(d) else None, tk["tham_chieu"], ngay, key=f"tc_bd_{ma}", cao=100)
         st.markdown(
             f"<div class='kl-cs-chan'><div>{n(tk['kl'])} CP <span>|</span> {so((tk['gt'] or 0) / 1e9, 2)} Tỷ "
             f"<span>|</span><b style='color:{TANG}'>↗ {n(tk['tang'])}</b> <i style='color:#d77cff'>"
