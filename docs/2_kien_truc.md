@@ -58,7 +58,7 @@ huan-luyen-ky-luat-dat-lenh/
 │                             cai_lich_tu_dong.ps1, go_lich_tu_dong.ps1
 ├── config/                   thong_so.json (mọi tham số) · luat_hose.json (luật sàn) · ngay_nghi.json
 ├── docs/                     1_de_tai · 2_kien_truc · 3_phuong_phap · 4_huong_dan_su_dung · 5_nhat_ky_kiem_chung
-├── tests/                    167 kiểm thử; máy chủ NEO, SSI giả (fake_neo.py, fake_ssi.py); không gọi API thật
+├── tests/                    168 kiểm thử; máy chủ NEO, SSI giả (fake_neo.py, fake_ssi.py); không gọi API thật
 ├── src/
 │   ├── cau_hinh.py           đường dẫn + đọc config (dùng chung)
 │   │

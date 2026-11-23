@@ -192,6 +192,13 @@ class NguonNgay:
         """Chế độ trực tiếp: đọc thêm các dòng mới cho mã đã nạp."""
         if _time.monotonic() - getattr(self, "_nguon_luc", 0) > 60:     # đếm theo nguồn tốn ~0,5 s: mỗi phút một lần
             self.nguon = R.nguon_cua_ma(self.conn) or self.nguon
+            # trang mở trước khi bộ ghi kịp ghi danh mục (vd. vừa reboot): đọc lại, không thì danh sách mã rỗng mãi
+            st_ = R.doc_static(self.conn).set_index("symbol")
+            if len(st_) > len(self.static):
+                self.static = st_
+            if len(self.vn30) < 30:
+                v = R.ma_vn30(self.conn)
+                self.vn30 = v if len(self.vn30) < len(v) <= 40 else self.vn30
             self._nguon_luc = _time.monotonic()
         for sym, df in list(self._quote.items()):
             tu = int(df["ts_ms"].max()) + 1 if len(df) else None

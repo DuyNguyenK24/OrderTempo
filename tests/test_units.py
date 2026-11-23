@@ -1436,3 +1436,23 @@ def test_loc_nhom_bang_rong_khong_loi():
     for nhom in BG.NHOM:
         assert BG.loc_nhom(pd.DataFrame(), None, "", nhom).empty
     assert BG.loc_nhom(pd.DataFrame(), None, "FPT", "VN30").empty
+
+
+def test_nguon_ngay_doc_lai_danh_muc_khi_mo_truoc_bo_ghi(tmp_path):
+    """23/11/2026: reboot -> trang mở NguonNgay trước khi bộ ghi ghi danh mục; danh mục đọc một lần nên bảng giá rỗng
+    mãi dù giá đã về. Nay lam_moi() đọc lại danh mục."""
+    from datetime import date, datetime
+    from src.du_lieu.store import DayStore
+    from src.ket_noi.neo.config import VN_TZ
+    from src.phan_tich.mo_phong import dong_ho as DH
+    ngay = date(2026, 11, 23)
+    s = DayStore(tmp_path, ngay)
+    n = DH.NguonNgay(ngay, tmp_path)
+    assert n.ds_ma() == []
+    s.add_stock("ssi_hose", {"symbol": "FPT", "tradingDate": "23/11/2026", "refPrice": 45000, "ceilingPrice": 48150,
+                             "floorPrice": 41850, "closePrice": 45100, "bidPrice1": 45000, "bidVol1": 100},
+                datetime(2026, 11, 23, 13, 0, 5, tzinfo=VN_TZ))
+    s.close()
+    n.lam_moi()
+    assert n.ds_ma() == ["FPT"]
+    n.dong()
