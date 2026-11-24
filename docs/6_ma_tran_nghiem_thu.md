@@ -13,9 +13,9 @@ những chỗ **chưa đạt trọn vẹn** được ghi ra thẳng thắn chứ
 | CHƯA ĐẠT | Chưa có. |
 | NGOÀI MÃ | Không nằm trong mã nguồn (báo cáo, video): sinh viên tự chuẩn bị. |
 
-**Bằng chứng dùng trong bảng.** Kiểm thử: `py -m pytest` (172 bài, máy chủ NEO/SSI giả, không cần tài khoản).
-Kiểm chứng K1–K12: `py cong_cu/phan_tich.py --kiem-chung`, kết quả xem ở trang **Dữ liệu & kiểm chứng → Kiểm chứng**;
-số liệu dưới đây là lần chạy ngày 24/11/2026 trên gói dữ liệu 14 phiên (04/11–23/11/2026). Đường dẫn tệp tính từ thư
+**Bằng chứng dùng trong bảng.** Kiểm thử: `py -m pytest` (171 bài, máy chủ NEO/SSI giả, không cần tài khoản).
+Kiểm chứng K1–K12 và P1: chạy **một lần trên toàn bộ dữ liệu** (`py cong_cu/phan_tich.py --kiem-chung`), không chạy lại
+mỗi ngày; kết quả đóng gói trong `du_lieu_goc/tong_hop.sqlite.xz`, xem ở trang **Dữ liệu & kiểm chứng → Kiểm chứng**. Lần chạy 24/11/2026 trên 14 phiên (04/11–23/11/2026): **10/10 bài có ngưỡng đạt**, 3 bài báo cáo số liệu. Đường dẫn tệp tính từ thư
 mục gốc dự án.
 
 ---
@@ -37,7 +37,7 @@ mục gốc dự án.
 | B1 | API dữ liệu tạo ra giá trị chính | ĐẠT | Như A2. NEO là nguồn mặc định (`thu_thap.py --nguon tu_dong`); không đăng nhập được NEO thì bộ ghi tự dùng SSI, ghi cùng định dạng file. |
 | B2 | Có lớp logic tài chính | ĐẠT | `src/phan_tich/` (lệnh, mô phỏng, huấn luyện, thị trường); `docs/3_phuong_phap.md`. |
 | B3 | Có sản phẩm chạy được: nhập → xử lý → hiển thị | ĐẠT | Bộ ghi `thu_thap.py` → file ngày SQLite → `cong_cu/phan_tich.py` → giao diện 8 trang (`app.py`); `test_moi_trang_va_mot_lan_mo_phong` chạy qua mọi trang. |
-| B4 | Có kiểm chứng, không trình bày vượt khả năng mô hình | ĐẠT | K1–K12, P1 (mục F), 172 kiểm thử; mô hình dự báo chỉ được dùng khi thắng mốc ngây thơ ngoài mẫu; trang **Hạn chế** và `docs/1_de_tai.md` mục "Giới hạn (nói thẳng)". |
+| B4 | Có kiểm chứng, không trình bày vượt khả năng mô hình | ĐẠT | K1–K12, P1 (mục F), 171 kiểm thử; mô hình dự báo chỉ được dùng khi thắng mốc ngây thơ ngoài mẫu; trang **Hạn chế** và `docs/1_de_tai.md` mục "Giới hạn (nói thẳng)". |
 
 ## C. Dữ liệu và việc dùng NEO API (mục 4)
 
@@ -78,7 +78,7 @@ mục gốc dự án.
 | F1 | Giải thích vì sao chọn biến/chỉ báo | ĐẠT | `docs/3_phuong_phap.md`; mỗi trục phiếu kiểm tra có mô tả ngay trên giao diện. |
 | F2 | Công thức đúng, đã kiểm | ĐẠT | K3: ví dụ chi phí thực hiện 14.2 = 1.975.450 đồng, bốn thành phần cộng đúng tổng ở 66/66 lệnh; K4: VWAP khớp 100% mã-ngày; K1: 23/23 ca luật HOSE đúng. Số phiên thoát vị thế = khối lượng ÷ (KL khớp bình quân 20 phiên trước × 10%) (`test_so_phien_thoat_vi_the`). |
 | F3 | Ngưỡng cảnh báo có cơ sở, không tùy ý | ĐẠT | Ngưỡng theo phân vị so với chính mã đó ở ba mốc (cùng khung giờ các phiên trước, các phút đã qua hôm nay, các mã khác cùng lúc); trục theo luật (R3, R5, R6) ghi rõ là luật; tham số tập trung ở `config/thong_so.json`. Chưa đủ mẫu thì báo "chưa đủ dữ liệu" thay vì gán nhãn. |
-| F4 | Dự báo: tách theo thời gian, không nhìn trước, báo cáo ngoài mẫu | MỘT PHẦN | 70% phiên đầu huấn luyện, 30% phiên cuối kiểm tra; chỉ dùng khi thắng mốc ngây thơ; K9: 20/20 phiếu giống hệt khi cắt dữ liệu tại thời điểm đặt. Giới hạn: 14 phiên là mẫu nhỏ; kiểm định Mann–Whitney P1 chưa có kết quả trong gói dữ liệu hiện tại (cần chạy lại `--kiem-chung` trên máy đủ dữ liệu). |
+| F4 | Dự báo: tách theo thời gian, không nhìn trước, báo cáo ngoài mẫu | ĐẠT | 70% phiên đầu huấn luyện, 30% phiên cuối kiểm tra; mô hình chỉ được dùng khi thắng mốc ngây thơ: lần huấn luyện 24/11/2026 B2 (khung giờ thanh khoản) thắng mốc và được dùng, C1 (xác suất khớp), C2 (chi phí 4 cách đặt) chưa thắng nên giao diện dùng mốc ngây thơ. K9: 20/20 phiếu giống hệt khi cắt dữ liệu tại thời điểm đặt. P1 (Mann–Whitney một phía, ngoài mẫu): lệnh MTL lúc phiếu có trục đỏ tốn trung vị 0,119% so với 0,091% lúc toàn xanh, p < 0,0001, rank-biserial 0,28 (1.702 và 1.023 lệnh). Giới hạn: 14 phiên vẫn là mẫu nhỏ. |
 | F5 | Đối chiếu chéo nguồn | ĐẠT | K11: 4.283 mã-ngày, khối lượng khớp NEO lệch ≤ 0,5% so với tổng hợp ngày SSI ở 99,5%, mở/cao/thấp trùng 98,6%; K12: chiều chủ động Lee–Ready (NEO) trùng nhãn SSI 94,8% trên 266.459 mã-phút. |
 
 ## G. An toàn và phạm vi giao dịch (mục 8)
@@ -96,7 +96,7 @@ mục gốc dự án.
 | H1 | Không chứa thông tin xác thực; có tệp cấu hình mẫu | ĐẠT | `.env.example`, `.streamlit/secrets.toml.example`; K10. |
 | H2 | Tách lớp kết nối / tài chính / giao diện | ĐẠT | Như D1. |
 | H3 | Nhật ký, thông báo lỗi đủ để biết nguyên nhân | ĐẠT | `logs/`, nhật ký tự che IP và token (`test_log_tu_che_ip_va_token`); `test_probe_reports_ws_silent_and_401`. |
-| H4 | Kiểm thử tự động cho hàm tính toán quan trọng | ĐẠT | 172 bài trong `tests/`. |
+| H4 | Kiểm thử tự động cho hàm tính toán quan trọng | ĐẠT | 171 bài trong `tests/`. |
 | H5 | README: cài đặt, cấu hình, chạy, cấu trúc dữ liệu, giới hạn | ĐẠT | `README.md`, `docs/4_huong_dan_su_dung.md`. |
 
 ## I. Sản phẩm nộp (mục 10) và liêm chính (mục 13)
@@ -118,7 +118,8 @@ mục gốc dự án.
    với VPBankS (`docs/5_nhat_ky_kiem_chung.md`), nên khi máy ghi không ở IP đó (và mọi phiên trên bản chạy trên mạng)
    bộ ghi tự chuyển sang SSI. Đối chiếu chéo K11, K12 cho thấy hai nguồn khớp nhau, nên kết quả phân tích không phụ
    thuộc phiên đó ghi bằng nguồn nào.
-2. **Mẫu dự báo nhỏ (F4).** 14 phiên, chia 70/30 theo thời gian; mô hình chỉ được dùng khi thắng mốc ngây thơ.
+2. **Mẫu dự báo nhỏ (F4).** 14 phiên, chia 70/30 theo thời gian; chỉ B2 thắng mốc ngây thơ nên chỉ B2 được dùng,
+   C1 và C2 chưa thắng thì giao diện dùng mốc ngây thơ — đó là cơ chế chống quá khớp đang hoạt động đúng.
 3. **Tham số chưa xác minh với VPBankS.** Mức phí giao dịch và giờ cổ phiếu về tài khoản ngày T+2 là tham số trong
    `config/thong_so.json`, chưa có xác nhận chính thức.
 4. **Phiên không đủ.** 20/11 bộ ghi dừng 13:21; phần thiếu được lấp bằng nến 1 phút và gắn nhãn, không trộn lẫn với

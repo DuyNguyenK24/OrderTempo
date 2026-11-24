@@ -1202,12 +1202,6 @@ def test_k10_tu_che_log_cu_va_bao_tep_khac(tmp_path, monkeypatch):
     assert "103" not in r["tom_tat"]
 
 
-def test_ma_moi_hon_lan_kiem_chung():
-    from src.giao_dien.thanh_phan import tu_dong as TD
-    assert TD._ma_moi_hon("2000-01-01T00:00:00+07:00") and not TD._ma_moi_hon("2999-01-01T00:00:00+07:00")
-    assert not TD._ma_moi_hon("khong-phai-ngay")
-
-
 def test_tien_do_tai_lan_dau():
     """Màn chờ lần đầu đọc đúng bước và tiến độ từ nhật ký lượt tải lịch sử mới nhất."""
     from src.giao_dien.thanh_phan import tu_dong as TD
