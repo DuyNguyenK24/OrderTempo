@@ -26,6 +26,8 @@ CSS = """
 .dl-dau{margin:6px 0 18px;max-width:880px}
 .dl-dau h1{font-size:27px;margin:0 0 6px;letter-spacing:-.2px}
 .dl-dau p{font-size:14.5px !important;color:#9aa3b4;line-height:1.65;margin:0}
+.dl-tk{border:1px solid #222938;border-radius:10px;background:#0b0e14;padding:12px 16px;margin:4px 0 14px;font-size:15px;}
+.dl-tk span{display:block;font-size:13px;color:#9aa3b4;margin-top:4px;line-height:1.5;}
 .dl-so{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #222938;border-radius:10px;background:#0b0e14;
   margin:0 0 18px}
 .dl-so>div{padding:14px 18px;border-left:1px solid #222938}
@@ -185,10 +187,10 @@ def _so_lieu(ctx, th) -> None:
     chay, n_min = dang_phan_tich(), CH.tham_so("du_bao", "toi_thieu_phien")
     if len(co_kq):
         kc_o = (f"{int((co_kq['ket_qua'] == 'DAT').sum())}/{len(co_kq)} đạt",
-                "bài tự kiểm tra hệ thống có ngưỡng (lần chạy gần nhất); các bài còn lại chỉ đo số liệu")
+                "bài tự kiểm tra có ngưỡng, chạy một lần trên toàn bộ dữ liệu; các bài còn lại chỉ đo số liệu")
     else:
-        kc_o = ("Đang chạy" if chay else "Chờ lượt chạy",
-                "13 bài tự kiểm tra hệ thống; tự chạy ngoài giờ giao dịch, lần đầu có thể mất vài chục phút")
+        kc_o = ("Đang chạy" if chay else "Chưa có kết quả",
+                "13 bài tự kiểm tra hệ thống, chạy một lần trên toàn bộ dữ liệu đã ghi")
     if len(m):
         mh_o = (f"{int(m['thang_moc'].sum())}/3 đang dùng", "mô hình dự báo điều kiện thực hiện đã thắng cách tính "
                 "đơn giản; chưa thắng thì dùng cách tính đơn giản")
@@ -196,8 +198,8 @@ def _so_lieu(ctx, th) -> None:
         mh_o = ("Chưa đủ phiên", f"mô hình dự báo cần ≥ {n_min} phiên đạt chuẩn để huấn luyện (đang có {dat}); "
                 "trong lúc chờ dùng cách tính đơn giản")
     else:
-        mh_o = ("Đang huấn luyện" if chay else "Chờ huấn luyện", f"mô hình dự báo, đủ {dat} phiên đạt chuẩn; tự huấn "
-                "luyện ngoài giờ giao dịch")
+        mh_o = ("Đang huấn luyện" if chay else "Chưa huấn luyện", f"mô hình dự báo, đủ {dat} phiên đạt chuẩn; huấn "
+                "luyện một lần trên toàn bộ dữ liệu")
     o = [(f"{len(ctx.ds_ngay)}", f"phiên ghi từng giây · {dat} phiên đạt chuẩn chất lượng"),
          (f"{fd(tu)} – {fd(den)}" if tu and den else "Chưa tải", "khoảng lịch sử nến 1 phút đang có"), kc_o, mh_o]
     _md("<div class='dl-so'>" + "".join(f"<div><b>{a}</b><span>{b}</span></div>" for a, b in o) + "</div>")
@@ -312,7 +314,8 @@ def _so_do() -> None:
         ["08:55", "Khởi động bộ ghi sổ lệnh cho phiên trong ngày"],
         ["09:00–15:00", "Ghi sổ lệnh từng giây; tải nến 1 phút 5 phút một lần; bảng giá, chỉ số cập nhật trực tiếp"],
         ["Sau 15:00", "Tải số cuối ngày: khối ngoại, thỏa thuận, tổng hợp chỉ số; tổng hợp và chấm chất lượng phiên"],
-        ["Ngoài giờ", "Chạy kiểm chứng khi có phiên mới; huấn luyện mô hình khi đủ phiên (và lại mỗi thứ Sáu)"],
+        ["Một lần, trên toàn bộ dữ liệu", "Kiểm chứng K1–K12, P1 và huấn luyện mô hình: không chạy lại hằng ngày (tốn "
+         "tài nguyên mà không đổi kết luận); chạy một lần ở thời điểm gần nhất có dữ liệu rồi đóng gói kèm ứng dụng"],
         ["Mở máy muộn", "Bù nến 1 phút và số cuối ngày của phiên bị lỡ; biểu đồ, bảng giá tự vẽ lại khi dữ liệu về"]]))
 
 
@@ -656,6 +659,21 @@ KQ = {"DAT": (XANH, "Đạt"), "KHONG_DAT": (DO, "Không đạt"), "BAO_CAO": (N
       "CHUA_DU": (XAM, "Chưa đủ dữ liệu"), "LOI": (VANG, "Lỗi khi chạy")}
 
 
+def _tong_ket_kc(k: pd.DataFrame, th) -> str:
+    """Một dòng kết luận: chạy một lần trên bao nhiêu phiên, lúc nào, bao nhiêu bài có ngưỡng đạt."""
+    luc = str(k["luc"].max())
+    ph = pd.read_sql_query("SELECT ngay FROM phien WHERE ngay <= ? ORDER BY ngay", th, params=(luc[:10],))["ngay"]
+    co_nguong = k[k["ket_qua"].isin(["DAT", "KHONG_DAT", "LOI", "CHUA_DU"])]
+    dat = int((co_nguong["ket_qua"] == "DAT").sum())
+    fd = lambda x: f"{x[8:10]}/{x[5:7]}/{x[:4]}"  # noqa: E731
+    pham_vi = f"{len(ph)} phiên đã ghi ({fd(ph.iloc[0])} – {fd(ph.iloc[-1])})" if len(ph) else "dữ liệu đã ghi"
+    mau = XANH if dat == len(co_nguong) else VANG
+    return (f"<div class='dl-tk'><b style='color:{mau}'>{dat}/{len(co_nguong)} bài có ngưỡng đạt</b> · "
+            f"{len(k) - len(co_nguong)} bài báo cáo số liệu<span>Chạy một lần trên toàn bộ {pham_vi}, lúc "
+            f"{luc[11:16]} ngày {fd(luc)}. Không chạy lại mỗi ngày: các bài kiểm tra luật, công thức, máy khớp và đối "
+            "chiếu nguồn không đổi kết luận khi thêm một phiên.</span></div>")
+
+
 def _kiem_chung(th) -> None:
     _md("<div class='dl-h'>Kiểm chứng</div><p class='dl-p'>Các bài kiểm tra chạy trên chính dữ liệu đã ghi để xác nhận "
         "luật, máy khớp, công thức chi phí và các nguồn dữ liệu làm việc đúng. «Báo cáo số liệu» là bài chỉ đo, không "
@@ -668,12 +686,9 @@ def _kiem_chung(th) -> None:
         if ma in k.index:
             r = k.loc[ma]
             mau, nhan = KQ.get(r["ket_qua"], (XAM, r["ket_qua"]))
-            lc = str(r["luc"])
-            hang.append([f"{ma} · {ten}", escape(muc), _cham(mau, nhan), _an(r["tom_tat"]),
-                         f"<span style='white-space:nowrap'>{lc[8:10]}/{lc[5:7]} {lc[11:16]}</span>"])
+            hang.append([f"{ma} · {ten}", escape(muc), _cham(mau, nhan), _an(r["tom_tat"])])
         else:
-            hang.append([f"{ma} · {ten}", escape(muc), _cham(NHAN, "Đang chạy") if chay else _cham(XAM, "Chờ lượt chạy"),
-                         "", ""])
+            hang.append([f"{ma} · {ten}", escape(muc), _cham(NHAN, "Đang chạy") if chay else _cham(XAM, "Chưa có"), ""])
     if chay:
         _md("<p class='dl-p phu'>Đang chạy các bài kiểm tra ở chế độ nền (vài phút); kết quả hiện ở đây khi xong.</p>")
 
@@ -683,9 +698,11 @@ def _kiem_chung(th) -> None:
                 st.rerun(scope="app")
         cho()
     elif not len(k):
-        _md("<p class='dl-p phu'>Chưa có kết quả. Ứng dụng tự chạy các bài kiểm tra ở chế độ nền ngoài giờ giao dịch "
-            "(khi chưa chạy lần nào và mỗi khi có phiên mới được tổng hợp), mất vài phút.</p>")
-    _md(_bang(["Bài kiểm tra", "Kiểm tra điều gì", "Kết quả", "Số liệu lần gần nhất", "Lúc"], hang))
+        _md("<p class='dl-p phu'>Chưa có kết quả. Các bài kiểm tra chạy một lần trên toàn bộ dữ liệu đã ghi bằng lệnh "
+            "<code>py cong_cu/phan_tich.py --kiem-chung</code> (vài chục phút) rồi đóng gói kèm ứng dụng.</p>")
+    else:
+        _md(_tong_ket_kc(k, th))
+    _md(_bang(["Bài kiểm tra", "Kiểm tra điều gì", "Kết quả", "Số liệu"], hang))
     if "K10" in k.index:
         ph = json.loads(k.loc["K10"]["chi_tiet_json"] or "{}").get("phat_hien") or []
         if ph:
@@ -734,7 +751,8 @@ def _mo_hinh(th) -> None:
     _md(f"<div class='dl-h'>Mô hình dự báo điều kiện thực hiện</div><p class='dl-p'>Dự báo điều kiện đặt lệnh (thanh "
         "khoản, khả năng khớp, chi phí), không dự báo giá. Chia theo thời gian: 70% phiên đầu để huấn luyện, 30% phiên "
         f"cuối để kiểm tra ngoài mẫu; cần ≥ {n_min} phiên đạt chuẩn. Mô hình chỉ được dùng khi thắng cách tính đơn giản "
-        "(mốc ngây thơ); nếu không, giao diện dùng chính mốc đó. Tự huấn luyện ở chế độ nền khi đủ phiên, và lại mỗi thứ Sáu sau giờ đóng cửa.</p>")
+        "(mốc ngây thơ); nếu không, giao diện dùng chính mốc đó. Huấn luyện một lần trên toàn bộ dữ liệu đã ghi "
+        "(<code>py cong_cu/phan_tich.py --huan-luyen</code>), không chạy lại hằng ngày.</p>")
     m = pd.read_sql_query("SELECT * FROM mo_hinh ORDER BY id DESC", th) if th is not None else pd.DataFrame()
     for ma, ten, muc_dich, cach, kiem in MO_HINH:
         d = m[m["ten"] == ma] if len(m) else m

@@ -1132,8 +1132,8 @@ def test_chi_so_dong_cua_vn30_khong_lay_do_rong_0_cua_ssi():
 
 
 def test_tu_chay_tong_hop_va_kiem_chung(tmp_path, monkeypatch):
-    """Ngoài giờ, ứng dụng tự chạy phân tích nền: ngày ghi chưa tổng hợp -> --cap-nhat; chưa kiểm chứng hoặc có phiên
-    mới sau lần kiểm chứng gần nhất -> --kiem-chung; đã đủ thì không chạy gì."""
+    """Ngoài giờ, ứng dụng chỉ tự tổng hợp ngày ghi chưa tổng hợp (--cap-nhat). Kiểm chứng và huấn luyện không tự chạy
+    hằng ngày (chạy một lần trên toàn bộ dữ liệu rồi đóng gói)."""
     from datetime import date
     from src import cau_hinh as CH
     from src.du_lieu import reader as R
@@ -1143,22 +1143,14 @@ def test_tu_chay_tong_hop_va_kiem_chung(tmp_path, monkeypatch):
     monkeypatch.setattr(CH, "tong_hop_path", lambda: p)
     monkeypatch.setattr(R, "danh_sach_ngay", lambda *a: [date(2026, 11, 19), date(2026, 11, 20)])
     f = TD._can_phan_tich.__wrapped__
-    assert f("x") == ["--cap-nhat", "--kiem-chung"]                 # chưa có file tổng hợp
+    assert f("x") == ["--cap-nhat"]                                 # chưa có file tổng hợp
     c = T.mo_tong_hop(p)
-    for d in ("2026-11-19", "2026-11-20"):
-        c.execute("INSERT INTO phien (ngay, trang_thai, cap_nhat_luc) VALUES (?, 'DAT', '2026-11-20T15:20:00+07:00')",
-                  (d,))
+    c.execute("INSERT INTO phien (ngay, trang_thai, cap_nhat_luc) VALUES ('2026-11-19', 'DAT', '2026-11-20T15:20:00+07:00')")
     c.commit()
-    assert f("x") == ["--kiem-chung"]                               # đủ tổng hợp, chưa kiểm chứng
-    T.ghi_kiem_chung(c, "K1", "DAT", "ok", {})
-    monkeypatch.setattr(TD, "_ma_moi_hon", lambda luc: False)
-    assert f("x") == []                                             # kiểm chứng mới hơn phiên mới nhất
-    monkeypatch.setattr(TD, "_ma_moi_hon", lambda luc: True)
-    assert f("x") == ["--kiem-chung"]                               # vừa cài bản mã nguồn mới: chạy lại
-    monkeypatch.setattr(TD, "_ma_moi_hon", lambda luc: False)
-    c.execute("DELETE FROM phien WHERE ngay='2026-11-20'")
+    assert f("x") == ["--cap-nhat"]                                 # còn 20/11 chưa tổng hợp
+    c.execute("INSERT INTO phien (ngay, trang_thai, cap_nhat_luc) VALUES ('2026-11-20', 'DAT', '2026-11-20T15:20:00+07:00')")
     c.commit()
-    assert f("x") == ["--cap-nhat", "--kiem-chung"]
+    assert f("x") == []                                             # đủ: không tự kiểm chứng / huấn luyện
     c.close()
 
 

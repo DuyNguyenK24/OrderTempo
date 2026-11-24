@@ -54,8 +54,8 @@ Từ 08:00 đến 09:00 ngày giao dịch, Trang chủ hiện bảng điện tr�
 đứng ở tham chiếu) giống bảng điện các công ty chứng khoán.
 
 Từ đó mỗi ngày giao dịch: 08:45 tự chạy → trong phiên ghi sổ lệnh NEO (và luồng khớp lệnh SSI nếu có khóa) →
-15:05 dừng, ghi báo cáo chất lượng → cập nhật lịch sử SSI của ngày → phân tích cuối ngày (thứ Sáu kèm
-huấn luyện lại mô hình). Máy cần bật và đã đăng nhập Windows. Ngày nghỉ lễ trong
+15:05 dừng, ghi báo cáo chất lượng → cập nhật lịch sử SSI của ngày → tổng hợp phiên. Kiểm chứng và huấn luyện mô hình
+không chạy hằng ngày: chạy một lần trên toàn bộ dữ liệu khi cần chốt kết quả (mục 5), rồi đóng gói. Máy cần bật và đã đăng nhập Windows. Ngày nghỉ lễ trong
 `config/ngay_nghi.json` tự bỏ qua.
 
 Kiểm tra riêng WebSocket (thử giao thức Avro của thư viện chính thức NeoInvestSDK và cách theo tài liệu):
@@ -126,6 +126,14 @@ py cong_cu/phan_tich.py --tao-du-lieu-mau 10
 ```
 
 Thêm `--thu-muc data_mau` để làm việc với dữ liệu giả lập.
+
+**Chốt kết quả một lần** (trước khi nộp hoặc khi đã có thêm nhiều phiên): chạy kiểm chứng và huấn luyện trên toàn bộ
+dữ liệu đã ghi, rồi đóng gói để bản chạy trên mạng hiện đúng kết quả đó mà không phải tự chạy lại:
+
+```powershell
+py cong_cu/phan_tich.py --kiem-chung --huan-luyen
+py cong_cu/goi_du_lieu.py --dong
+```
 
 ## 6. Tham số
 

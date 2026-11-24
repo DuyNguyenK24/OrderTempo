@@ -141,12 +141,7 @@ def khoi_dong() -> None:
         _chay_nen("thu_thap", [str(CH.ROOT / "thu_thap.py")])
     if not trong_gio and not _vua_thu("phan_tich", 60):
         co = _can_phan_tich(str(thu))
-        if _may_chu_mien_phi():
-            # Streamlit Community Cloud: huấn luyện + kiểm chứng chiếm ~650 MB và hơn 10 phút CPU, chạy lại sau mỗi phiên
-            # mới và mỗi lần cập nhật mã -> app vượt giới hạn bộ nhớ (24/11/2026) hoặc bị hạ CPU (23/11). Ở đây chỉ tổng
-            # hợp phiên (trang cần để hiện phiên mới); mô hình và kết quả kiểm chứng lấy từ gói dữ liệu, chạy ở máy cá nhân.
-            co = [c for c in co if c == "--cap-nhat"]
-        if co:      # ngoài giờ: tổng hợp phiên còn thiếu, huấn luyện mô hình, chạy kiểm chứng (vài phút, chạy nền)
+        if co:      # ngoài giờ: tổng hợp các phiên vừa ghi (nhẹ, vài chục giây, chạy nền)
             _chay_nen("phan_tich", [str(CH.ROOT / "cong_cu" / "phan_tich.py"), *co])
     if not trong_gio and os.getenv("GITHUB_TOKEN") and not _vua_thu("len_github", 30) \
             and thu.resolve() == (CH.ROOT / "data").resolve():
@@ -155,16 +150,12 @@ def khoi_dong() -> None:
             _chay_nen("len_github", [str(CH.ROOT / "cong_cu" / "goi_du_lieu.py"), "--len-github"])
 
 
-def _may_chu_mien_phi() -> bool:
-    """Đang chạy trên Streamlit Community Cloud (mã nguồn được sao vào /mount/src)."""
-    return str(CH.ROOT).startswith("/mount/src")
-
-
 @st.cache_data(ttl=600, show_spinner=False)
 def _can_phan_tich(_thu: str) -> list[str]:
-    """Cờ cho cong_cu/phan_tich.py: --cap-nhat (có ngày ghi chưa tổng hợp), --huan-luyen (đủ phiên đạt mà chưa có mô
-    hình), --kiem-chung (chưa chạy lần nào, có phiên mới tổng hợp, hoặc vừa cài bản mã nguồn mới hơn lần chạy gần
-    nhất — để kết quả kiểm chứng luôn ứng với đúng phiên bản đang chạy)."""
+    """["--cap-nhat"] khi có ngày đã ghi mà chưa tổng hợp, ngược lại []. Kiểm chứng K1–K12/P1 và huấn luyện mô hình KHÔNG
+    chạy hằng ngày: chạy một lần trên toàn bộ dữ liệu tại thời điểm gần nhất (`py cong_cu/phan_tich.py --huan-luyen
+    --kiem-chung`) rồi đóng gói kèm ứng dụng; chạy lại sau mỗi phiên vừa tốn hàng trăm MB và hàng chục phút CPU (máy chủ
+    miễn phí vượt giới hạn bộ nhớ 24/11/2026), vừa không đổi kết luận."""
     import sqlite3
     from src.du_lieu import reader as R
     ngay = {d.isoformat() for d in R.danh_sach_ngay()}
@@ -172,35 +163,16 @@ def _can_phan_tich(_thu: str) -> list[str]:
     if not ngay:
         return []
     if not p.exists():
-        return ["--cap-nhat", "--kiem-chung"]
+        return ["--cap-nhat"]
     try:
         c = sqlite3.connect(f"file:{p.as_posix()}?mode=ro", uri=True)
         try:
-            phien = {r[0]: r[1] for r in c.execute("SELECT ngay, trang_thai FROM phien")}
-            moi = c.execute("SELECT MAX(cap_nhat_luc) FROM phien").fetchone()[0]
-            kc = c.execute("SELECT MAX(luc) FROM kiem_chung").fetchone()[0]
-            mh = c.execute("SELECT COUNT(*) FROM mo_hinh").fetchone()[0]
+            phien = {r[0] for r in c.execute("SELECT ngay FROM phien")}
         finally:
             c.close()
     except sqlite3.Error:
-        return ["--cap-nhat", "--kiem-chung"]
-    co = []
-    if ngay - set(phien):
-        co.append("--cap-nhat")
-    if not mh and sum(v == "DAT" for v in phien.values()) >= CH.tham_so("du_bao", "toi_thieu_phien"):
-        co.append("--huan-luyen")
-    if co or not kc or (moi and str(moi) > str(kc)) or _ma_moi_hon(kc):
-        co.append("--kiem-chung")
-    return co
-
-
-def _ma_moi_hon(luc_iso: str) -> bool:
-    """Có tệp .py nào trong src/ sửa sau thời điểm `luc_iso` (vd vừa giải nén bản cập nhật)."""
-    try:
-        moc = datetime.fromisoformat(str(luc_iso)).timestamp()
-    except ValueError:
-        return False
-    return any(f.stat().st_mtime > moc for f in (CH.ROOT / "src").rglob("*.py"))
+        return ["--cap-nhat"]
+    return ["--cap-nhat"] if ngay - phien else []
 
 
 def dang_phan_tich() -> bool:

@@ -102,8 +102,6 @@ def main() -> None:
             nk.dong()
             if n:
                 print(f"Đã đóng {n} lệnh ảo trực tiếp còn mở của ngày trước.")
-        if ngay.weekday() == 4:
-            a.huan_luyen = True
 
     if a.huan_luyen:
         _huan_luyen(T, thu_muc)

@@ -415,7 +415,10 @@ Mọi tham số nằm trong `config/thong_so.json`; mỗi kết quả ghi kèm m
 | P1 | Phiếu báo trước chi phí | Lệnh đặt khi trục đỏ tốn hơn (Mann–Whitney một phía, ngoài mẫu) |
 
 **Kiểm thử tự động:** 172 bài (`py -m pytest`), dùng máy chủ NEO giả (`tests/fake_neo.py`) và SSI giả
-(`tests/fake_ssi.py`), không gọi API thật. Kết quả kiểm chứng mới nhất xem ở trang *Dữ liệu & kiểm chứng*.
+(`tests/fake_ssi.py`), không gọi API thật.
+
+Các bài K1–K12, P1 **chạy một lần trên toàn bộ dữ liệu đã ghi** (`py cong_cu/phan_tich.py --kiem-chung`), không
+chạy lại mỗi ngày: kết quả đóng gói trong `du_lieu_goc/tong_hop.sqlite.xz` và hiện ở trang *Dữ liệu & kiểm chứng*.
 
 ---
 

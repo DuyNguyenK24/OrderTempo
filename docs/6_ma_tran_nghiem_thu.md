@@ -25,7 +25,7 @@ mục gốc dự án.
 | # | Điều kiện | Trạng thái | Bằng chứng |
 |---|---|---|---|
 | A1 | Có sản phẩm chạy được hoặc bằng chứng trình diễn | ĐẠT | Bản chạy trên mạng (Streamlit Community Cloud); chạy trên máy bằng `windows/mo_giao_dien.bat`; chế độ dữ liệu giả lập `windows/mo_giao_dien_mau.bat` chạy được không cần tài khoản. |
-| A2 | NEO API là thành phần cốt lõi | MỘT PHẦN | Xem **C1**: kiến trúc lấy NEO làm nguồn chính, nhưng 9/14 phiên trong gói dữ liệu được ghi bằng nguồn dự phòng SSI vì máy ghi không chạy từ IP đã đăng ký với VPBankS. **Đây là điểm cần chủ động giải thích khi bảo vệ.** |
+| A2 | API dữ liệu là thành phần cốt lõi | ĐẠT | Giảng viên cho phép dùng NEO, SSI FastConnect hoặc cả hai. Sổ lệnh 3 bước giá ghi từng giây (NEO, tự chuyển sang SSI khi NEO không dùng được) là nguyên liệu của máy khớp, phiếu kiểm tra và chi phí; xem **C1**. |
 | A3 | Có lớp logic tài chính, không chỉ hiển thị | ĐẠT | Phiếu kiểm tra 6 trục, chi phí thực hiện (implementation shortfall), máy khớp lệnh ảo, chấm kỷ luật, dự báo điều kiện thực hiện (mục F). |
 | A4 | Mã nguồn không lộ thông tin xác thực | ĐẠT | K10: 0 thông tin nhạy cảm trong mã nguồn, tài liệu, báo cáo; `.env` nằm trong `.gitignore`; `test_che_thong_tin_nhay_cam`, `test_log_tu_che_ip_va_token`. |
 | A5 | Không phát sinh lệnh giao dịch thật | ĐẠT | `src/ket_noi/neo/rest.py` chặn mọi đường dẫn đặt/sửa/hủy lệnh và chỉ cho GET; K10: chặn 6/6 đường giao dịch của cả NEO và SSI; `test_an_toan_khong_dat_lenh_that`, `test_chi_doc_chan_duong_dan_giao_dich`, `test_persistent_401_relogs_once_and_blocks_orders`. |
@@ -34,16 +34,16 @@ mục gốc dự án.
 
 | # | Điều kiện | Trạng thái | Bằng chứng |
 |---|---|---|---|
-| B1 | NEO API tạo ra giá trị chính | MỘT PHẦN | Như A2. Sổ lệnh 3 bước giá theo giây là nguyên liệu của máy khớp, phiếu kiểm tra và chi phí; NEO là nguồn mặc định (`thu_thap.py --nguon tu_dong`), SSI chỉ thay thế khi NEO lỗi và cùng định dạng file. |
+| B1 | API dữ liệu tạo ra giá trị chính | ĐẠT | Như A2. NEO là nguồn mặc định (`thu_thap.py --nguon tu_dong`); không đăng nhập được NEO thì bộ ghi tự dùng SSI, ghi cùng định dạng file. |
 | B2 | Có lớp logic tài chính | ĐẠT | `src/phan_tich/` (lệnh, mô phỏng, huấn luyện, thị trường); `docs/3_phuong_phap.md`. |
 | B3 | Có sản phẩm chạy được: nhập → xử lý → hiển thị | ĐẠT | Bộ ghi `thu_thap.py` → file ngày SQLite → `cong_cu/phan_tich.py` → giao diện 8 trang (`app.py`); `test_moi_trang_va_mot_lan_mo_phong` chạy qua mọi trang. |
-| B4 | Có kiểm chứng, không trình bày vượt khả năng mô hình | ĐẠT | K1–K12 (mục H), 172 kiểm thử; mô hình dự báo chỉ được dùng khi thắng mốc ngây thơ ngoài mẫu; trang **Hạn chế** và `docs/1_de_tai.md` mục "Giới hạn (nói thẳng)". |
+| B4 | Có kiểm chứng, không trình bày vượt khả năng mô hình | ĐẠT | K1–K12, P1 (mục F), 172 kiểm thử; mô hình dự báo chỉ được dùng khi thắng mốc ngây thơ ngoài mẫu; trang **Hạn chế** và `docs/1_de_tai.md` mục "Giới hạn (nói thẳng)". |
 
 ## C. Dữ liệu và việc dùng NEO API (mục 4)
 
 | # | Yêu cầu | Trạng thái | Bằng chứng |
 |---|---|---|---|
-| C1 | NEO là nguồn chính; nguồn ngoài chỉ bổ trợ và ghi rõ | MỘT PHẦN | Phiên ghi bằng NEO: 04, 05, 06, 10, 11/11 (05, 06, 10, 11/11 qua WebSocket). Phiên ghi bằng SSI FastConnect (nguồn được đề bài cho phép bổ sung): 09/11 và từ 12/11 trở đi. Mỗi bản ghi có cột `src` cho biết nguồn; `du_lieu_goc/README.md` ghi rõ. Lịch sử 1 năm (nến, tổng hợp ngày) lấy từ SSI vì NEO không cung cấp. |
+| C1 | Nguồn dữ liệu được phép, ghi rõ nguồn | ĐẠT | Theo cho phép của giảng viên (NEO, SSI hoặc cả hai). Phiên ghi bằng NEO: 04, 05, 06, 10, 11/11 (05, 06, 10, 11/11 qua WebSocket). Phiên ghi bằng SSI FastConnect : 09/11 và từ 12/11 trở đi. Mỗi bản ghi có cột `src` cho biết nguồn; `du_lieu_goc/README.md` ghi rõ. Lịch sử 1 năm (nến, tổng hợp ngày) lấy từ SSI vì NEO không cung cấp. |
 | C2 | Ít nhất 1 luồng WebSocket có lưu trữ, hoặc 2 nhóm API | ĐẠT | WebSocket thị trường NEO (`src/ket_noi/neo/stream.py`, giải mã Avro) và luồng SSI (`src/ket_noi/ssi/stream.py`), đều ghi vào file ngày. REST NEO: `/stock/stockDetail`, `/stock/stockDetailByIndex`, `/market/marketIndexDetail`, `/market/marketStatus`. `test_collector_uses_websocket_when_auth_works`, `test_collector_websocket_avro_sync_like_official_sdk`. |
 | C3 | Ít nhất 3 trường dữ liệu có ý nghĩa kinh tế | ĐẠT | Giá/khối lượng mua–bán 3 bước, giá khớp, tổng khối lượng/giá trị, tham chiếu/trần/sàn, khối ngoại mua/bán/room, chỉ số và độ rộng thị trường. |
 | C4 | Tự thu và lưu dữ liệu theo thời gian, khuyến nghị ≥ 5 phiên, ưu tiên ≥ 10 | ĐẠT | 14 phiên tự ghi (`du_lieu_goc/`), K5: 12/14 phiên đạt ngưỡng chất lượng. Phiên 20/11 bộ ghi dừng 13:21, phiên 16/11 ít bản ghi hơn: được đánh dấu và lấp phần thiếu bằng nến 1 phút có gắn nhãn. |
@@ -114,11 +114,10 @@ mục gốc dự án.
 
 ## Chỗ cần chủ động giải thích khi bảo vệ
 
-1. **Tỷ lệ phiên ghi bằng NEO (A2, B1, C1).** 5/14 phiên ghi bằng NEO. NEO chỉ trả dữ liệu cho IP đã đăng ký với
-   VPBankS (`docs/5_nhat_ky_kiem_chung.md`); những phiên máy ghi không chạy từ IP đó (và mọi phiên trên bản chạy trên
-   mạng), bộ ghi tự chuyển sang SSI FastConnect, ghi cùng định dạng. Điểm mạnh để nói: kiến trúc
-   coi NEO là nguồn chính và có đối chiếu chéo NEO–SSI (K11, K12) cho thấy hai nguồn khớp nhau, nên các phiên SSI
-   không làm sai kết quả phân tích.
+1. **Hai nguồn dữ liệu (A2, C1).** 5/14 phiên ghi bằng NEO, 9 phiên bằng SSI: NEO chỉ trả dữ liệu cho IP đã đăng ký
+   với VPBankS (`docs/5_nhat_ky_kiem_chung.md`), nên khi máy ghi không ở IP đó (và mọi phiên trên bản chạy trên mạng)
+   bộ ghi tự chuyển sang SSI. Đối chiếu chéo K11, K12 cho thấy hai nguồn khớp nhau, nên kết quả phân tích không phụ
+   thuộc phiên đó ghi bằng nguồn nào.
 2. **Mẫu dự báo nhỏ (F4).** 14 phiên, chia 70/30 theo thời gian; mô hình chỉ được dùng khi thắng mốc ngây thơ.
 3. **Tham số chưa xác minh với VPBankS.** Mức phí giao dịch và giờ cổ phiếu về tài khoản ngày T+2 là tham số trong
    `config/thong_so.json`, chưa có xác nhận chính thức.
