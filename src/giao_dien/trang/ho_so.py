@@ -59,6 +59,9 @@ def hien(ctx, dn) -> None:
             RD.cach_tinh([(k, t) for k, t, _ in TT.TRUC_KV], kv.get("can_cu"), "kv")
         else:
             st.info(kv["ket_luan"])
+            if len(xong):      # chưa có lệnh: cột phải trống -> để đường dẫn ngay dưới thông báo, không lơ lửng bên phải
+                st.page_link(KG.TRANG["san"], label="Xem nhật ký huấn luyện đầy đủ", icon=":material/arrow_forward:",
+                             query_params={"the": "tong-quan-thoi-quen"})
     with c2:
         if kv["truc"]:
             st.markdown(f"<div class='kl-ket-luan' style='margin-top:18px'><div class='nhan'>KẾT LUẬN</div>"
@@ -78,7 +81,7 @@ def hien(ctx, dn) -> None:
                 the("Thời gian khớp TV (LO)", "—" if tg is None else (f"{int(tg // 60)} phút {int(tg % 60)} giây"
                                                                         if tg >= 60 else f"{int(tg)} giây"),
                     "lệnh chờ khớp đủ", nho=True)], rong=200), unsafe_allow_html=True)
-        if len(xong):          # chưa tập lần nào thì nhật ký trống: không đặt đường dẫn lơ lửng
+        if len(xong) and kv["truc"]:      # nằm dưới các thẻ chỉ số của cột phải
             st.page_link(KG.TRANG["san"], label="Xem nhật ký huấn luyện đầy đủ", icon=":material/arrow_forward:",
                          query_params={"the": "tong-quan-thoi-quen"})
 
