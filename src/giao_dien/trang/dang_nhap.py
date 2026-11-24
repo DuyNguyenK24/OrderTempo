@@ -19,9 +19,11 @@ GIAI_THICH = ("<p class='kl-chu-y' style='margin-top:10px'>Các thông tin trự
 
 
 def nguon_bang_gia(ctx) -> str:
-    """Nguồn của phiên gần nhất bộ ghi đã ghi: bản ghi mang src ssi_* là FastConnect API, còn lại là NEO API."""
+    """Máy có tài khoản NEO và phiên gần nhất ghi bằng NEO thì NEO API; còn lại (kể cả bản chạy trên mạng, không có
+    tài khoản NEO) là FastConnect API. Bản ghi mang src ssi_* là FastConnect API."""
     from src.du_lieu import reader as R
-    if not ctx.ds_ngay:
+    from src.giao_dien.thanh_phan.tu_dong import _co_neo
+    if not ctx.ds_ngay or not _co_neo():
         return "FastConnect API"
     try:
         c = R.mo(ctx.ds_ngay[-1])
