@@ -141,6 +141,11 @@ def khoi_dong() -> None:
         _chay_nen("thu_thap", [str(CH.ROOT / "thu_thap.py")])
     if not trong_gio and not _vua_thu("phan_tich", 60):
         co = _can_phan_tich(str(thu))
+        if _may_chu_mien_phi():
+            # Streamlit Community Cloud: huấn luyện + kiểm chứng chiếm ~650 MB và hơn 10 phút CPU, chạy lại sau mỗi phiên
+            # mới và mỗi lần cập nhật mã -> app vượt giới hạn bộ nhớ (24/11/2026) hoặc bị hạ CPU (23/11). Ở đây chỉ tổng
+            # hợp phiên (trang cần để hiện phiên mới); mô hình và kết quả kiểm chứng lấy từ gói dữ liệu, chạy ở máy cá nhân.
+            co = [c for c in co if c == "--cap-nhat"]
         if co:      # ngoài giờ: tổng hợp phiên còn thiếu, huấn luyện mô hình, chạy kiểm chứng (vài phút, chạy nền)
             _chay_nen("phan_tich", [str(CH.ROOT / "cong_cu" / "phan_tich.py"), *co])
     if not trong_gio and os.getenv("GITHUB_TOKEN") and not _vua_thu("len_github", 30) \
@@ -148,6 +153,11 @@ def khoi_dong() -> None:
         from src.du_lieu import goi_du_lieu as GD
         if GD.phien_chua_luu():     # phiên bộ ghi vừa ghi xong: lưu lên GitHub để máy chủ khởi động lại vẫn còn
             _chay_nen("len_github", [str(CH.ROOT / "cong_cu" / "goi_du_lieu.py"), "--len-github"])
+
+
+def _may_chu_mien_phi() -> bool:
+    """Đang chạy trên Streamlit Community Cloud (mã nguồn được sao vào /mount/src)."""
+    return str(CH.ROOT).startswith("/mount/src")
 
 
 @st.cache_data(ttl=600, show_spinner=False)
