@@ -34,7 +34,7 @@ from src.giao_dien.thanh_phan import ho_so_ma as HSM
 from src.giao_dien.thanh_phan import khung as KG
 from src.giao_dien.thanh_phan import phieu as TP
 from src.giao_dien.thanh_phan import the_ma as TM
-from src.giao_dien.thanh_phan.chung import cho, chon_mot, gian, moc_the, CHU, GIAM, MAU, SAN, TANG, TC, TRAN, TRANG_THAI_VN, conn_th, gia_k, gio, mau_gia, nguon_ngay, nhat_ky, pct, so, tien
+from src.giao_dien.thanh_phan.chung import cho, chon_mot, moc_the, CHU, GIAM, MAU, SAN, TANG, TC, TRAN, TRANG_THAI_VN, conn_th, gia_k, gio, mau_gia, nguon_ngay, nhat_ky, pct, so, tien
 
 KL_NHANH = [100, 500, 1000, 5000, 10000]
 
@@ -260,9 +260,8 @@ def hien(ctx, dn) -> None:
     if so_phien > 1:
         nhan_phien += f" · phiên thứ {so_phien}"
     with st.container(key="sanbar", horizontal=True, vertical_alignment="center", gap="medium"):
-        st.markdown(f"<div style='white-space:nowrap'><div style='font-size:12.5px;color:#7aa7ff;font-weight:600;"
-                    f"letter-spacing:.06em'>SÀN MÔ PHỎNG</div><div style='font-size:14px;color:#c9cfdb'>{nhan_phien} · lần "
-                    f"tập #{so_lan}</div></div>",
+        st.markdown(f"<div style='white-space:nowrap'><div class='kl-sb-nhan' style='color:#7aa7ff'>SÀN MÔ PHỎNG</div>"
+                    f"<div style='font-size:14px;line-height:1.45;color:#c9cfdb'>{nhan_phien} · lần tập #{so_lan}</div></div>",
                     unsafe_allow_html=True)
 
         @st.fragment(run_every=1 if (dh is None or dh.dang_chay) else None)
@@ -270,10 +269,10 @@ def hien(ctx, dn) -> None:
             t = dh.bay_gio_ms() if dh else DH.ms(DH.bay_gio_thuc())
             ph = H.ten_phien(H.phien_luc(DH.tu_ms(t)))
             trang_thai = ("đang chạy " + f"{dh.toc_do:g}×" if dh.dang_chay else "tạm dừng") if dh else "giờ thật"
-            st.markdown(f"<div style='display:flex;gap:12px;align-items:center'><div><div style='font-size:11.5px;"
-                        f"color:#8a93a5;letter-spacing:.04em'>GIỜ SÀN ẢO</div><div class='kl-dong-ho'>{gio(t)}</div></div><div style='font-size"
-                        f":13px;color:#c9cfdb;white-space:nowrap'>{ph}<br><span style='color:#8a93a5'>{trang_thai}</span></div></div>",
-                        unsafe_allow_html=True)
+            st.markdown(f"<div style='display:flex;gap:14px;align-items:center;white-space:nowrap'><div><div "
+                        f"class='kl-sb-nhan'>GIỜ SÀN ẢO</div><div class='kl-dong-ho'>{gio(t)}</div></div><div "
+                        f"style='font-size:13px;line-height:1.45;color:#c9cfdb'>{ph}<br><span style='color:#8a93a5'>"
+                        f"{trang_thai}</span></div></div>", unsafe_allow_html=True)
 
         dong_ho()
         if qua_khu:
@@ -295,32 +294,33 @@ def hien(ctx, dn) -> None:
                 dh.nhay_toi(dh.bay_gio_ms() + 300_000)
                 nk.cap_nhat_dong_ho(san["buoi"], dh.bay_gio_ms(), dh.toc_do)
                 st.rerun()
-        gian()
-        sau = cac_phien_sau(san["ngay"]) if qua_khu else []
-        if qua_khu and st.button("Sang phiên kế tiếp", icon=":material/skip_next:", key="ws_ke", disabled=not sau,
-                                 help="Đây là phiên mới nhất có dữ liệu." if not sau else
-                                      f"Mở phiên {sau[0]:%d/%m/%Y}. Lệnh còn chờ của phiên này được khớp tiếp tới hết phiên (như sàn thật), phần chưa khớp hết hiệu lực sau ATC; rồi mở phiên giao dịch sau. Giữ tiền mặt, cổ phiếu "
-                                      "và lệnh điều kiện; cổ phiếu mua hôm nay về tài khoản 13:00 phiên T+2."):
-            with cho("Đang chuẩn bị phiên kế tiếp"):
-                sang_phien_ke(nk, san["buoi"])
-            st.rerun()
-        if len(sau) > 1:
-            with st.popover("Tua đến ngày", icon=":material/calendar_month:",
-                            help="Đi thẳng tới một phiên sau trong cùng lần tập, khỏi bấm từng phiên"):
-                dich = st.selectbox("Phiên muốn tới", sau, format_func=lambda d: f"{d:%d/%m/%Y}", key="ws_dich",
-                                    index=min(4, len(sau) - 1))
-                st.caption(f"Các phiên ở giữa ({len([d for d in sau if d < dich])} phiên) được chạy hết: lệnh chờ hủy cuối "
-                           "mỗi phiên, cổ phiếu về T+2 và lệnh dừng lỗ/chốt lời vẫn tính như thật.")
-                if st.button(f"Tới phiên {dich:%d/%m/%Y}", type="primary", key="ws_toi", width="stretch"):
-                    with cho(f"Đang chạy tới phiên {dich:%d/%m/%Y}"):
-                        sang_phien(nk, san["buoi"], dich)
-                    st.rerun()
-        if st.button("Kết thúc mô phỏng", icon=":material/stop_circle:", key="ws_ket_thuc"):
-            san["chay_truoc"] = bool(dh and dh.dang_chay)
-            san["hoi_ket_thuc"] = True
-            if dh:
-                dh.dung()
-            st.rerun()
+        # nhóm nút bên phải đi cùng nhau: thiếu chỗ thì cả nhóm xuống hàng và dạt phải, không tách lẻ một nút
+        with st.container(key="sb_phai", horizontal=True, vertical_alignment="center", gap="small"):
+            sau = cac_phien_sau(san["ngay"]) if qua_khu else []
+            if qua_khu and st.button("Sang phiên kế tiếp", icon=":material/skip_next:", key="ws_ke", disabled=not sau,
+                                     help="Đây là phiên mới nhất có dữ liệu." if not sau else
+                                          f"Mở phiên {sau[0]:%d/%m/%Y}. Lệnh còn chờ của phiên này được khớp tiếp tới hết phiên (như sàn thật), phần chưa khớp hết hiệu lực sau ATC; rồi mở phiên giao dịch sau. Giữ tiền mặt, cổ phiếu "
+                                          "và lệnh điều kiện; cổ phiếu mua hôm nay về tài khoản 13:00 phiên T+2."):
+                with cho("Đang chuẩn bị phiên kế tiếp"):
+                    sang_phien_ke(nk, san["buoi"])
+                st.rerun()
+            if len(sau) > 1:
+                with st.popover("Tua đến ngày", icon=":material/calendar_month:",
+                                help="Đi thẳng tới một phiên sau trong cùng lần tập, khỏi bấm từng phiên"):
+                    dich = st.selectbox("Phiên muốn tới", sau, format_func=lambda d: f"{d:%d/%m/%Y}", key="ws_dich",
+                                        index=min(4, len(sau) - 1))
+                    st.caption(f"Các phiên ở giữa ({len([d for d in sau if d < dich])} phiên) được chạy hết: lệnh chờ hủy cuối "
+                               "mỗi phiên, cổ phiếu về T+2 và lệnh dừng lỗ/chốt lời vẫn tính như thật.")
+                    if st.button(f"Tới phiên {dich:%d/%m/%Y}", type="primary", key="ws_toi", width="stretch"):
+                        with cho(f"Đang chạy tới phiên {dich:%d/%m/%Y}"):
+                            sang_phien(nk, san["buoi"], dich)
+                        st.rerun()
+            if st.button("Kết thúc mô phỏng", icon=":material/stop_circle:", key="ws_ket_thuc"):
+                san["chay_truoc"] = bool(dh and dh.dang_chay)
+                san["hoi_ket_thuc"] = True
+                if dh:
+                    dh.dung()
+                st.rerun()
     if qua_khu:
         @st.fragment(run_every=1 if dh.dang_chay else None)
         def thanh_tua():                    # chạy theo đồng hồ sàn ảo: con trượt luôn ở đúng giờ hiện tại

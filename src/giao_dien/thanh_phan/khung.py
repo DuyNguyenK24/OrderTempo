@@ -192,9 +192,12 @@ td.f-tang{animation:klTang 1.6s ease-out;} td.f-giam{animation:klGiam 1.6s ease-
 /* sổ lệnh */
 table.kl-so{width:100%;border-collapse:collapse;font-family:'Inter',system-ui,sans-serif;font-size:13px;}
 table.kl-so td{padding:4px 6px;}
-.st-key-sanbar{background:#0f131b;border:1px solid #24365c;border-radius:12px;padding:10px 16px !important;margin-bottom:8px;}
+.st-key-sanbar{background:#0f131b;border:1px solid #24365c;border-radius:12px;padding:12px 18px !important;margin-bottom:8px;}
 .st-key-ms_chan{background:#171c26;border:1px solid #24365c;border-radius:12px;padding:12px 18px !important;}
-.kl-dong-ho{font-family:'Inter',system-ui,sans-serif;font-size:24px;font-weight:600;color:#e9ecf2;line-height:1.1;}
+/* đồng hồ sàn ảo: cùng phông, cỡ vừa phải, số đều chiều rộng (không nhảy khi đổi giây); nhãn hai ô cùng một kiểu */
+.kl-dong-ho{font-family:'Inter',system-ui,sans-serif;font-size:18px;font-weight:600;color:#e9ecf2;line-height:1.35;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em;}
+.kl-sb-nhan{font-size:11.5px;font-weight:600;letter-spacing:.06em;color:#8a93a5;line-height:1.5;}
 .kl-sanbar{background:#0f131b;border:1px solid #24365c;border-radius:12px;padding:12px 16px !important;}
 div[data-testid="stExpander"] details{border-color:#283041;border-radius:12px;background:#0f131b;}
 [data-testid="stMetricValue"]{font-family:'Inter',system-ui,sans-serif;}
@@ -225,7 +228,9 @@ div[data-testid="stExpander"] details{border-color:#283041;border-radius:12px;ba
 /* thanh sàn ảo: các ô giữ nguyên bề rộng chữ, thiếu chỗ thì xuống hàng thay vì co lại và đè lên nhau */
 .st-key-sanbar{flex-wrap:wrap !important;row-gap:10px !important;column-gap:14px !important;}
 .st-key-sanbar > div{flex:0 0 auto !important;width:auto !important;min-width:0;}
-.st-key-sanbar > div:has(> [data-testid="stSpace"]){flex:1 1 0 !important;}
+.st-key-sanbar > div:has(> .st-key-sb_phai), .st-key-sanbar > .st-key-sb_phai{margin-left:auto !important;}
+.st-key-sb_phai{flex-wrap:nowrap !important;width:auto !important;}
+.st-key-sb_phai > div{flex:0 0 auto !important;width:auto !important;}
 /* trang chủ: hẹp hơn 1250px thì hai thẻ chỉ số và bảng chỉ số xếp thành hai tầng, không ép chung một hàng */
 @media (max-width:1250px){.st-key-kp_tc_tong [data-testid="stHorizontalBlock"]{flex-wrap:wrap !important;}
   .st-key-kp_tc_tong [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]{flex:1 1 100% !important;
