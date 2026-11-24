@@ -9,12 +9,13 @@ Mọi dữ liệu dùng đều có ts <= bay_gio_ms (không nhìn trước tươ
 """
 
 import math
-from datetime import date, time
+from datetime import date, time, timedelta
 
 import numpy as np
 import pandas as pd
 
 from src import cau_hinh as CH
+from src.du_lieu import lich_su as LS
 from src.luat import hose as H
 from src.phan_tich.thi_truong import chi_so as CS
 from src.phan_tich.thi_truong import du_bao as DB
@@ -94,6 +95,32 @@ def diem_r5(cach_tick: float | None, gia: float | None, tt, trang: bool, buoc_sa
     if cach_tick <= buoc_sat:
         d = max(d, 90.0)
     return round(d, 1), kc
+
+
+def so_phien_thoat(kl: float, kl_tb20: float | None, ty_le_pct: float) -> float | None:
+    """Số phiên cần để mua/bán hết `kl` nếu mỗi phiên chỉ chiếm `ty_le_pct`% khối lượng khớp bình quân 20 phiên."""
+    if not kl_tb20 or kl_tb20 <= 0 or ty_le_pct <= 0:
+        return None
+    return kl / (kl_tb20 * ty_le_pct / 100)
+
+
+_TB20: dict = {}
+
+
+def kl_tb20(symbol: str, ngay: date) -> float | None:
+    """Khối lượng khớp bình quân 20 phiên TRƯỚC `ngay` (không gồm phiên đang chạy: không nhìn trước). Thiếu phiên nào
+    thì None, không tính trên mẫu ngắn hơn."""
+    k = (symbol, ngay)
+    if k not in _TB20:
+        try:
+            v = pd.to_numeric(LS.nen_ngay(symbol, 20, den=(ngay - timedelta(days=1)).isoformat())["v"],
+                              errors="coerce").dropna()
+        except Exception:  # noqa: BLE001  chưa có kho lịch sử
+            return None
+        if len(v) < 20 or v.mean() <= 0:
+            return None             # không ghi đệm: kho lịch sử có thể vừa được tải xong sau đó
+        _TB20[k] = float(v.mean())
+    return _TB20[k]
 
 
 def lap_phieu(yd: H.YDinh, nguon: NguonNgay, bay_gio_ms: int, conn_th=None, phi_pct: float | None = None,
@@ -256,6 +283,10 @@ def lap_phieu(yd: H.YDinh, nguon: NguonNgay, bay_gio_ms: int, conn_th=None, phi_
     phi, thue = H.phi_thue(gia_dk * yd.kl, yd.chieu, phi_pct)
     uoc_tinh["phi"], uoc_tinh["thue"] = phi, thue
     out["uoc_tinh"] = uoc_tinh
+    tb = kl_tb20(yd.symbol, ngay)
+    ty = cfg["phieu"]["ty_le_tham_gia_pct"]
+    out["thoat"] = {"kl_tb20": tb, "ty_le_pct": ty, "so_phien": so_phien_thoat(yd.kl, tb, ty),
+                    "pct_tb20": yd.kl / tb * 100 if tb else None}
     out["tom_tat"] = tom_tat(out, nguon.vn30)
     return out
 

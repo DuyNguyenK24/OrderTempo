@@ -521,19 +521,48 @@ def tinh_trang_phien(now) -> tuple[str, bool]:
     return "Đã kết phiên", False
 
 
-def _trang_thai(ctx) -> str:
+MAU_MUC = {"tot": "#45d483", "binh_thuong": "#9aa3b4", "canh_bao": "#f2c94c", "loi": "#ff5c5c"}
+
+
+def trang_thai_du_lieu(moi_ms: int | None = -1):
+    """Trạng thái dữ liệu trực tiếp lúc này (src/thu_thap/trang_thai.py). `moi_ms` = -1: tự đọc giờ bản ghi mới nhất
+    trong file hôm nay."""
+    from src import cau_hinh as CH
+    from src.du_lieu import reader as R
+    from src.giao_dien.thanh_phan import dang_nhap_neo as DN
+    from src.thu_thap import trang_thai as TTDL
+    now = DH.bay_gio_thuc()
+    if moi_ms == -1:
+        moi_ms = None
+        if now.date() in R.danh_sach_ngay():
+            try:
+                c = R.mo(now.date())
+                moi_ms = R.ts_moi_nhat(c)
+                c.close()
+            except Exception:  # noqa: BLE001  file đang được dựng lại: coi như chưa có
+                pass
+    return TTDL.phan_loai(now, moi_ms, DN.thu_thap_dang_chay(), CH.tham_so("giao_dien", "canh_bao_tre_giay"))
+
+
+def chip_trang_thai(tt) -> str:
+    from html import escape
+    return (f"<span class='kl-chip' title='{escape(tt.giai_thich, quote=True)}'>"
+            f"<i style='background:{MAU_MUC[tt.muc]}'></i>{escape(tt.nhan)}</span>")
+
+
+def _trang_thai() -> None:
     san = st.session_state.get("san")
     if san:
         dh = san.get("dh")
         t = gio(dh.bay_gio_ms()) if dh else gio(DH.ms(DH.bay_gio_thuc()))
-        return f"<span class='kl-chip'><i style='background:#7aa7ff'></i>Sàn đang mở · {t}</span>"
-    nhan, trong_phien = tinh_trang_phien(DH.bay_gio_thuc())
-    if ctx.che_do == DH.TRUC_TIEP and trong_phien:
-        return f"<span class='kl-chip'><i style='background:#45d483'></i>Trực tiếp {nhan.lower()}</span>"
-    if trong_phien:          # đang giờ khớp lệnh nhưng giao diện chưa nhận dữ liệu trực tiếp
-        return f"<span class='kl-chip'><i style='background:#f2c94c'></i>{nhan} · chưa có dữ liệu trực tiếp</span>"
-    mau = "#45d483" if nhan == "Giờ nghỉ trưa" and ctx.che_do == DH.TRUC_TIEP else "#9aa3b4"
-    return f"<span class='kl-chip'><i style='background:{mau}'></i>{nhan}</span>"
+        st.markdown(f"<span class='kl-chip'><i style='background:#7aa7ff'></i>Sàn đang mở · {t}</span>",
+                    unsafe_allow_html=True)
+        return
+
+    @st.fragment(run_every=15)          # tự cập nhật: trễ / hết nghỉ trưa / đóng cửa mà không cần tải lại trang
+    def chip():
+        st.markdown(chip_trang_thai(trang_thai_du_lieu()), unsafe_allow_html=True)
+    chip()
 
 
 # rê chuột lên trang bên trái -> hiện mục con bên phải. Không viết thẻ HTML trong mã (DOMPurify xóa cả khối script)
@@ -612,7 +641,7 @@ def thanh_tren(ctx, dn: dict | None, hien=None) -> None:
             st.html(f"<script>document.cookie='{COOKIE_GD}={v};path=/;max-age=31536000;SameSite=Strict';</script>",
                     unsafe_allow_javascript=True)
         with st.container(key="trang_thai"):
-            st.markdown(_trang_thai(ctx), unsafe_allow_html=True)
+            _trang_thai()
         with st.container(key="nguoi_dung"):
             if dn:
                 st.page_link(TRANG["ho_so"], label=dn["ten"], icon=":material/account_circle:",

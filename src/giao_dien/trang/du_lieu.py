@@ -341,6 +341,7 @@ def _nguon(ctx) -> None:
         "<b>358/358 mã</b>, giá cuối trùng 357/358 mã. Giá trị cột «value» của nến phút bằng khối lượng × giá đóng, "
         "không phải giá trị khớp thật, nên hệ thống không dùng cột này. Giá lịch sử đã điều chỉnh quyền; khi một mã "
         "qua ngày hưởng quyền, cả chuỗi giá của mã đó được tải lại để không tạo bước nhảy giả.</p>")
+    _trang_thai_luc_nay()
     dp = LS.do_phu() if LS.co_lich_su() else pd.DataFrame()
     _md("<div class='dl-h2'>Dữ liệu đang có trên máy</div>")
     ten = {"nen_phut": "Nến 1 phút", "nen_ngay": "Nến ngày", "ngay_ma": "Tổng hợp ngày từng mã",
@@ -355,6 +356,54 @@ def _nguon(ctx) -> None:
     _md(_bang(["Loại dữ liệu", "Phủ", "Từ", "Đến", "Cập nhật lần cuối"], hang, (1,)))
     if LS.la_gia_lap():
         _md("<p class='dl-p phu'>Đang chạy trên dữ liệu giả lập (thư mục mẫu), số liệu chỉ để trình diễn.</p>")
+
+
+_Y_NGHIA_TT = [("Trực tiếp", "Dữ liệu về đều trong giờ khớp lệnh (kể cả ATO/ATC).", "Không"),
+               ("Đang chờ dữ liệu", "Đợt khớp lệnh vừa bắt đầu (09:00, 13:00), bộ ghi chạy, chưa có bản ghi đầu.",
+                "Không, trừ khi kéo dài"),
+               ("Dữ liệu trễ", "Bộ ghi vẫn chạy nhưng bản ghi mới nhất cũ hơn 30 giây trong giờ khớp liên tục.", "Có"),
+               ("Bộ ghi chưa chạy", "Trong giờ khớp lệnh mà bộ ghi không còn nhịp tim (ghi lại mỗi 20 giây).",
+                "Có, trang tự bật lại"),
+               ("Giờ nghỉ trưa", "11:30–13:00, sàn không khớp: giá đứng ở lúc kết thúc phiên sáng.", "Không"),
+               ("Chưa mở phiên / Đã đóng cửa / Ngày nghỉ", "Ngoài giờ khớp lệnh: hiện phiên gần nhất đã lưu.",
+                "Không")]
+
+
+def _trang_thai_luc_nay() -> None:
+    """Chuỗi kiểm tra như trên thanh điều hướng, tách từng mắt xích: lịch sàn -> bộ ghi -> bản ghi mới nhất -> kết luận.
+    "Bộ ghi đang chạy" một mình không chứng minh dữ liệu đang về; "đứng yên" lúc nghỉ trưa không phải là trễ."""
+    import time as _t
+    from src.du_lieu import reader as R
+    from src.giao_dien.thanh_phan import khung as KG
+    from src.luat import hose as H
+    from src.phan_tich.mo_phong import dong_ho as DH
+    from src.thu_thap import khoa as K
+    now = DH.bay_gio_thuc()
+    tt = KG.trang_thai_du_lieu()
+    lich = (f"Ngày giao dịch · {H.ten_phien(H.phien_luc(now))}" if CH.la_ngay_giao_dich(now.date())
+            else "Không giao dịch (cuối tuần / nghỉ lễ)")
+    try:
+        nhip = _t.time() - K.tep(CH.data_dir(), "thu_thap").stat().st_mtime
+        bo_ghi = (f"Đang chạy · nhịp tim {int(nhip)} giây trước" if nhip < 120 else
+                  f"Không chạy · nhịp tim cuối {int(nhip // 60)} phút trước")
+    except OSError:
+        bo_ghi = "Không chạy hôm nay"
+    moi = None
+    if now.date() in R.danh_sach_ngay():
+        try:
+            c = R.mo(now.date())
+            moi = R.ts_moi_nhat(c)
+            c.close()
+        except Exception:  # noqa: BLE001
+            pass
+    ban_ghi = (f"{DH.tu_ms(moi):%H:%M:%S} · cách đây {max(0, int((DH.ms(now) - moi) / 1000))} giây" if moi
+               else "Chưa có bản ghi nào hôm nay")
+    _md("<div class='dl-h2'>Trạng thái dữ liệu lúc này</div><p class='dl-p'>Kết nối được không có nghĩa là dữ liệu "
+        "đang về và đã được lưu. Trạng thái được suy ra từ ba mắt xích riêng, xét theo thứ tự; dữ liệu đứng yên khi "
+        "sàn không khớp lệnh (nghỉ trưa, ngoài giờ, ngày nghỉ) là bình thường, không bị gọi là trễ.</p>")
+    _md(_bang(None, [["1. Lịch sàn", lich], ["2. Bộ ghi dữ liệu", bo_ghi], ["3. Bản ghi mới nhất", ban_ghi],
+                     ["Kết luận", f"{KG.chip_trang_thai(tt)} <span class='phu'>{escape(tt.giai_thich)}</span>"]]))
+    _md(_bang(["Trạng thái", "Nghĩa là", "Có phải sự cố?"], [list(x) for x in _Y_NGHIA_TT]))
 
 
 # ---------------------------------------------------------------- phiên dữ liệu

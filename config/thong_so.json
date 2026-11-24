@@ -76,7 +76,12 @@
       100
     ],
     "r5_buoc_sat": 3,
-    "r6_phut_truoc_nghi": 5
+    "r6_phut_truoc_nghi": 5,
+    "ty_le_tham_gia_pct": 10,
+    "thoat_nguong_phien": [
+      1,
+      5
+    ]
   },
   "khop": {
     "do_tre_anh": 1,

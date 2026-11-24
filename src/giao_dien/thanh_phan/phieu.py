@@ -79,6 +79,7 @@ def hien_phieu(p: dict, key: str, conn_th=None, nguon: NguonNgay | None = None, 
                         unsafe_allow_html=True)
     st.markdown(f"<div style='font-size:{13 if gon else 14.5}px;line-height:1.6;margin:6px 0;color:#c9cfdb'>"
                 f"{p['tom_tat']}</div>", unsafe_allow_html=True)
+    _dong_thoat(p.get("thoat"), gon)
     uoc = p["uoc_tinh"] or {}
     cd = uoc.get("chu_dong")
     if gon and cd and cd.get("kl_khop"):
@@ -111,6 +112,22 @@ def hien_phieu(p: dict, key: str, conn_th=None, nguon: NguonNgay | None = None, 
     else:
         with st.expander("Xem chi tiết: so sánh 4 cách đặt lệnh, xác suất khớp"):
             _chi_tiet(p, key, conn_th, nguon, cho)
+
+
+def _dong_thoat(t: dict | None, gon: bool) -> None:
+    """Số phiên cần để thoát hết khối lượng này nếu chỉ chiếm một phần nhỏ thanh khoản mỗi phiên."""
+    if not t:
+        return
+    if t.get("so_phien") is None:
+        st.caption("Thoát vị thế: chưa đủ 20 phiên lịch sử của mã này để ước tính.")
+        return
+    n, (vua, lau) = t["so_phien"], CH.tham_so("phieu", "thoat_nguong_phien")
+    mau = MAU["xanh"] if n <= vua else MAU["vang"] if n <= lau else MAU["do"]
+    chu = "dưới 1 phiên" if n < 1 else f"≈ {n:.1f} phiên".replace(".", ",")
+    st.markdown(f"<div style='font-size:{12.5 if gon else 13.5}px;color:#9aa3b4;margin:2px 0 6px'>Thoát hết khối lượng "
+                f"này: <b style='color:{mau}'>{chu}</b> · lệnh = {pct(t['pct_tb20'])} KL khớp bình quân 20 phiên "
+                f"({so(t['kl_tb20'])} cp), giả định mỗi phiên chỉ chiếm {t['ty_le_pct']:.0f}% KL khớp</div>",
+                unsafe_allow_html=True)
 
 
 def _chi_tiet(p: dict, key: str, conn_th, nguon, cho) -> None:

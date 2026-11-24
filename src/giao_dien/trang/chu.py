@@ -19,6 +19,7 @@ from src.phan_tich.mo_phong import dong_ho as DH
 from src.giao_dien.thanh_phan import bang_gia as BG
 from src.giao_dien.thanh_phan import bieu_do as BD
 from src.giao_dien.thanh_phan import ho_so_ma as HSM
+from src.giao_dien.thanh_phan import khung as KG
 from src.giao_dien.thanh_phan import tu_dong as TD
 from src.giao_dien.thanh_phan import xu_huong as XH
 from src.giao_dien.thanh_phan.chung import (CHAN_TRANG, GIAM, TANG, TC, cho, ghim_doi, ghim_ds, gian, mau_gia,
@@ -370,13 +371,14 @@ def moc_du_lieu(moi_ms: int | None, now_ms: int, hom_nay: bool, nguong_giay: flo
 
 def _bang_gia(nguon, bay_gio: int, truc_tiep: bool) -> None:
     now = DH.bay_gio_thuc()
-    nhan, tre = moc_du_lieu(nguon.ts_dau_cuoi()[1], DH.ms(now), nguon.ngay == now.date(),
-                            CH.tham_so("giao_dien", "canh_bao_tre_giay"))
-    if tre:
-        st.markdown("<div class='kl-banner'><b>Dữ liệu đang trễ</b> · bộ thu thập chưa ghi bản ghi mới; nếu bộ thu "
-                    "thập đã dừng, trang tự khởi động lại nó. Giá trên bảng là giá tại thời điểm ghi cuối cùng.</div>",
-                    unsafe_allow_html=True)
-    q, nhom = _thanh_bang(nhan if tre else "")      # chỉ hiện giờ dữ liệu khi đang trễ
+    moi = nguon.ts_dau_cuoi()[1]
+    nhan, _ = moc_du_lieu(moi, DH.ms(now), nguon.ngay == now.date(), CH.tham_so("giao_dien", "canh_bao_tre_giay"))
+    # chỉ báo khi có vấn đề thật (trễ khi bộ ghi vẫn chạy / bộ ghi dừng); nghỉ trưa, ATO/ATC, vừa mở đợt: im lặng
+    tt = KG.trang_thai_du_lieu(moi) if nguon.ngay == now.date() else None
+    if tt is not None and tt.co_van_de:
+        st.markdown(f"<div class='kl-banner{' do' if tt.muc == 'loi' else ''}'><b>{tt.nhan}</b> · "
+                    f"{tt.giai_thich}</div>", unsafe_allow_html=True)
+    q, nhom = _thanh_bang(nhan if tt is not None and tt.co_van_de else "")   # chỉ hiện giờ dữ liệu khi có vấn đề
     d_all = BG.du_lieu_bang(nguon, bay_gio, chi_vn30=False)
     d = BG.loc_nhom(d_all, nguon, q, nhom)
     rong = (RONG_CHUA_GIA if not len(d_all) else BG.RONG_VN30 if nhom == "VN30" else BG.RONG_GHIM)

@@ -24,11 +24,8 @@ def hien(ctx, dn) -> None:
     ten = dn["ten"] if dn else "Khách"
     tu_ngay = f" · dùng từ {xong['ngay_tap'].min()[8:10]}/{xong['ngay_tap'].min()[5:7]}/{xong['ngay_tap'].min()[:4]}" \
         if len(xong) else ""
-    from src.phan_tich.mo_phong import dong_ho as DH
-    nhan, trong_gio = KG.tinh_trang_phien(DH.bay_gio_thuc())
-    ket_noi = ("<span style='color:#8fd18a'>Đang có dữ liệu trực tiếp</span>" if ctx.che_do == "TRUC_TIEP" else
-               "<span style='color:#f2c94c'>Chưa có dữ liệu trực tiếp hôm nay</span>" if trong_gio else
-               f"<span style='color:#9aa3b2'>{nhan}</span>")
+    tt = KG.trang_thai_du_lieu()
+    ket_noi = f"<span style='color:{KG.MAU_MUC[tt.muc]}' title='{tt.giai_thich}'>{tt.nhan}</span>"
     if DN.thu_thap_dang_chay():
         ket_noi += " · bộ thu thập đang chạy"
     st.markdown(

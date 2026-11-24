@@ -87,6 +87,14 @@ chia điểm từng trục thành các dải 0–25, 25–50, 50–75, 75–90, 
 Spearman điểm–chi phí. Ngưỡng 75/90 (và các bậc của R3, R5, R6) được giữ khi chi phí tăng dần theo dải; nếu không, đó là
 căn cứ để chỉnh `config/thong_so.json > phieu`. Bảng hiển thị ở trang Dữ liệu & kiểm chứng.
 
+**Số phiên cần để thoát vị thế** (dòng dưới phần tóm tắt của phiếu): khối lượng lệnh ÷ (khối lượng khớp bình quân
+20 phiên trước phiên đang xét × tỷ lệ tham gia 10%). Ý nghĩa: nếu không muốn chiếm quá 10% khối lượng khớp mỗi phiên
+(để lệnh của mình không tự đẩy giá), thì cần bao nhiêu phiên mới mua đủ hoặc bán hết khối lượng này. Bình quân lấy từ
+nến ngày SSI, không gồm phiên đang chạy (không nhìn trước); thiếu một trong 20 phiên thì không ước tính. Màu: ≤ 1 phiên
+bình thường, ≤ 5 phiên cần chú ý, hơn 5 phiên bất thường (`config/thong_so.json`, `phieu.ty_le_tham_gia_pct`,
+`phieu.thoat_nguong_phien`). Tỷ lệ 10% là quy ước thận trọng thường dùng khi đo thanh khoản danh mục, không phải quy
+định của sàn.
+
 ### Máy khớp lệnh ảo
 
 Lệnh có hiệu lực từ ảnh chụp kế tiếp. Lệnh chủ động ăn lần lượt các mức đối ứng. Lệnh chờ đứng cuối hàng; khớp khi

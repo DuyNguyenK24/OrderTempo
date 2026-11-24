@@ -77,8 +77,10 @@ def nhan_biet_che_do(thu_muc: Path | None = None, now: datetime | None = None) -
         trong_gio = time(9, 0) <= now.time() < time(15, 0)        # 14:45–15:00: thỏa thuận, giá chốt ATC
         if trong_gio and moi and ms(now) - moi <= cham * 1000:
             return TRUC_TIEP, hom_nay
-        # Nghỉ trưa: sàn không khớp nên dữ liệu đứng yên, nhưng vẫn là phiên trực tiếp (giá chốt phiên sáng)
-        if la_nghi_trua(now) and moi and moi >= ms_luc(hom_nay, time(11, 25)):
+        # Nghỉ trưa: sàn không khớp nên dữ liệu đứng yên, nhưng vẫn là phiên trực tiếp (giá chốt phiên sáng). Hai phút
+        # đầu phiên chiều cũng vậy: bản ghi đầu tiên chưa kịp về thì không được rơi khỏi chế độ trực tiếp
+        if (la_nghi_trua(now) or time(13, 0) <= now.time() < time(13, 2)) and moi \
+                and moi >= ms_luc(hom_nay, time(11, 25)):
             return TRUC_TIEP, hom_nay
         return CUOI_NGAY, hom_nay
     return PHAT_LAI, ds[-1]

@@ -1456,3 +1456,31 @@ def test_nguon_ngay_doc_lai_danh_muc_khi_mo_truoc_bo_ghi(tmp_path):
     n.lam_moi()
     assert n.ds_ma() == ["FPT"]
     n.dong()
+
+
+def test_trang_thai_du_lieu_tach_tung_mat_xich():
+    """Nghỉ trưa / đầu phiên chiều không bị gọi là trễ; trễ khi bộ ghi chạy khác với bộ ghi dừng."""
+    from datetime import datetime
+    from src import cau_hinh as CH
+    from src.thu_thap.trang_thai import phan_loai
+    d = lambda h, m, s=0: datetime(2026, 11, 25, h, m, s, tzinfo=CH.VN_TZ)  # noqa: E731  thứ Tư, ngày giao dịch
+    ms = lambda x: int(x.timestamp() * 1000)  # noqa: E731
+    ma = lambda now, moi, bo_ghi=True: phan_loai(now, ms(moi) if moi else None, bo_ghi, 30).ma  # noqa: E731
+    assert ma(d(12, 0), d(11, 30)) == "NGHI_TRUA"
+    assert ma(d(13, 0, 30), d(11, 30)) == "CHO_DU_LIEU"           # vừa hết nghỉ trưa: chờ, chưa phải trễ
+    assert phan_loai(d(13, 5), ms(d(11, 30)), True, 30).tre_giay == 300    # trễ tính từ 13:00, không từ 11:30
+    assert ma(d(10, 0, 10), d(10, 0)) == "TRUC_TIEP"
+    assert ma(d(10, 1), d(10, 0)) == "TRE"
+    assert ma(d(10, 1), d(10, 0), False) == "BO_GHI_DUNG"
+    assert ma(d(9, 5), d(9, 4, 59)) == "DINH_KY"
+    assert ma(d(8, 30), None, False) == "TRUOC_PHIEN" and ma(d(15, 30), d(14, 45), False) == "DA_DONG_CUA"
+    assert ma(datetime(2026, 11, 24, 10, 0, tzinfo=CH.VN_TZ), None, False) == "NGAY_NGHI"    # lễ (ngay_nghi.json)
+    assert not phan_loai(d(12, 0), None, False).co_van_de and phan_loai(d(10, 1), ms(d(10, 0)), True).co_van_de
+
+
+def test_so_phien_thoat_vi_the():
+    """KL ÷ (KL bình quân 20 phiên × tỷ lệ tham gia); thiếu bình quân thì không ước tính."""
+    from src.phan_tich.lenh.phieu import so_phien_thoat
+    assert so_phien_thoat(200_000, 1_000_000, 10) == 2.0
+    assert so_phien_thoat(50_000, 1_000_000, 10) == 0.5
+    assert so_phien_thoat(1000, None, 10) is None and so_phien_thoat(1000, 0, 10) is None
