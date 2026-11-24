@@ -233,11 +233,16 @@ def _dong_tien(ngay: str) -> str:
     nn = rong("nn_gt_mua", "nn_gt_ban", lambda c: tong[c] if tong else None)
     td = rong("td_gt_mua", "td_gt_ban", g)
     tt = g("gt_tt") if g("gt_tt") else (tong["gt_tt"] if tong and tong["gt_tt"] else None)
+    from src.thu_thap import khoa as K
     now = datetime.now(CH.VN_TZ)
     trong_phien = ngay == now.date().isoformat() and now.time() < time(15, 0)
-    cho = "sau phiên" if trong_phien else "chưa có"
-    cho_y = ("SSI chỉ công bố sau phiên" if trong_phien else
-             "SSI chưa trả số liệu này cho ngày đang xem; trang tự hỏi lại đến 19:00")
+    # máy chủ vừa khởi động (gói dữ liệu chỉ có tới phiên trước) đang tự lấy phần còn thiếu: báo "đang tải", không "chưa có"
+    dang_tai = not trong_phien and any(K.dang_chay(CH.data_dir(), t, 300) for t in ("tai_lich_su", "ssi_cuoi_ngay",
+                                                                                     "mo_goi"))
+    cho = "sau phiên" if trong_phien else "đang tải" if dang_tai else "chưa có"
+    cho_y = ("Chỉ công bố sau phiên" if trong_phien else
+             "Đang lấy số liệu cuối ngày từ FastConnect API, thường xong sau 1–2 phút" if dang_tai else
+             "FastConnect API chưa trả số liệu này cho phiên đang xem")
 
     def o(ten, v, goi_y, dau=True):
         if v is None:
@@ -245,10 +250,10 @@ def _dong_tien(ngay: str) -> str:
         m = (TANG if v > 0 else GIAM if v < 0 else TC) if dau else "#e9ecf2"
         return (f"<div title='{goi_y}'><span>{ten}</span><b style='color:{m}'>{'+' if dau and v > 0 else ''}"
                 f"{so(v / 1e9, 2)} tỷ</b></div>")
-    # tự doanh: SSI thường không trả (hoặc trả 0) -> không có số thì bỏ hẳn ô, không để một ô trống mãi
-    o_td = "" if td is None else o("Tự doanh ròng HOSE", td, "Giá trị mua − bán của khối tự doanh (công ty chứng "
-                                   "khoán tự giao dịch bằng vốn của mình)")
-    return (f"<div class='kl-cs-dong' style='grid-template-columns:repeat({3 if o_td else 2},1fr)'>"
+    # luôn đủ ba ô (khung không co giãn theo việc có số hay chưa); chưa có số thì ô ghi "đang tải" / "chưa có"
+    o_td = o("Tự doanh ròng HOSE", td, "Giá trị mua − bán của khối tự doanh (công ty chứng khoán tự giao dịch bằng "
+             "vốn của mình)")
+    return ("<div class='kl-cs-dong' style='grid-template-columns:repeat(3,1fr)'>"
             + o("Khối ngoại ròng HOSE", nn, "Giá trị mua − bán của nhà đầu tư nước ngoài") + o_td
             + o("Giao dịch thỏa thuận", tt, "Giá trị khớp thỏa thuận (ngoài sổ lệnh)", dau=False) + "</div>")
 
