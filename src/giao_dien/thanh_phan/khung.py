@@ -216,6 +216,33 @@ div[data-testid="stExpander"] details{border-color:#283041;border-radius:12px;ba
 @media (max-width:1400px){.st-key-thanh_tren [data-testid="stPageLink"] a{padding:0 6px;}}
 @media (max-width:1350px){.st-key-thanh_tren [data-testid="stPageLink"] p{font-size:13.5px;}
   .st-key-thanh_tren{gap:8px !important;}}
+/* markdown của Streamlit có lề dưới âm (-16px): trong thanh trên cùng nó kéo logo, đồng hồ lệch xuống ~8px so với hàng */
+.st-key-thanh_tren [data-testid="stMarkdownContainer"]{margin-bottom:0 !important;}
+/* cửa sổ hẹp (hoặc phóng to trang ≥ 125%): các trang đã có trong mục lục ☰ -> ẩn hàng liên kết thay vì đẩy nút tài
+   khoản ra ngoài màn hình */
+@media (max-width:1250px){.st-key-thanh_tren > .stElementContainer:has(> [data-testid="stPageLink"]){display:none !important;}}
+@media (max-width:760px){.kl-logo span, .st-key-dh_tren{display:none !important;}}
+/* thanh sàn ảo: các ô giữ nguyên bề rộng chữ, thiếu chỗ thì xuống hàng thay vì co lại và đè lên nhau */
+.st-key-sanbar{flex-wrap:wrap !important;row-gap:10px !important;column-gap:14px !important;}
+.st-key-sanbar > div{flex:0 0 auto !important;width:auto !important;min-width:0;}
+.st-key-sanbar > div:has(> [data-testid="stSpace"]){flex:1 1 0 !important;}
+/* trang chủ: hẹp hơn 1250px thì hai thẻ chỉ số và bảng chỉ số xếp thành hai tầng, không ép chung một hàng */
+@media (max-width:1250px){.st-key-kp_tc_tong [data-testid="stHorizontalBlock"]{flex-wrap:wrap !important;}
+  .st-key-kp_tc_tong [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]{flex:1 1 100% !important;
+    width:100% !important;min-width:100% !important;}
+  .st-key-kp_tc_tong [data-testid="stColumn"] + [data-testid="stColumn"]{border-left:0 !important;
+    border-top:1px solid #222938;}}
+.kl-cs-chan > div{white-space:normal;}
+/* sàn: cột đặt lệnh bên phải giữ tối thiểu 330px (cửa sổ hẹp / phóng to trang), phần bảng giá bên trái nhường chỗ */
+[data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-ws_khung_lenh) > [data-testid="stColumn"]{
+  flex:1 1 0 !important;min-width:0 !important;}
+[data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-ws_khung_lenh) > [data-testid="stColumn"]:has(
+  .st-key-ws_khung_lenh){flex:0 0 max(330px, 27%) !important;width:auto !important;}
+/* thẻ trong cột hẹp của sàn (phải: Đánh giá lệnh…, loại lệnh): chữ và khoảng cách nhỏ hơn để đủ chỗ, không bị cuộn */
+[class*="st-key-ws"][class*="_the_phai"] [role="tablist"], [class*="st-key-ws"][class*="_loai_lenh"] [role="tablist"]{
+  gap:10px !important;}
+[class*="st-key-ws"][class*="_the_phai"] [role="tab"] p, [class*="st-key-ws"][class*="_loai_lenh"] [role="tab"] p{
+  font-size:13px !important;}
 [data-testid="stPopoverBody"]:has(.st-key-mn){width:min(860px,94vw) !important;min-width:0 !important;max-width:94vw !important;
   padding:10px !important;}
 /* mục lục (popover gắn ngoài .stApp: không dùng tiền tố .stApp). Trái: trang lớn; phải: mục con của trang đang trỏ */
@@ -352,7 +379,6 @@ h2.kl-h2, .kl-h2{font-size:19px;font-weight:700;color:#e9ecf2;margin:14px 0 2px;
 [class*="st-key-dong_"]:hover{background:#171c26;}
 [class*="st-key-dong_"] p{font-size:13.5px;margin:0;}
 /* màn hình giao dịch */
-.st-key-sanbar{flex-wrap:nowrap !important;}
 .kl-dh-nhan{font-size:11px;color:#8a93a5;letter-spacing:.04em;}
 /* ===== hộp chi tiết mã ===== */
 div[data-testid="stDialog"] div[role="dialog"]:has(.kl-hop-dau){width:min(1440px,96vw) !important;max-width:96vw !important;}
@@ -386,7 +412,7 @@ div[data-testid="stDialog"] div[role="dialog"]:has(.kl-hop-dau){width:min(1440px
 .kl-cs-mini .phai{display:flex;gap:10px;font-size:12px;color:#9aa3b4;white-space:nowrap;}
 .kl-hop-vang{white-space:normal;line-height:1.45;font-size:12.5px;color:#e6c35c;background:#e6c35c14;border:1px solid #e6c35c55;
   border-radius:8px;padding:6px 10px;margin:6px 0;} .kl-cs-mini .phu{font-size:11.5px;color:#8a93a5;margin-top:1px;}
-.kl-tk-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;padding:4px 0;}
+.kl-tk-mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px 14px;padding:4px 0;}
 .kl-tk-mini span{display:block;font-size:11.5px;color:#8a93a5;} .kl-tk-mini b{font-size:15.5px;font-weight:600;}
 .st-key-ws_cong_cu{margin:4px 0 2px;}
 .st-key-ws_cong_cu [data-testid="stButtonGroup"] button{min-height:30px;padding:2px 10px;}

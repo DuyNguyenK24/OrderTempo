@@ -166,7 +166,7 @@ def hien(ctx, dn) -> None:
         f"<div class='gt-nut'>{lien(san, 'Mở sàn mô phỏng', 'chinh')}{lien(chu, 'Xem bảng giá')}</div></div>"
         f"<div>{_phieu()}</div></section>"
         # ---- dải thông số
-        "<div class='gt-dai'><div><span>Nguồn dữ liệu</span><b>NEO API (VPBankS), SSI FastConnect</b></div>"
+        "<div class='gt-dai'><div><span>Nguồn dữ liệu</span><b>NEO API, FastConnect API</b></div>"
         "<div><span>Thị trường</span><b>Cổ phiếu HOSE</b></div>"
         "<div><span>Lịch sử để tua lại</span><b>1 năm, từng phút</b></div>"
         "<div><span>Tiền thật</span><b>Không dùng, mọi lệnh là lệnh ảo</b></div></div>"
@@ -210,7 +210,7 @@ def hien(ctx, dn) -> None:
         # ---- dữ liệu và an toàn
         "<section class='gt-an'>" + _SO_CHIM +
         "<div><h2>Dữ liệu</h2><ul>"
-        "<li><b>Chỉ hai nguồn chính thức:</b> NEO API của VPBankS và SSI FastConnect. Không dùng nguồn thứ ba.</li>"
+        "<li><b>Chỉ hai nguồn chính thức:</b> NEO API (VPBankS) và FastConnect API (SSI). Không dùng nguồn thứ ba.</li>"
         "<li><b>Trong phiên:</b> giá và sổ lệnh ba bước giá, VN30 cập nhật mỗi 2 giây.</li>"
         "<li><b>Lịch sử:</b> nến 1 phút và tổng hợp ngày của 1 năm, kèm giao dịch khối ngoại.</li>"
         "<li>Thứ gì hai nguồn này không cung cấp thì trang ghi rõ là không có, không tự suy ra.</li></ul></div>"

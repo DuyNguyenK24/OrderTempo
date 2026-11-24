@@ -30,8 +30,8 @@ CSS = """<style>
 .xh-chay:hover .xh-vong{animation-play-state:paused;}
 @keyframes xhChay{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 .xh-muc{font-size:13px;font-variant-numeric:tabular-nums;color:#c9cfdb;} .xh-muc b{color:#e9ecf2;margin-right:5px;}
-.xh-luoi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
-@media (max-width:1100px){.xh-luoi{grid-template-columns:1fr;}}
+/* mỗi thẻ cần ~440px để tên nhóm ngành và số không bị cắt: tự chia 3 / 2 / 1 cột theo bề rộng (kể cả khi phóng to) */
+.xh-luoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:12px;}
 .xh-the{border:1px solid #222938;border-radius:12px;background:#0f131b;overflow:hidden;}
 .xh-the h4{margin:0;padding:10px 14px;font-size:15px;color:#e9ecf2;border-bottom:1px solid #222938;background:#181b22;}
 .xh-the h4 small{font-size:11.5px;font-weight:500;color:#8a93a5;margin-left:8px;}

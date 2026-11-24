@@ -35,7 +35,7 @@ from src.giao_dien.thanh_phan.chung import CHU, CHU_PHU, GIAM, TANG, TC, conn_th
 
 def hien(ctx) -> None:
     st.markdown("<h1 style='margin:8px 0 2px;font-size:26px'>Thị trường chuyên sâu</h1><p class='kl-h2-phu'>Toàn cảnh "
-                "HOSE, thanh khoản và vi cấu trúc từng mã, khung giờ giao dịch, lịch sử 1 năm. Nguồn: NEO API, FastConnect API. "
+                "HOSE, thanh khoản và vi cấu trúc từng mã, khung giờ giao dịch, lịch sử 1 năm. "
                 f"{KHUYEN_CAO}</p>", unsafe_allow_html=True)
     if not ctx.ds_ngay:      # chưa có phiên NEO nào: vẫn xem được toàn bộ phần lịch sử SSI
         if ctx.ngay_ssi:

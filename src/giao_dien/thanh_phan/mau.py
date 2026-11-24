@@ -154,6 +154,9 @@ html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"],
 .stSlider [data-baseweb="slider"] div[role="slider"]{background:#2a64d6 !important;}
 [data-testid="stDataFrame"]{background:#ffffff;}
 hr{border-color:#e1e4e9 !important;}
+[data-testid="stToast"]{background:#ffffff !important;border:1px solid #d6d9df !important;
+  box-shadow:0 6px 24px rgba(16,24,40,.14) !important;}
+[data-testid="stToast"] *{color:#1e2329 !important;}
 </style>"""
 
 _DA_CAI = False

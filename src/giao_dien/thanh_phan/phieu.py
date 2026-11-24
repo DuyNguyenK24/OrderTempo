@@ -106,11 +106,11 @@ def hien_phieu(p: dict, key: str, conn_th=None, nguon: NguonNgay | None = None, 
         st.markdown("Xác suất khớp đủ (mô hình khớp thận trọng): " +
                     " · ".join(f"{h} phút **{pct((v or 0) * 100, 0)}**" for h, v in xs.items()))
     if gon:     # cạnh khung đặt lệnh (cột hẹp): mở hộp rộng để các bảng nằm ngang, khỏi bị cắt cột
-        if st.button("Xem chi tiết: so sánh 4 cách đặt lệnh, xác suất khớp", key=f"ct_{key}", width="stretch",
-                     icon=":material/open_in_full:"):
+        if st.button("So sánh 4 cách đặt lệnh", key=f"ct_{key}", width="stretch", icon=":material/bar_chart:",
+                     help="Mở bảng so sánh chi phí, xác suất khớp của 4 cách đặt cùng lệnh này"):
             _hop_chi_tiet(p, key, conn_th, nguon, cho)
     else:
-        with st.expander("Xem chi tiết: so sánh 4 cách đặt lệnh, xác suất khớp"):
+        with st.expander("So sánh 4 cách đặt lệnh, xác suất khớp"):
             _chi_tiet(p, key, conn_th, nguon, cho)
 
 

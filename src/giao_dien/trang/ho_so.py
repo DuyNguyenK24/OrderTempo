@@ -24,6 +24,9 @@ def hien(ctx, dn) -> None:
     ten = dn["ten"] if dn else "Khách"
     tu_ngay = f" · dùng từ {xong['ngay_tap'].min()[8:10]}/{xong['ngay_tap'].min()[5:7]}/{xong['ngay_tap'].min()[:4]}" \
         if len(xong) else ""
+    khach = dn is None or la_khach()
+    tai_khoan = ("Tài khoản khách (dùng một lần, mất dữ liệu khi đăng xuất)" if khach else
+                 "Tài khoản đã đăng ký VPBankS" + (" (file .env trên máy này)" if dn.get("nguon") == "env" else ""))
     tt = KG.trang_thai_du_lieu()
     ket_noi = f"<span style='color:{KG.MAU_MUC[tt.muc]}' title='{tt.giai_thich}'>{tt.nhan}</span>"
     if DN.thu_thap_dang_chay():
@@ -34,10 +37,10 @@ def hien(ctx, dn) -> None:
         f"justify-content:center;font-size:30px;font-weight:700;color:#cfe0ff'>{ten[0].upper() if ten[:1].isalpha() else '◉'}</span>"
         f"<div style='flex:1 1 280px'><h1 style='margin:0;font-size:26px'>{ten}</h1><span style='font-size:14px;"
         f"color:#9aa3b4'>{len(xong)} lần tập · {so_lenh} lệnh ảo{tu_ngay}</span></div>"
-        f"<div style='flex:1 1 420px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;"
-        f"font-size:14px'>"
-        f"<span style='color:#9aa3b4'>Số lưu ký</span><span class='kl-mono'>{dn['an'] if dn else '—'}</span>"
-        f"<span style='color:#9aa3b4'>Đăng nhập bằng</span><span>{dn['mo_ta'] if dn else 'chưa đăng nhập'}</span>"
+        f"<div style='flex:1 1 420px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 24px;"
+        f"font-size:14px;align-items:baseline'>"
+        + ("" if khach else f"<span style='color:#9aa3b4'>Số lưu ký</span><span class='kl-mono'>{dn['an']}</span>")
+        + f"<span style='color:#9aa3b4'>Tài khoản</span><span>{tai_khoan}</span>"
         f"<span style='color:#9aa3b4'>Bảng giá</span><span>{ket_noi}</span></div></div>",
         unsafe_allow_html=True)
 
@@ -75,7 +78,9 @@ def hien(ctx, dn) -> None:
                 the("Thời gian khớp TV (LO)", "—" if tg is None else (f"{int(tg // 60)} phút {int(tg % 60)} giây"
                                                                         if tg >= 60 else f"{int(tg)} giây"),
                     "lệnh chờ khớp đủ", nho=True)], rong=200), unsafe_allow_html=True)
-        st.page_link(KG.TRANG["san"], label="Xem nhật ký huấn luyện đầy đủ →")
+        if len(xong):          # chưa tập lần nào thì nhật ký trống: không đặt đường dẫn lơ lửng
+            st.page_link(KG.TRANG["san"], label="Xem nhật ký huấn luyện đầy đủ", icon=":material/arrow_forward:",
+                         query_params={"the": "tong-quan-thoi-quen"})
 
     md = mac_dinh(nk)
     c = st.columns(3, gap="medium")

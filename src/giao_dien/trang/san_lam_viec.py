@@ -260,8 +260,9 @@ def hien(ctx, dn) -> None:
     if so_phien > 1:
         nhan_phien += f" · phiên thứ {so_phien}"
     with st.container(key="sanbar", horizontal=True, vertical_alignment="center", gap="medium"):
-        st.markdown(f"<div><div style='font-size:12.5px;color:#7aa7ff;font-weight:600;letter-spacing:.06em'>SÀN MÔ PHỎNG"
-                    f"</div><div style='font-size:14px;color:#c9cfdb'>{nhan_phien} · lần tập #{so_lan}</div></div>",
+        st.markdown(f"<div style='white-space:nowrap'><div style='font-size:12.5px;color:#7aa7ff;font-weight:600;"
+                    f"letter-spacing:.06em'>SÀN MÔ PHỎNG</div><div style='font-size:14px;color:#c9cfdb'>{nhan_phien} · lần "
+                    f"tập #{so_lan}</div></div>",
                     unsafe_allow_html=True)
 
         @st.fragment(run_every=1 if (dh is None or dh.dang_chay) else None)
@@ -563,7 +564,9 @@ def _dat_lenh(san: dict, nk, nguon, nhip) -> None:
                 st.session_state[f"{k_qd}_vua_dat"] = (chu_ky, l.id)
                 vua_dat, vua = True, (chu_ky, l.id)
                 st.session_state.pop(f"{k_qd}_ck", None)
-                st.toast(f"Đã đặt lệnh ảo #{l.id}. Có hiệu lực từ ảnh chụp kế tiếp.")
+                st.toast(f"Đã đặt lệnh ảo #{l.id}: {'mua' if yd.chieu == 'MUA' else 'bán'} {so(yd.kl)} {yd.symbol}"
+                         + (f" giá {so(yd.gia)}" if yd.gia else f" ({yd.loai})")
+                         + ". Lệnh được đưa vào sổ và bắt đầu khớp từ giây kế tiếp của sàn ảo.")
                 tk = tai_khoan(san, nguon, nk.ds_lenh(buoi_tap_id=san["buoi"]), bay_gio)    # sức mua sau lệnh vừa đặt
                 p = phieu(bay_gio, nguon.anh_cuoi(symbol, bay_gio), tk)
         st.markdown("<div class='kl-chu-y' style='text-align:center'>Lệnh ảo · không gửi đến sàn · không dùng tiền thật"
