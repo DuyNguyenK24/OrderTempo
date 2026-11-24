@@ -141,7 +141,7 @@ def _chi_tiet(p: dict, key: str, conn_th, nguon, cho) -> None:
                      "Điểm": so(t["diem"]), "Mốc dùng": t.get("moc_dung") or "—",
                      "Ghi chú": "; ".join(x for x in (t.get("phu"), t.get("ghi_chu")) if x)})
     st.dataframe(pd.DataFrame(bang), hide_index=True, width="stretch")
-    st.caption("Điểm 0 = thuận lợi, 100 = bất lợi. M1: cùng mã, cùng khung giờ, các phiên ĐẠT trước; M2: các phút "
+    st.caption("Điểm 0 là thuận lợi, 100 là bất lợi cho người đặt lệnh. M1: cùng mã, cùng khung giờ, các phiên ĐẠT trước; M2: các phút "
                "đã qua hôm nay; M3: các mã khác cùng lúc. Không có điểm tổng.")
     if cho and cho.get("bang"):
         st.markdown("**Xác suất khớp đủ theo khoảng cách giá (k bước giá lùi so với giá tốt nhất cùng phía)**")
@@ -229,6 +229,6 @@ def boi_canh_lenh(yd, nguon: NguonNgay, bay_gio: int, anh) -> None:
     if not dong:
         return
     # thu gọn: radar "Đánh giá lệnh" ngay dưới nút Đặt, không bị đẩy khuất
-    with st.expander(f"Bối cảnh lịch sử (SSI) · {len(dong)} ghi chú"):
+    with st.expander(f"Bối cảnh lịch sử · {len(dong)} ghi chú"):
         st.markdown("".join(f"<div class='kl-nx'><i style='background:#3987e5'></i><span>{x}</span></div>" for x in dong),
                     unsafe_allow_html=True)

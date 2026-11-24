@@ -457,3 +457,5 @@ def khoa_the(goc: str, doi: bool) -> str:
     n = st.session_state.get(f"_n_{goc}", 0) + bool(doi)
     st.session_state[f"_n_{goc}"] = n
     return f"{goc}_{n}" if n else goc
+
+KHUYEN_CAO = "Trang phân tích, không phải khuyến nghị đầu tư."

@@ -30,14 +30,13 @@ from src.giao_dien.thanh_phan import bieu_do as BD
 from src.giao_dien.thanh_phan import ho_so_ma as HSM
 from src.giao_dien.thanh_phan import khung as KG
 from src.giao_dien.thanh_phan import nhan_dinh as ND
-from src.giao_dien.thanh_phan.chung import CHU, CHU_PHU, GIAM, TANG, TC, conn_th, gio, luoi_the, nguon_ngay, pct, so, khoa_the, the, the_tu_dia_chi, tien, ve_bieu_do
+from src.giao_dien.thanh_phan.chung import CHU, CHU_PHU, GIAM, TANG, TC, conn_th, gio, luoi_the, nguon_ngay, pct, so, khoa_the, the, the_tu_dia_chi, tien, ve_bieu_do, KHUYEN_CAO
 
 
 def hien(ctx) -> None:
     st.markdown("<h1 style='margin:8px 0 2px;font-size:26px'>Thị trường chuyên sâu</h1><p class='kl-h2-phu'>Toàn cảnh "
-                "HOSE, thanh khoản và vi cấu trúc từng mã, khung giờ giao dịch, lịch sử 1 năm. Sổ lệnh 3 bước giá do bộ "
-                "ghi lưu từ NEO API hoặc SSI FastConnect (nguồn ghi theo từng phiên), lịch sử và tổng hợp ngày từ SSI; điểm "
-                "so sánh với lịch sử của chính mã.</p>", unsafe_allow_html=True)
+                "HOSE, thanh khoản và vi cấu trúc từng mã, khung giờ giao dịch, lịch sử 1 năm. Nguồn: NEO API, FastConnect API. "
+                f"{KHUYEN_CAO}</p>", unsafe_allow_html=True)
     if not ctx.ds_ngay:      # chưa có phiên NEO nào: vẫn xem được toàn bộ phần lịch sử SSI
         if ctx.ngay_ssi:
             st.caption("Chưa có phiên nào được ghi sổ lệnh từng giây, nên chưa có phần sổ lệnh, vi cấu trúc và khung giờ. "
@@ -122,7 +121,7 @@ def _xem_nhanh(ctx, ngay_trang) -> None:
                         format_func=lambda d: f"{d:%d/%m/%Y}", key="tt_xn_ngay")
     c2.markdown("<p class='kl-h2-phu' style='margin:0 0 8px'>Bấm <b>▶ Phát</b> để chạy cả phiên (09:15 → 15:00): ô nào "
                 "đổi màu sẽ lật lại. Kéo thanh thời gian để tua. Ô to nhỏ theo vốn hóa, màu theo % so với tham chiếu "
-                "(tím trần · xanh lơ sàn). Chỉ mô tả, không phải khuyến nghị đầu tư.</p>", unsafe_allow_html=True)
+                "(tím trần · xanh lơ sàn). Trang phân tích, không phải khuyến nghị đầu tư.</p>", unsafe_allow_html=True)
     k = _khung_xn(ngay.isoformat(), datetime.now().strftime("%Y%m%d%H"))
     if k is None:
         st.caption("Phiên này thiếu ảnh chụp bảng giá hoặc thiếu danh mục SSI (khối lượng niêm yết).")
@@ -378,7 +377,7 @@ def _chi_so(nguon, bay_gio: int) -> None:
         st.markdown("<p class='kl-h2-phu'>Nến theo khung đã chọn · <b style='color:#f2c94c'>MA20</b>, "
                     "<b style='color:#d77cff'>MA50</b> = trung bình giá đóng 20/50 nến · <b style='color:#7aa7ff'>dải"
                     "</b> Bollinger = MA20 ± 2 độ lệch chuẩn (giá ra ngoài dải: biến động bất thường so với gần đây) · "
-                    "rê chuột để gióng giờ và mức điểm. Chỉ mô tả, không phải khuyến nghị đầu tư.</p>",
+                    "rê chuột để gióng giờ và mức điểm. Trang phân tích, không phải khuyến nghị đầu tư.</p>",
                     unsafe_allow_html=True)
         BD.chi_so(nguon.chi_so_idx(ma, bay_gio), key="tt_cs_nen", cao=440, khung=khung, ky_thuat=True)
     c1, c2 = st.columns([1.4, 1], gap="medium")
@@ -437,7 +436,7 @@ def _lich_su(ngay) -> None:
         return
     with st.container(horizontal=True, vertical_alignment="bottom", gap="medium"):
         ky = st.segmented_control("Kỳ", list(KY), default="3 tháng", key="tt_ky") or "3 tháng"
-        st.caption(f"Tính đến {ngay:%d/%m/%Y} · nguồn SSI (tổng hợp ngày: giá trị khớp thật, khối ngoại, tự doanh)")
+        st.caption(f"Tính đến {ngay:%d/%m/%Y} · Nguồn: FastConnect API")
     den = ngay.isoformat()
     tu = (pd.Timestamp(ngay) - pd.Timedelta(days=KY[ky])).date().isoformat()
     d = _ls_doc(tu, den, LS.moc_doi())
@@ -478,7 +477,7 @@ def _lich_su(ngay) -> None:
         co_td = len(vni) and bool((vni["td_gt_mua"].fillna(0) + vni["td_gt_ban"].fillna(0)).gt(0).any())
         st.markdown("<div class='kl-h3'>Dòng tiền ròng theo ngày</div><p class='kl-h2-phu'>"
                     + ("Khối ngoại và tự doanh công ty chứng khoán" if co_td else "Khối ngoại")
-                    + " (tỷ đồng) · nguồn SSI indexSummary</p>", unsafe_allow_html=True)
+                    + " (tỷ đồng) · Nguồn: FastConnect API</p>", unsafe_allow_html=True)
         if len(vni):
             x = vni.assign(nn=vni["nn_gt_mua"] - vni["nn_gt_ban"], td=vni["td_gt_mua"] - vni["td_gt_ban"])
             BD.cot_rong(x, [("nn", "Khối ngoại ròng")] + ([("td", "Tự doanh ròng")] if co_td else []), key="tt_ls_dt",

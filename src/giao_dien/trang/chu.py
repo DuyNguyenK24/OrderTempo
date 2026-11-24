@@ -413,7 +413,7 @@ def _trang_ssi(ctx) -> None:
         b = b[b["symbol"].isin(LS.vn30())]
     moi = _bang_ssi(b.reset_index(drop=True), ctx.ngay_ssi)
     st.caption("Bấm vào một mã để mở chi tiết; rê chuột vào mã để xem tên công ty và sự kiện quyền. Giá: nghìn đồng. "
-               "Giá trị khớp là giá trị thật (SSI securitiesSummary). " + CHAN_TRANG)
+               "Nguồn: FastConnect API. " + CHAN_TRANG)
     if moi:
         st.session_state["tc_xem"] = moi
     HSM.hop("tc_xem", None, "tc", None, ssi_ngay=ngay)

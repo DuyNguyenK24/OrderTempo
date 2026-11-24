@@ -216,8 +216,8 @@ def trang(nguon, bay_gio_ms: int) -> None:
     x, chu = du_lieu(nguon, bay_gio_ms, k)
     st.markdown(f"<p class='kl-h2-phu' style='margin:4px 0 10px'>{chu}. <b>Tỷ trọng</b> = phần trăm giá trị khớp toàn "
                 "sàn rơi vào mã/nhóm trong khung; ▲▼ là thay đổi so với khung trước (điểm %). Tỷ trọng tăng có thể do mã "
-                "giao dịch sôi động hơn hoặc do cả sàn giao dịch ít đi; nó không đồng nghĩa với tiền mới chảy vào. Chỉ mô "
-                "tả, không phải khuyến nghị đầu tư.</p>", unsafe_allow_html=True)
+                "giao dịch sôi động hơn hoặc do cả sàn giao dịch ít đi; nó không đồng nghĩa với tiền mới chảy vào. Trang "
+                "phân tích, không phải khuyến nghị đầu tư.</p>", unsafe_allow_html=True)
     if x.empty:
         return
     g = X.nhom(x, LS.dm_ma() if LS.co_lich_su() else pd.DataFrame())
@@ -242,7 +242,7 @@ def dai_chay(nguon, bay_gio_ms: int) -> None:
     m = moc_khung(nguon.ngay, bay_gio_ms, "10p")
     g = lambda v: datetime.fromtimestamp(v / 1000, VN_TZ).strftime("%H:%M")  # noqa: E731
     giai = (f"Mã tăng tỷ trọng giao dịch: tỷ trọng giá trị khớp toàn sàn tăng mạnh nhất trong {g(m[0])}–{g(m[1])} so với 10 phút "
-            "trước; số là % giá trong khung. Chỉ mô tả, không phải khuyến nghị đầu tư.") if m else ""
+            "trước; số là % giá trong khung. Trang phân tích, không phải khuyến nghị đầu tư.") if m else ""
     up = X.top(x, "d_ty_trong", 12)[0] if len(x) else x
     if len(up):
         noi = "".join(f"<span class='xh-muc'><b>{escape(r['symbol'])}</b><span style='color:{_mau(r['pct'])}'>"

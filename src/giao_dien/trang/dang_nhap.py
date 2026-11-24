@@ -1,6 +1,6 @@
 """ĐĂNG NHẬP: tài khoản VPBankS (NEO API) hoặc KHÁCH. Mật khẩu không bao giờ hiển thị lại, không lưu, không ghi ra file.
 
-Bảng giá trực tiếp không cần đăng nhập (bộ thu thập tự chạy, không có NEO thì lấy từ SSI). Đăng nhập để dùng các mục
+Bảng giá trực tiếp không cần đăng nhập (bộ thu thập tự chạy: NEO API, không có thì FastConnect API). Đăng nhập để dùng các mục
 khác và lưu nhật ký luyện tập: tài khoản VPBankS giữ lâu dài; khách giữ trên trình duyệt này đến khi đăng xuất.
 """
 
@@ -9,10 +9,27 @@ import streamlit as st
 from src.giao_dien.thanh_phan import dang_nhap_neo as DN
 from src.giao_dien.thanh_phan import khung as KG
 
-GIAI_THICH = ("Bảng giá trực tiếp lấy từ SSI FastConnect (hoặc NEO API nếu máy có tài khoản), không cần đăng nhập. "
-              "Đăng nhập để dùng sàn mô phỏng, xem lại, thị trường chuyên sâu, hồ sơ và lưu nhật ký luyện tập. "
-              "Tài khoản VPBankS: nhật ký gắn với tài khoản, giữ lâu dài. Khách: không cần tài khoản, đầy đủ tính năng, "
-              "bấm F5 vẫn giữ tiến trình; đăng xuất hoặc đóng hẳn trình duyệt là toàn bộ dữ liệu khách bị xóa.")
+GIAI_THICH = ("<p class='kl-chu-y' style='margin-top:10px'>Các thông tin trực tiếp được lấy từ FastConnect API của SSI "
+              "(hoặc từ NEO API của VPBankS nếu tài khoản có đăng ký API hợp lệ theo điều khoản của công ty). Đăng nhập "
+              "để dùng nhiều tính năng hơn.</p>"
+              "<p class='kl-chu-y'><b>Tài khoản VPBankS:</b> lưu lâu dài lịch sử hoạt động trên web.<br>"
+              "<b>Tài khoản khách:</b> dùng đầy đủ tính năng, nhưng lịch sử chỉ giữ tạm và sẽ mất khi đăng xuất.</p>"
+              "<p class='kl-chu-y'>Mật khẩu không bao giờ hiển thị trên màn hình, không lưu, không gửi đi đâu ngoài máy chủ "
+              "đăng nhập của VPBankS. Hệ thống chỉ đọc dữ liệu, không đặt lệnh thật.</p>")
+
+
+def nguon_bang_gia(ctx) -> str:
+    """Nguồn của phiên gần nhất bộ ghi đã ghi: bản ghi mang src ssi_* là FastConnect API, còn lại là NEO API."""
+    from src.du_lieu import reader as R
+    if not ctx.ds_ngay:
+        return "FastConnect API"
+    try:
+        c = R.mo(ctx.ds_ngay[-1])
+        r = c.execute("SELECT src FROM quote WHERE src!='eod' ORDER BY id DESC LIMIT 1").fetchone()
+        c.close()
+    except Exception:  # noqa: BLE001
+        r = None
+    return "NEO API" if r and not str(r[0]).startswith("ssi") else "FastConnect API"
 
 
 def hien(ctx, dn, can: bool = False) -> None:
@@ -49,9 +66,7 @@ def hien(ctx, dn, can: bool = False) -> None:
                     st.error(msg)
             st.page_link(KG.TRANG["trang_chu"], label="Về trang chủ (xem bảng giá, không cần đăng nhập)",
                          icon=":material/home:")
-            st.markdown(f"<p class='kl-chu-y' style='margin-top:10px'>{GIAI_THICH}</p><p class='kl-chu-y'>Mật khẩu không "
-                        "bao giờ hiển thị trên màn hình, không lưu, không gửi đi đâu ngoài máy chủ đăng nhập của "
-                        "VPBankS. Hệ thống chỉ đọc dữ liệu, không đặt lệnh thật.</p>", unsafe_allow_html=True)
+            st.markdown(GIAI_THICH, unsafe_allow_html=True)
 
 
 def _da_dang_nhap(ctx, dn) -> None:
@@ -60,18 +75,20 @@ def _da_dang_nhap(ctx, dn) -> None:
         st.markdown(f"<div style='font-size:13px;color:#7aa7ff;font-weight:600;letter-spacing:.06em'>"
                     f"{'ĐANG DÙNG TƯ CÁCH KHÁCH' if khach else 'ĐĂNG NHẬP THÀNH CÔNG'}</div><h1 style='margin:6px 0 12px;"
                     f"font-size:28px'>Xin chào, {dn['ten']}.</h1>", unsafe_allow_html=True)
-        dong = [("Tài khoản", dn["mo_ta"])]
-        if not khach:
-            dong += [("Số lưu ký", f"<span class='kl-mono'>{dn['an']}</span>"),
-                     ("Mật khẩu", "Không lưu và không hiển thị")]
-        dong.append(("Bảng giá", "Trực tiếp" if ctx.che_do == "TRUC_TIEP" else
-                     "Ngoài giờ giao dịch: hiển thị phiên gần nhất"))
+        if khach:
+            dong = [("Tài khoản", "Tài khoản khách (tài khoản dùng một lần, mất dữ liệu khi đăng xuất)")]
+        else:
+            dong = [("Tài khoản", "Tài khoản đã đăng ký VPBankS" + (" (file .env trên máy này)" if dn["nguon"] == "env"
+                                                                     else "")),
+                    ("Số lưu ký", f"<span class='kl-mono'>{dn['an']}</span>"),
+                    ("Mật khẩu", "Không lưu lại ở bất kỳ đâu (không ghi file, không giữ trong phiên đăng nhập)")]
+        dong.append(("Bảng giá", f"Sử dụng nguồn dữ liệu từ {nguon_bang_gia(ctx)}"))
         st.markdown("<div style='display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:14.5px'>"
                     + "".join(f"<span style='color:#9aa3b4'>{a}</span><span>{b}</span>" for a, b in dong) + "</div>",
                     unsafe_allow_html=True)
         if khach:
-            st.caption("Nhật ký luyện tập, hồ sơ hành vi, mã ghim lưu trên máy chủ giao diện theo mã khách của trình duyệt "
-                       "này: bấm F5 vẫn còn; đăng xuất hoặc đóng hẳn trình duyệt là mất.")
+            st.caption("Các dữ liệu về nhật ký luyện tập, hồ sơ hành vi, mã ghim... sẽ mất khi đăng xuất khỏi tài khoản "
+                       "hoặc đóng hẳn trình duyệt. Hãy đăng nhập bằng tài khoản VPBankS để có trải nghiệm tốt nhất.")
         elif dn["nguon"] == "env":
             st.caption("Tài khoản đọc từ file .env trên máy này. Muốn đổi tên hiển thị, thêm dòng NEO_TEN_HIEN_THI=Tên "
                        "vào .env.")

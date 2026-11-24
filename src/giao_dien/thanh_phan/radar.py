@@ -74,7 +74,7 @@ def ve(truc: list[dict], nac: list, key: str, so_sanh: list | None = None, nhan_
         r0 = [0 if v is None else v for v in so_sanh]
         fig.add_scatterpolar(r=r0 + [r0[0]], theta=theta, name=nhan_so_sanh, mode="lines", hoverinfo="skip",
                              line=dict(color="#9aa3b4", dash="dash", width=1.5), fill="toself",
-                             fillcolor="rgba(154,168,158,0.06)")
+                             fillcolor="rgba(154,163,180,0.13)")
     r = [0 if t.get("diem") is None else t["diem"] for t in truc]
     fig.add_scatterpolar(r=r + [r[0]], theta=theta, name=nhan_chinh, mode="lines", hoverinfo="skip",
                          line=dict(color="#7aa7ff", width=2.2), fill="toself", fillcolor="rgba(76,127,224,0.22)")

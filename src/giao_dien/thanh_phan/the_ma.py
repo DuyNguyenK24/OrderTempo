@@ -26,7 +26,7 @@ import streamlit as st
 from src.du_lieu import lich_su as LS
 from src.giao_dien.thanh_phan import bieu_do as BD
 from src.giao_dien.thanh_phan import radar as RD
-from src.giao_dien.thanh_phan.chung import CHU, GIAM, TANG, TC, so, ve_bieu_do
+from src.giao_dien.thanh_phan.chung import CHU, GIAM, KHUYEN_CAO, TANG, TC, so, ve_bieu_do
 from src.phan_tich.thi_truong.toan_canh import nhom_nganh
 
 THE = ["Bảng giá", "Biểu đồ", "Thống kê", "Hồ sơ", "Cổ đông", "Biến động", "Xếp hạng"]
@@ -131,7 +131,7 @@ def thong_ke(symbol: str, den: str, key: str) -> None:
                         f"<td>{so(tong_kl)}</td><td>{_ty(tong_gt)}</td><td>{so(_f(r.mo) / 1000, 2)}</td>"
                         f"<td>{so(_f(r.cao) / 1000, 2)}</td><td>{so(_f(r.thap) / 1000, 2)}</td></tr>")
         dau2 = ("<tr><th rowspan=2>Ngày</th><th rowspan=2>Đóng cửa</th><th rowspan=2 title='Giá đóng cửa đã điều chỉnh "
-                "quyền (SSI)'>Đóng cửa ĐC</th><th rowspan=2>Thay đổi</th><th colspan=2 class='n'>GD khớp lệnh</th>"
+                "quyền'>Đóng cửa ĐC</th><th rowspan=2>Thay đổi</th><th colspan=2 class='n'>GD khớp lệnh</th>"
                 "<th colspan=2 class='n'>GD thỏa thuận</th><th colspan=2 class='n'>Tổng GD</th>"
                 "<th colspan=3 class='n'>Giá</th></tr>")
         dau = "<th>Khối lượng</th><th>Giá trị (tỷ)</th>" * 3 + "<th>Mở cửa</th><th>Cao nhất</th><th>Thấp nhất</th>"
@@ -160,7 +160,7 @@ def thong_ke(symbol: str, den: str, key: str) -> None:
                 "<th rowspan=2>Chênh lệch KL (Mua − Bán)</th></tr>")
         dau = "<th>Số lệnh đặt</th><th>Khối lượng</th>" * 2
     st.markdown(_bang(dau, hang, dau2), unsafe_allow_html=True)
-    st.caption(f"{len(d)} phiên gần nhất tới {den[8:10]}/{den[5:7]}/{den[:4]} · nguồn: tổng hợp ngày SSI FastConnect.")
+    st.caption(f"{len(d)} phiên gần nhất tới {den[8:10]}/{den[5:7]}/{den[:4]} · Nguồn: FastConnect API.")
 
 
 # ------------------------------------------------------------------ Hồ sơ
@@ -178,7 +178,7 @@ def ho_so(symbol: str, den: str, vn30=()) -> None:
     nam = d.head(250)
     so_huu = _so_huu(r_room, kl_ny)
     o = [("Mã CP", symbol), ("Tên đầy đủ", escape(str(m.get("ten") or "–"))), ("Sàn niêm yết", m.get("san_gd") or "HOSE"),
-         ("Ngành (SSI)", escape(str(m.get("nganh") or "–"))),
+         ("Ngành", escape(str(m.get("nganh") or "–"))),
          ("Nhóm ngành", nhom_nganh(m.get("nganh"), m.get("ten"))),
          ("Ngày giao dịch đầu tiên", _ngay(m.get("ngay_gd_dau"))), ("Thuộc rổ VN30", "Có" if symbol in vn30 or symbol in LS.vn30() else "Không")]
     o2 = [("SL CP niêm yết", so(kl_ny)), ("Vốn hóa thị trường", f"{so(kl_ny * dong / 1e9, 2)} tỷ" if kl_ny and dong else "–"),
@@ -202,9 +202,6 @@ def ho_so(symbol: str, den: str, vn30=()) -> None:
         st.markdown("<div class='tm-h' style='margin-top:14px'>Lịch sự kiện quyền</div>"
                     + _bang("<th>Ngày GDKHQ</th><th>Ngày chốt</th><th>Ngày thực hiện</th><th style='text-align:left'>"
                             "Nội dung</th>", hang), unsafe_allow_html=True)
-    st.markdown("<div class='tm-thieu'><b>Lưu ý dữ liệu:</b> Các thông tin giới thiệu doanh nghiệp, ban lãnh đạo, công ty "
-                "con/liên kết và báo cáo tài chính hiện không nằm trong phạm vi cung cấp của NEO API và SSI FastConnect."
-                "</div>", unsafe_allow_html=True)
 
 
 def _ngay(s) -> str:
@@ -234,7 +231,7 @@ def co_dong(symbol: str, den: str, key: str) -> None:
     c1, c2 = st.columns([1, 1.3], gap="large")
     with c1:
         if nn is None:
-            st.caption("SSI chưa có room khối ngoại của mã này.")
+            st.caption("Chưa có room khối ngoại của mã này.")
         else:
             fig = go.Figure(go.Pie(values=[nn, 100 - nn], labels=["Cổ đông nước ngoài", "Cổ đông khác"], hole=0.55,
                                    marker=dict(colors=["#4c9cf0", "#b6bdcb"]), sort=False, textinfo="text",
@@ -244,8 +241,7 @@ def co_dong(symbol: str, den: str, key: str) -> None:
             fig.update_layout(legend=dict(orientation="h", y=-0.05, x=0.5, xanchor="center"))
             ve_bieu_do(fig, f"{key}_cd_tron")
             st.caption(f"Tỷ lệ sở hữu nước ngoài: {so(nn, 2)}%, tính đến {_ngay(room.iloc[0]['ngay'])} = (room tối đa − room "
-                       "còn lại) / KL niêm yết. Room lấy từ tổng hợp ngày SSI (securitiesSummary), KL niêm yết từ danh "
-                       "mục mã SSI.")
+                       "còn lại) / KL niêm yết. Nguồn: FastConnect API.")
     with c2:
         x = d.sort_values("ngay").copy()
         x["nn"] = [_so_huu(r, kl_ny) for _, r in x.iterrows()]
@@ -259,9 +255,6 @@ def co_dong(symbol: str, den: str, key: str) -> None:
             lo, hi = float(x["nn"].min()), float(x["nn"].max())
             fig.update_yaxes(range=[max(0, lo - (hi - lo) * 0.3 - 0.2), hi + (hi - lo) * 0.3 + 0.2])
             ve_bieu_do(fig, f"{key}_cd_ls")
-    st.markdown("<div class='tm-thieu'><b>Nguồn dữ liệu:</b> Tỷ lệ sở hữu nước ngoài ở trên tính hoàn toàn từ số liệu SSI "
-                "FastConnect (room khối ngoại và KL niêm yết). Riêng danh sách từng cổ đông lớn (cá nhân, tổ chức) thì "
-                "NEO API và SSI FastConnect không cung cấp, nên trang không hiển thị.</div>", unsafe_allow_html=True)
 
 
 # ------------------------------------------------------------------ Biến động
@@ -334,7 +327,7 @@ def bien_dong(symbol: str, den: str, key: str) -> None:
         + "".join(f"<div><span>{a}</span><b>{b}</b></div>" for a, b in c) + "</div></section>" for t, c in cot)
         + "</div>", unsafe_allow_html=True)
     st.caption(f"\"Gần nhất\" là phiên {_ngay(nm.iloc[0]['ngay']) if len(nm) else '–'}; TB là trung bình {s.get('n', 0)} "
-               "phiên liền trước, NN là khối ngoại. Giá dùng nến ngày đã điều chỉnh quyền của SSI.")
+               "phiên liền trước, NN là khối ngoại. Nguồn: FastConnect API.")
 
 
 # ------------------------------------------------------------------ Xếp hạng
@@ -406,7 +399,7 @@ def xep_hang(symbol: str, den: str, key: str) -> None:
     c1, c2 = st.columns([1.3, 1], gap="large")
     with c1:
         RD.ve([{"ten": t, "diem": None if pd.isna(r[k]) else float(r[k]), "mota": mt} for k, t, mt in TRUC_XH], NAC_XH,
-              key=f"{key}_xh", cao=380, nhan_chinh=symbol,
+              key=f"{key}_xh", cao=380, nhan_chinh=symbol, so_sanh=[50] * len(TRUC_XH), nhan_so_sanh="Trung vị toàn HOSE",
               mau_diem=lambda v: TANG if v >= 75 else "#7fcf9b" if v >= 50 else TC if v >= 25 else GIAM)
     with c2:
         nhan, mau = muc_xep_hang(float(r["diem"]))
@@ -421,7 +414,4 @@ def xep_hang(symbol: str, den: str, key: str) -> None:
             f"<span style='color:#9aa3b4'>Xếp hạng</span><span class='hang'>{int(r['hang'])}/{len(b)}</span></div>"
             f"<div style='display:flex;justify-content:space-between'><span style='color:#9aa3b4'>Điểm</span>"
             f"<b style='color:{mau};font-size:18px'>{so(r['diem'], 1)}</b></div></div></div>", unsafe_allow_html=True)
-    st.caption(f"Điểm phân vị trong {len(b)} cổ phiếu HOSE, 20 phiên tới {_ngay(den)}, từ tổng hợp ngày SSI. Xếp hạng "
-               "mức độ **dễ giao dịch** để luyện đặt lệnh (thanh khoản, trượt giá), không đánh giá doanh nghiệp. Điểm và "
-               "thứ hạng là trung bình 4 trục đầu; khối ngoại và tỷ lệ đặt mua/đặt bán cho biết chiều dòng tiền nên chỉ để "
-               "tham khảo. Không phải khuyến nghị đầu tư.")
+    st.caption(KHUYEN_CAO)

@@ -30,7 +30,7 @@ from src.giao_dien.thanh_phan import bieu_do as BD
 from src.giao_dien.thanh_phan import nhan_dinh as NDH
 from src.giao_dien.thanh_phan import radar as RD
 from src.giao_dien.thanh_phan import the_ma as TM
-from src.giao_dien.thanh_phan.chung import (chon_mot, moc_the, CHU, CHU_PHU, GIAM, MAU, SAN, TANG, TC, TRAN, conn_th, gia_k, gio,
+from src.giao_dien.thanh_phan.chung import (chon_mot, moc_the, CHU, CHU_PHU, GIAM, KHUYEN_CAO, MAU, SAN, TANG, TC, TRAN, conn_th, gia_k, gio,
                                             luoi_the, mau_gia, nhan, pct, so, the, tien)
 
 NAC_DK = [(0, 50, "Thuận lợi", "Tốt hơn hoặc bằng mức thường gặp của chính mã."),
@@ -439,7 +439,7 @@ def _chi_tiet(nguon, symbol: str, bay_gio: int, key: str, diem: list | None = No
                 if len(d) > 1:
                     BD.nen_ngay(d, key=f"hsm_ngay_{key}_{symbol}", cao=380, ma=True,
                                 su_kien=LS.su_kien(symbol) if LS.co_lich_su() else None)
-                    st.caption("Nến ngày 1 năm (SSI) kết hợp phiên hôm nay · MA20 (vàng), MA50 (xanh).")
+                    st.caption("Nến ngày 1 năm kết hợp phiên hôm nay · MA20 (vàng), MA50 (xanh).")
                 else:
                     cho_lich_su(symbol)
                     BD.gia_ma(nguon, symbol, bay_gio, diem, key=f"hsm_gia_{key}_{symbol}", cao=340)
@@ -477,8 +477,8 @@ def _chi_tiet(nguon, symbol: str, bay_gio: int, key: str, diem: list | None = No
             pt = _phan_tich(nguon, symbol, anh, dk, radar)
             st.markdown("".join(f"<div class='kl-nx'><i style='background:#4f8cff'></i><span>{x}</span></div>" for x in pt)
                         or "<span class='kl-chu-y'>Chưa có dữ liệu.</span>", unsafe_allow_html=True)
-            st.markdown("<div class='kl-chu-y' style='margin-top:6px'>Điểm 0 = thuận lợi, 100 = bất lợi cho người đặt lệnh. "
-                        "Mô tả trạng thái thị trường, không phải khuyến nghị mua bán.</div>", unsafe_allow_html=True)
+            st.markdown("<div class='kl-chu-y' style='margin-top:6px'>Điểm 0 là thuận lợi, 100 là bất lợi cho người đặt "
+                        f"lệnh. {KHUYEN_CAO}</div>", unsafe_allow_html=True)
         if len(dk) and st.toggle("Xem chi tiết chỉ số vi cấu trúc", key=f"hsm_ct_{key}"):
             st.dataframe(pd.DataFrame({
                 "Chỉ số": dk["chi_so"],
@@ -544,7 +544,7 @@ def _ve_lich_su(symbol: str, ngay: str, hhmm: str, kl_luy_ke, bien_do, key: str,
     tom, atr = d["tom"], d["atr"]
     c1, c2 = st.columns([1.35, 1], gap="medium")
     with c1:
-        st.markdown("<div class='kl-nho-tieu'>Giá 1 năm (nến ngày, SSI)</div>", unsafe_allow_html=True)
+        st.markdown("<div class='kl-nho-tieu'>Giá 1 năm (nến ngày)</div>", unsafe_allow_html=True)
         BD.nen_ngay(d["nen"], key=f"hsm_ls_{key}_{symbol}", cao=250 if gon else 290, su_kien=d["su_kien"])
     with c2:
         o = [_o("ATR 14 phiên", pct(atr) if atr else "—", phu="biên độ thực TB/ngày"),
@@ -634,6 +634,6 @@ def ho_so_ssi(symbol: str, ngay: str, key: str) -> None:
                     + _nhom("Sở hữu", so_huu), unsafe_allow_html=True)
     st.markdown("<div class='kl-h3' style='margin-top:10px'>Chân dung mã so với toàn HOSE</div>", unsafe_allow_html=True)
     NDH.chan_dung(symbol, ngay, key=f"hss_cd_{key}_{symbol}")
-    with st.expander("Bối cảnh lịch sử 1 năm (SSI)", expanded=True):
+    with st.expander("Bối cảnh lịch sử 1 năm", expanded=True):
         _ve_lich_su(symbol, ngay, "14:45", v("kl_khop"), None, f"ssi_{key}")
     moc_the(k_tab, "Tổng quan")
