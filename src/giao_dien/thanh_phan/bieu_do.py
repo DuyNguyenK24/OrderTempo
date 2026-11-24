@@ -85,6 +85,10 @@ def chi_so(d: pd.DataFrame, key: str, cao: int = 300, khung: str = "1min", ky_th
     t = _t(d["ts_ms"])
     v = pd.Series(pd.to_numeric(d["value"], errors="coerce").values, index=t.values).dropna()
     ref = tk["tham_chieu"]
+    # nghỉ trưa (sau 11:30:00 tới trước 13:00) và sau ATC (14:46) chỉ số không khớp, máy chủ vẫn gửi lại cùng một giá:
+    # nến phẳng ở đó bị ẩn trên trục nhưng vẫn lọt vào MA20 / độ lệch chuẩn -> dải Bollinger thắt lại sai lúc 13:00
+    gio_ = v.index.hour * 60 + v.index.minute + v.index.second / 60
+    v = v[~(((gio_ > 690) & (gio_ < 780)) | (gio_ > 886))]      # 14:45–14:46: kết quả ATC về muộn vài giây
     n = v.resample(khung).ohlc().dropna()
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.74, 0.26], vertical_spacing=0.04)
     if len(n):
@@ -94,11 +98,21 @@ def chi_so(d: pd.DataFrame, key: str, cao: int = 300, khung: str = "1min", ky_th
         if ky_thuat and len(n) >= 20:
             c = n["close"]
             ma20, sd = c.rolling(20).mean(), c.rolling(20).std()
-            fig.add_scatter(x=n.index, y=ma20 + 2 * sd, mode="lines", line=dict(width=0.6, color="rgba(122,167,255,0.55)"),
-                            name="Dải trên", showlegend=False, hovertemplate="Dải trên %{y:,.2f}<extra></extra>", row=1, col=1)
-            fig.add_scatter(x=n.index, y=ma20 - 2 * sd, mode="lines", line=dict(width=0.6, color="rgba(122,167,255,0.55)"),
-                            fill="tonexty", fillcolor="rgba(122,167,255,0.08)", name="Dải Bollinger",
-                            hovertemplate="Dải dưới %{y:,.2f}<extra></extra>", row=1, col=1)
+            # vẽ dải riêng cho phiên sáng và phiên chiều: plotly tô "tonexty" qua khoảng nghỉ trưa bị ẩn (rangebreaks)
+            # thành một hình tam giác méo; tách hai đoạn thì vùng tô bám đúng hai đường dải
+            sang = n.index.time < pd.Timestamp("11:31").time()
+            da_chu_giai = False
+            for m in (sang, ~sang):
+                if not (ma20[m].notna()).any():
+                    continue
+                fig.add_scatter(x=n.index[m], y=(ma20 + 2 * sd)[m], mode="lines", legendgroup="bb", showlegend=False,
+                                line=dict(width=0.6, color="rgba(122,167,255,0.55)"), name="Dải trên",
+                                hovertemplate="Dải trên %{y:,.2f}<extra></extra>", row=1, col=1)
+                fig.add_scatter(x=n.index[m], y=(ma20 - 2 * sd)[m], mode="lines", legendgroup="bb", showlegend=not da_chu_giai,
+                                line=dict(width=0.6, color="rgba(122,167,255,0.55)"), fill="tonexty",
+                                fillcolor="rgba(122,167,255,0.08)", name="Dải Bollinger",
+                                hovertemplate="Dải dưới %{y:,.2f}<extra></extra>", row=1, col=1)
+                da_chu_giai = True
         fig.add_candlestick(x=n.index, open=n["open"], high=n["high"], low=n["low"], close=n["close"], name="Chỉ số",
                             increasing=dict(line=dict(color=TANG, width=1), fillcolor=TANG),
                             decreasing=dict(line=dict(color=GIAM, width=1), fillcolor=GIAM), row=1, col=1)
@@ -109,7 +123,7 @@ def chi_so(d: pd.DataFrame, key: str, cao: int = 300, khung: str = "1min", ky_th
                                     line=dict(width=1.3, color=mau_ma), name=f"MA{so_nen}",
                                     hovertemplate=f"MA{so_nen} " + "%{y:,.2f}<extra></extra>", row=1, col=1)
         # Đường giá hiện tại nằm ngang (xanh: trên tham chiếu, đỏ: dưới) + nhãn giá ở trục phải
-        hien = float(v.iloc[-1])
+        hien = tk["gia_tri"]
         mau = TANG if hien > ref else GIAM if hien < ref else TC
         fig.add_hline(y=hien, line=dict(color=mau, width=1, dash="dash"), row=1, col=1)
         fig.add_annotation(x=1, xref="paper", y=hien, yref="y", text=f"<b>{hien:,.2f}</b>", showarrow=False,
