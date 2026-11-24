@@ -106,11 +106,12 @@ def hien_phieu(p: dict, key: str, conn_th=None, nguon: NguonNgay | None = None, 
         st.markdown("Xác suất khớp đủ (mô hình khớp thận trọng): " +
                     " · ".join(f"{h} phút **{pct((v or 0) * 100, 0)}**" for h, v in xs.items()))
     if gon:     # cạnh khung đặt lệnh (cột hẹp): mở hộp rộng để các bảng nằm ngang, khỏi bị cắt cột
-        if st.button("So sánh 4 cách đặt lệnh", key=f"ct_{key}", width="stretch", icon=":material/bar_chart:",
-                     help="Mở bảng so sánh chi phí, xác suất khớp của 4 cách đặt cùng lệnh này"):
+        if st.button("Xem chi tiết phiếu kiểm tra", key=f"ct_{key}", width="stretch", icon=":material/table_chart:",
+                     help="Điểm từng trục so với mức bình thường, xác suất khớp, và chi phí nếu đặt lệnh này theo cách "
+                          "khác"):
             _hop_chi_tiet(p, key, conn_th, nguon, cho)
     else:
-        with st.expander("So sánh 4 cách đặt lệnh, xác suất khớp"):
+        with st.expander("Chi tiết phiếu kiểm tra"):
             _chi_tiet(p, key, conn_th, nguon, cho)
 
 
@@ -152,8 +153,9 @@ def _chi_tiet(p: dict, key: str, conn_th, nguon, cho) -> None:
         st.dataframe(hien, hide_index=True)
         st.caption(f"Nguồn: {cho['nguon']}.")
     if conn_th is not None and nguon is not None and p.get("khung"):
-        if st.button("So sánh 4 cách đặt lệnh (C2)", key=f"c2_{key}",
-                     help="Mô phỏng các cách đặt tại những thời điểm quá khứ có điều kiện tương tự. Mất vài giây."):
+        st.caption("Chi phí nếu đặt cùng lệnh này theo cách khác: MTL ngay · LO ở giá đối ứng tốt nhất · LO chờ ở giá tốt nhất cùng phía, hết giờ chuyển MTL · chia nhỏ MTL.")
+        if st.button("Ước tính chi phí các cách đặt khác", key=f"c2_{key}", icon=":material/calculate:",
+                     help="Mô phỏng từng cách tại những thời điểm quá khứ có điều kiện tương tự. Mất vài giây."):
             with st.spinner("Đang mô phỏng..."):
                 gia_tri = p["kl"] * (p.get("gia") or p.get("gia_quyet_dinh") or 0)
                 bang = DB.so_sanh_cach_dat(conn_th, p["symbol"], p["chieu"], gia_tri, nguon.ngay, p["khung"],
@@ -172,7 +174,7 @@ def _chi_tiet(p: dict, key: str, conn_th, nguon, cho) -> None:
                     st.caption("Ước tính đơn giản: kiểm chứng ngoài mẫu chưa đạt tiêu chí độ phủ 70–90%.")
 
 
-@st.dialog("Chi tiết phiếu: so sánh 4 cách đặt lệnh, xác suất khớp", width="large")
+@st.dialog("Chi tiết phiếu kiểm tra", width="large")
 def _hop_chi_tiet(p: dict, key: str, conn_th, nguon, cho) -> None:
     _chi_tiet(p, key, conn_th, nguon, cho)
 

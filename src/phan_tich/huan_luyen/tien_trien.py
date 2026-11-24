@@ -60,7 +60,7 @@ DE_XUAT = {
     "H1": "Khi giá vừa chạy mạnh cùng chiều lệnh của bạn, chờ 1–2 phút (hoặc đến khi trục Biến động hết vàng) rồi mới đặt.",
     "H2": "Coi trục đỏ là tín hiệu dừng: chờ điều kiện tốt hơn, hoặc đổi sang LO chờ ở giá tốt nhất cùng phía.",
     "H3": "Khi spread rộng hơn 1 bước giá, đặt LO ở giá mua 1 / bán 1 thay vì MTL.",
-    "H4": "Trước lệnh lớn, mở 'So sánh 4 cách đặt' trong phiếu để chọn cách rẻ nhất.",
+    "H4": "Trước lệnh lớn, mở 'Xem chi tiết phiếu kiểm tra' → 'Ước tính chi phí các cách đặt khác' để chọn cách rẻ nhất.",
     "H5": "Lệnh chờ quá lâu đang làm bạn lỡ giá: đặt sát giá tốt nhất hơn, hoặc đặt mốc thời gian chờ tối đa.",
     "H6": "Tránh đặt lệnh lớn ở khung giờ thanh khoản kém (thường gần nghỉ trưa); tập riêng một buổi ở khung 11:00–11:30.",
 }

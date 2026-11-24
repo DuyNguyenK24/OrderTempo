@@ -151,7 +151,7 @@ def can_cu(d: pd.DataFrame, r: dict) -> dict[str, str]:
                f"{ok(r.get('H3'))}." if n_r1 else "Trống: chưa có lệnh nào đặt lúc spread rộng hơn bình thường "
                "(mã thanh khoản cao thường chỉ chênh 1 bước giá)."),
         "H4": ("Trung vị hạng chi phí so với 4 cách đặt khác cùng lúc" + ok(r.get("H4")) + "." if r.get("H4") is not None
-               else "Trống: cần dữ liệu tổng hợp nhiều phiên NEO để so sánh 4 cách đặt (C2)."),
+               else "Trống: cần dữ liệu tổng hợp nhiều phiên NEO để ước tính chi phí các cách đặt khác (C2)."),
         "H5": (f"Phần chi phí do không khớp rồi giá chạy mất / tổng chi phí{ok(r.get('H5'))}. Tăng khi LO chờ xa giá rồi lỡ."
                if r.get("H5") is not None else "Trống: tổng chi phí các lệnh không dương, không có phần chi phí để chia."),
         "H6": ("Tỷ lệ giá trị lệnh đặt trong 2 khung giờ thanh khoản kém nhất" + ok(r.get("H6")) + "."
