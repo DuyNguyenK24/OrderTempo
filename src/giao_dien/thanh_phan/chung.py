@@ -358,7 +358,9 @@ def ve_bieu_do(fig, key: str | None = None) -> None:
         BDS.ve(fig, key)
         return
     from src.giao_dien.thanh_phan import mau as MAU_GD
-    cfg = {"displaylogo": False, "modeBarButtons": [["zoomIn2d", "zoomOut2d", "resetScale2d"]]}   # +/− và nút về khung ban đầu
+    cfg = {"displaylogo": False, "modeBarButtonsToRemove": [   # chỉ giữ +/− và nút về khung ban đầu
+        "toImage", "zoom2d", "pan2d", "select2d", "lasso2d", "autoScale2d", "hoverClosestCartesian",
+        "hoverCompareCartesian", "toggleSpikelines"]}
     kw = {}
     fig = MAU_GD.hinh(fig)
     if "width" in inspect.signature(st.plotly_chart).parameters:

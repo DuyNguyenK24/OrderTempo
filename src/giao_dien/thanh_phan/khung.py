@@ -28,6 +28,10 @@ CSS = """
 /* Không làm mờ phần đang cập nhật: trang tự làm mới mỗi giây nên hiệu ứng mờ-sáng của Streamlit gây nhấp nháy */
 /* chỉ khung bọc phần tử, KHÔNG ép cả phần tử con: chữ chú thích (vốn mờ 60%) sẽ sáng lên mỗi lượt làm mới = nhấp nháy */
 [data-stale="true"], .stale-element {opacity:1 !important; transition:none !important; filter:none !important;}
+/* thanh thẻ, đầu mục mở rộng: Streamlit gắn riêng cho khung tablist / summary hiệu ứng mờ dần (opacity 1s, trễ 0.5s) khi lượt vẽ còn chạy; máy chủ
+   chậm (lượt vẽ > 0.5s) là thanh thẻ mờ đi rồi sáng lại sau mỗi lượt làm mới = nháy kiểu "đang chờ" */
+[data-testid="stTabs"] [role="tablist"], [data-testid="stTabs"] [role="tab"], [data-testid="stExpander"] summary{
+  opacity:1 !important;transition:none !important;}
 /* con trỏ chữ (caret) chỉ hiện trong ô nhập; nhãn thẻ không bôi đen được */
 .stApp *:not(input):not(textarea):not([contenteditable="true"]){caret-color:transparent;}
 [data-testid="stTab"]{user-select:none;cursor:pointer;}

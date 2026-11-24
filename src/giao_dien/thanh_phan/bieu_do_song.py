@@ -38,6 +38,8 @@ function napPlotly(url) {
   });
   return window.__klPlotly;
 }
+const BO_NUT = ['toImage', 'zoom2d', 'pan2d', 'select2d', 'lasso2d', 'autoScale2d', 'hoverClosestCartesian',
+                'hoverCompareCartesian', 'toggleSpikelines'];
 export default function(component) {
   const { data, parentElement, setTriggerValue } = component;
   let el = parentElement.querySelector('div.kl-bd');
@@ -51,8 +53,9 @@ export default function(component) {
     const f = JSON.parse(data.fig);
     f.layout = f.layout || {}; f.layout.autosize = true; delete f.layout.width; f.layout.uirevision = data.key;
     const cot = f.layout.meta && f.layout.meta.cot_hover;
-    P.react(el, f.data || [], f.layout, {responsive: true, displaylogo: false,
-      modeBarButtons: [['zoomIn2d', 'zoomOut2d', 'resetScale2d']]});    // +/− và nút về khung ban đầu
+    // chỉ giữ +/− và nút về khung ban đầu. Dùng danh sách PHẲNG (modeBarButtonsToRemove): mảng lồng mảng
+    // (modeBarButtons) bị Plotly.react coi là cấu hình đổi ở mọi lần cập nhật -> vẽ lại từ đầu mỗi giây = chớp
+    P.react(el, f.data || [], f.layout, {responsive: true, displaylogo: false, modeBarButtonsToRemove: BO_NUT});
     el.__goc = {shapes: f.layout.shapes || [], annotations: f.layout.annotations || []};
     if (cot && !el.__cot) {            // cột sáng nhạt theo chuột (rộng 9px), nằm dưới đường giá
       el.__cot = true;
