@@ -192,7 +192,8 @@ td.f-tang{animation:klTang 1.6s ease-out;} td.f-giam{animation:klGiam 1.6s ease-
 /* sổ lệnh */
 table.kl-so{width:100%;border-collapse:collapse;font-family:'Inter',system-ui,sans-serif;font-size:13px;}
 table.kl-so td{padding:4px 6px;}
-.st-key-sanbar{background:#0f131b;border:1px solid #24365c;border-radius:12px;padding:12px 18px !important;margin-bottom:8px;}
+.st-key-sanbar{background:#0f131b;border:1px solid #24365c;border-radius:12px;padding:16px 20px !important;margin-bottom:8px;
+  min-height:76px;}
 .st-key-ms_chan{background:#171c26;border:1px solid #24365c;border-radius:12px;padding:12px 18px !important;}
 /* đồng hồ sàn ảo: cùng phông, cỡ vừa phải, số đều chiều rộng (không nhảy khi đổi giây); nhãn hai ô cùng một kiểu */
 .kl-dong-ho{font-family:'Inter',system-ui,sans-serif;font-size:18px;font-weight:600;color:#e9ecf2;line-height:1.35;
@@ -220,7 +221,11 @@ div[data-testid="stExpander"] details{border-color:#283041;border-radius:12px;ba
 @media (max-width:1350px){.st-key-thanh_tren [data-testid="stPageLink"] p{font-size:13.5px;}
   .st-key-thanh_tren{gap:8px !important;}}
 /* markdown của Streamlit có lề dưới âm (-16px): trong thanh trên cùng nó kéo logo, đồng hồ lệch xuống ~8px so với hàng */
-.st-key-thanh_tren [data-testid="stMarkdownContainer"]{margin-bottom:0 !important;}
+.st-key-thanh_tren [data-testid="stMarkdownContainer"], .st-key-sanbar [data-testid="stMarkdownContainer"],
+.st-key-thanh_tren [data-testid="stMarkdownContainer"] p, .st-key-sanbar [data-testid="stMarkdownContainer"] p{
+  margin-bottom:0 !important;}
+/* ô trạng thái nằm trong fragment tự làm mới: khung bọc của fragment thêm khoảng trống phía dưới -> gom lại, căn giữa */
+.st-key-trang_thai, .st-key-trang_thai [data-testid="stVerticalBlock"]{gap:0 !important;justify-content:center !important;}
 /* cửa sổ hẹp (hoặc phóng to trang ≥ 125%): các trang đã có trong mục lục ☰ -> ẩn hàng liên kết thay vì đẩy nút tài
    khoản ra ngoài màn hình */
 @media (max-width:1250px){.st-key-thanh_tren > .stElementContainer:has(> [data-testid="stPageLink"]){display:none !important;}}
