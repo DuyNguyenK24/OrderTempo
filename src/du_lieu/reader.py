@@ -176,12 +176,13 @@ def doc_idx(conn, ma: str | None = None, den_ms: int | None = None) -> pd.DataFr
     if len(d) and "src" in d:
         # Điểm ước tính (ssi_uoc) ghi trong giờ nghỉ trưa: chỉ số không đổi khi sàn nghỉ, mà bản cũ của bộ ghi SSI lại
         # ước tính ra đúng tham chiếu (mã chưa có giá bị coi như đứng giá) -> đường rơi về tham chiếu, tô đỏ. Bỏ đi.
-        from datetime import datetime, time
-        gio = pd.Series([datetime.fromtimestamp(t / 1000, CH.VN_TZ).time() for t in d["ts_ms"]], index=d.index)
-        trua = (gio >= time(11, 30)) & (gio < time(13, 0))
+        # giờ trong ngày theo giờ VN (UTC+7, không đổi giờ mùa hè), tính vector: vòng lặp datetime từng dòng chạy mỗi
+        # lượt làm mới sàn mô phỏng và chiếm phần lớn thời gian đọc chỉ số
+        gio = (pd.to_numeric(d["ts_ms"]) + 7 * 3_600_000) % 86_400_000
+        trua = (gio >= 41_400_000) & (gio < 46_800_000)         # 11:30 – 13:00
         # cũng bỏ điểm giờ nghỉ đứng ĐÚNG tham chiếu (thay đổi 0) trong khi cuối phiên sáng chỉ số đã khác tham chiếu:
         # chỉ số không thể tự về tham chiếu khi không có lệnh khớp, đó là số rỗng/ước tính của nguồn
-        sang = pd.to_numeric(d["change"], errors="coerce").where(gio < time(11, 30))
+        sang = pd.to_numeric(d["change"], errors="coerce").where(gio < 41_400_000)
         lech = d.assign(s=sang).groupby("index_code")["s"].transform(lambda x: x.dropna().iloc[-1] if x.notna().any() else 0)
         ve_tc = trua & (pd.to_numeric(d["change"], errors="coerce").abs() < 0.005) & (lech.abs() >= 0.01)
         d = d[~((d["src"] == "ssi_uoc") & trua) & ~ve_tc].reset_index(drop=True)

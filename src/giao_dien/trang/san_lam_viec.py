@@ -34,7 +34,7 @@ from src.giao_dien.thanh_phan import ho_so_ma as HSM
 from src.giao_dien.thanh_phan import khung as KG
 from src.giao_dien.thanh_phan import phieu as TP
 from src.giao_dien.thanh_phan import the_ma as TM
-from src.giao_dien.thanh_phan.chung import cho, chon_mot, gian, CHU, GIAM, MAU, SAN, TANG, TC, TRAN, TRANG_THAI_VN, conn_th, gia_k, gio, mau_gia, nguon_ngay, nhat_ky, pct, so, tien
+from src.giao_dien.thanh_phan.chung import cho, chon_mot, gian, moc_the, CHU, GIAM, MAU, SAN, TANG, TC, TRAN, TRANG_THAI_VN, conn_th, gia_k, gio, mau_gia, nguon_ngay, nhat_ky, pct, so, tien
 
 KL_NHANH = [100, 500, 1000, 5000, 10000]
 
@@ -445,6 +445,7 @@ def _than(san: dict, nk, nguon, qua_khu: bool) -> None:
         _the_ma(the, san, nguon, bay_gio, d)
     if not san["chon"]:
         st.warning("Ngày này chưa có dữ liệu cổ phiếu.")
+    moc_the(k_tm, the)
 
 
 def _the_ma(the: str, san: dict, nguon, bay_gio: int, d: pd.DataFrame) -> None:
@@ -510,10 +511,12 @@ def _dat_lenh(san: dict, nk, nguon, nhip) -> None:
                 bg = _song(san, nguon, nk)[0]
                 _lenh_nhanh(san, symbol, nguon.anh_cuoi(symbol, bg), tt, k_ll)
             thang()
+        moc_the(k_ll, ll)
         return
     if ll == "Lệnh điều kiện":
         with st.container(key="ws_khung_dk"):
             _lenh_dk(san, nk, tk, nguon, bay_gio, symbol, nk.ds_lenh_dk(san["chuoi"]), hep=True)
+        moc_the(k_ll, ll)
         return
     khung_lenh = st.container(key="ws_khung_lenh")
     with khung_lenh:
@@ -566,6 +569,7 @@ def _dat_lenh(san: dict, nk, nguon, nhip) -> None:
         st.markdown("<div class='kl-chu-y' style='text-align:center'>Lệnh ảo · không gửi đến sàn · không dùng tiền thật"
                     "</div>", unsafe_allow_html=True)
         TP.boi_canh_lenh(yd, nguon, bay_gio, anh)
+    moc_the(k_ll, ll)
     with st.container(key="ws_khung_phieu"):
         k_tp = f"ws{san['buoi']}_the_phai"
         tp = _the_ca_trang(THE_PHAI, k_tp, set(THE_PHAI[1:]))
@@ -588,6 +592,7 @@ def _dat_lenh(san: dict, nk, nguon, nhip) -> None:
                 else:
                     _kl_theo_gia(nguon, symbol, bg, tt)
             the_phai()
+        moc_the(k_tp, tp)
 
 
 THE_PHAI = ["Đánh giá lệnh", "Khớp lệnh", "Giao dịch", "Thống kê"]
@@ -709,6 +714,7 @@ def _so_lenh(san: dict, nk, nguon, nhip) -> None:
                     _tai_san(tk, san, nk.ds_lenh(buoi_tap_id=san["buoi"]))
 
             tai_san()
+        moc_the(k_the, the)
 
 
 def _dai_tren(nguon, bay_gio: int, tk: DM.TaiKhoan, san: dict, lenh: pd.DataFrame) -> None:
@@ -792,7 +798,7 @@ def _bang(d_all: pd.DataFrame, san: dict, nguon) -> None:
 
 # Bấm đổi Mua/Bán: khóa ngay nút Đặt (ngay trên trình duyệt) tới khi máy chủ gửi nút mới của chiều vừa chọn. Máy chủ chậm
 # thì nút cũ ("Đặt mua") còn hiện vài trăm ms sau khi đã chọn Bán; bấm vào đó là bấm nhầm chiều. Quá 4 giây thì mở lại.
-CHAN_NUT_CU = """<script>
+CHAN_NUT_CU = """<span class="kl-an"></span><script>
 if (!window.__klChieu) { window.__klChieu = true;
   document.addEventListener('click', (e) => {
     const r = e.target.closest('[class*="_chieu"] [role="radio"]');

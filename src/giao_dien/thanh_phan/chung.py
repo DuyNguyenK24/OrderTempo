@@ -377,3 +377,47 @@ def cho(chu: str = "Đang tải"):
         yield
     finally:
         o.empty()
+
+
+# Đổi thẻ có vẽ lại ở máy chủ (st.tabs on_change): trình duyệt hiện màn chờ NGAY lúc bấm (làm mờ nội dung cũ + nhãn
+# "Đang tải"), tới khi máy chủ gửi xong nội dung thẻ mới. Cuối nội dung mỗi thẻ có mốc ẩn ghi tên thẻ (moc_the): màn chờ
+# tắt khi mốc mang đúng tên thẻ vừa bấm. Thẻ nào không có mốc thì bỏ qua. Quá 20 giây thì tự tắt.
+_JS_DOI_THE = """<script>
+if (!window.__klDoiThe) { window.__klDoiThe = true;
+  const bam = (e) => {      // pointerdown: react-aria đánh dấu thẻ được chọn ngay lúc nhấn, trước sự kiện click
+    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+    const tab = e.target.closest('[data-testid="stTabs"] [role="tab"]');
+    if (!tab || tab.getAttribute('aria-selected') === 'true') return;
+    const tabs = tab.closest('[data-testid="stTabs"]');
+    const k = [...tabs.classList].find((c) => c.startsWith('st-key-'));
+    if (!k) return;
+    const key = k.slice(7), ten = tab.innerText.trim();
+    const moc = () => document.querySelector('.kl-the-mo[data-k="' + key + '"]');
+    if (!moc()) return;
+    window.__klCho = window.__klCho || {};
+    clearInterval(window.__klCho[key]);
+    const t0 = Date.now();
+    const lap = () => {       // lặp lại: mỗi lượt máy chủ vẽ lại có thể xóa lớp vừa gắn
+      const t = document.querySelector('.' + k), m = moc();
+      const xong = (m && m.dataset.the === ten) || Date.now() - t0 > 20000;
+      if (t) {
+        t.classList.toggle('kl-doi', !xong);
+        let w = t;            // làm mờ các phần nằm sau thanh thẻ trong cùng khối
+        while (w.parentElement && w.parentElement.dataset.testid !== 'stVerticalBlock') w = w.parentElement;
+        for (let s = w.nextElementSibling; s; s = s.nextElementSibling) s.classList.toggle('kl-doi-nd', !xong);
+      }
+      if (xong) clearInterval(window.__klCho[key]);
+    };
+    lap(); window.__klCho[key] = setInterval(lap, 80);
+  };
+  document.addEventListener('pointerdown', bam, true);
+  document.addEventListener('keydown', bam, true);
+}
+</script>"""
+
+
+def moc_the(key: str, ten: str) -> None:
+    """Gọi ở CUỐI nội dung của thẻ đang mở (st.tabs key=`key`): báo trình duyệt thẻ `ten` đã vẽ xong."""
+    import html as _h
+    st.html(f"<span class='kl-an kl-the-mo' data-k='{_h.escape(key)}' data-the='{_h.escape(ten)}'></span>{_JS_DOI_THE}",
+            unsafe_allow_javascript=True)

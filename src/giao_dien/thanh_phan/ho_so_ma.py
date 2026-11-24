@@ -30,7 +30,7 @@ from src.giao_dien.thanh_phan import bieu_do as BD
 from src.giao_dien.thanh_phan import nhan_dinh as NDH
 from src.giao_dien.thanh_phan import radar as RD
 from src.giao_dien.thanh_phan import the_ma as TM
-from src.giao_dien.thanh_phan.chung import (chon_mot, CHU, CHU_PHU, GIAM, MAU, SAN, TANG, TC, TRAN, conn_th, gia_k, gio,
+from src.giao_dien.thanh_phan.chung import (chon_mot, moc_the, CHU, CHU_PHU, GIAM, MAU, SAN, TANG, TC, TRAN, conn_th, gia_k, gio,
                                             luoi_the, mau_gia, nhan, pct, so, the, tien)
 
 NAC_DK = [(0, 50, "Thuận lợi", "Tốt hơn hoặc bằng mức thường gặp của chính mã."),
@@ -424,6 +424,7 @@ def _chi_tiet(nguon, symbol: str, bay_gio: int, key: str, diem: list | None = No
         # sàn mô phỏng (có nút Đặt lệnh): số liệu ngày chỉ tới hết phiên trước ngày đang tập, không nhìn trước
         den = (nguon.ngay - _dt.timedelta(days=1)) if nut else nguon.ngay
         the_tm(tab, symbol, den.isoformat(), f"hsm_tm_{key}", nguon.vn30)
+        moc_the(k_tab, tab)
         return
     if tab == GD:
         c1, c2, c3 = st.columns([1.75, 0.95, 1], gap="small")
@@ -513,6 +514,7 @@ def _chi_tiet(nguon, symbol: str, bay_gio: int, key: str, diem: list | None = No
         NDH.chan_dung(symbol, nguon.ngay.isoformat(), key=f"hsm_cd_{key}_{symbol}")
     else:
         lich_su(nguon, symbol, bay_gio, key, gon=True)
+    moc_the(k_tab, tab)
 
 
 # ---------------------------------------------------------------- bối cảnh lịch sử (SSI)
@@ -591,6 +593,7 @@ def ho_so_ssi(symbol: str, ngay: str, key: str) -> None:
     st.tabs(["Tổng quan"] + THE_TM, key=k_tab, on_change="rerun")
     if st.session_state.get(k_tab) in THE_TM:
         the_tm(st.session_state[k_tab], symbol, ngay, f"hss_tm_{key}")
+        moc_the(k_tab, st.session_state[k_tab])
         return
     v = lambda c: None if pd.isna(r.get(c)) else float(r[c])  # noqa: E731
     tc, tran, san, dong = v("tc"), v("tran"), v("san"), v("dong")
@@ -633,3 +636,4 @@ def ho_so_ssi(symbol: str, ngay: str, key: str) -> None:
     NDH.chan_dung(symbol, ngay, key=f"hss_cd_{key}_{symbol}")
     with st.expander("Bối cảnh lịch sử 1 năm (SSI)", expanded=True):
         _ve_lich_su(symbol, ngay, "14:45", v("kl_khop"), None, f"ssi_{key}")
+    moc_the(k_tab, "Tổng quan")
