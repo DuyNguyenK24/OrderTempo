@@ -70,6 +70,9 @@ def nhan_biet_che_do(thu_muc: Path | None = None, now: datetime | None = None) -
             c.close()
         except Exception:  # noqa: BLE001
             moi = None
+        if moi is None:     # file hôm nay có mà chưa có dòng nào (ngày nghỉ chưa ghi lịch, bộ ghi chưa nhận được gì):
+            ds.remove(hom_nay)          # xem phiên gần nhất có dữ liệu thay vì bảng trống
+            return (PHAT_LAI, ds[-1]) if ds else (PHAT_LAI, None)
         cham = CH.tham_so("giao_dien", "du_lieu_cham_giay")
         trong_gio = time(9, 0) <= now.time() < time(15, 0)        # 14:45–15:00: thỏa thuận, giá chốt ATC
         if trong_gio and moi and ms(now) - moi <= cham * 1000:

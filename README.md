@@ -7,7 +7,7 @@
 ![Data](https://img.shields.io/badge/D%E1%BB%AF%20li%E1%BB%87u-NEO%20API%20%C2%B7%20SSI%20FastConnect-0A7E8C)
 ![Market](https://img.shields.io/badge/S%C3%A0n-HOSE-1F6FEB)
 ![Orders](https://img.shields.io/badge/L%E1%BB%87nh-100%25%20%E1%BA%A3o%2C%20kh%C3%B4ng%20ti%E1%BB%81n%20th%E1%BA%ADt-2EA043)
-![Tests](https://img.shields.io/badge/Ki%E1%BB%83m%20th%E1%BB%AD-168%20passed-2EA043)
+![Tests](https://img.shields.io/badge/Ki%E1%BB%83m%20th%E1%BB%AD-169%20passed-2EA043)
 ![Deploy](https://img.shields.io/badge/Deploy-Streamlit%20Cloud-FF4B4B)
 
 **🌐 Dùng ngay trên web:** <https://ordertempo-rzjnkrc8bt4hzcrmltihha.streamlit.app/>
@@ -177,7 +177,7 @@ OrderTempo/
 ├── windows/                   Nhấp đúp: cai_dat.bat, mo_giao_dien.bat, mo_giao_dien_mau.bat, lịch tự động
 ├── du_lieu_goc/               Gói dữ liệu đã ghi (nén xz): các phiên sổ lệnh thật, lịch sử SSI, tổng hợp, mô hình
 ├── docs/                      Tài liệu chi tiết, đọc theo số thứ tự
-├── tests/                     168 kiểm thử tự động, máy chủ NEO/SSI giả
+├── tests/                     169 kiểm thử tự động, máy chủ NEO/SSI giả
 └── src/
     ├── cau_hinh.py            Đường dẫn và đọc cấu hình
     ├── ket_noi/               Lớp 1: neo/ (auth, rest, stream), ssi/ (rest, stream)
@@ -414,7 +414,7 @@ Mọi tham số nằm trong `config/thong_so.json`; mỗi kết quả ghi kèm m
 | K12 | Chiều chủ động hai nguồn | Lee–Ready trên sổ lệnh NEO so với nhãn của luồng khớp lệnh SSI |
 | P1 | Phiếu báo trước chi phí | Lệnh đặt khi trục đỏ tốn hơn (Mann–Whitney một phía, ngoài mẫu) |
 
-**Kiểm thử tự động:** 168 bài (`py -m pytest`), dùng máy chủ NEO giả (`tests/fake_neo.py`) và SSI giả
+**Kiểm thử tự động:** 169 bài (`py -m pytest`), dùng máy chủ NEO giả (`tests/fake_neo.py`) và SSI giả
 (`tests/fake_ssi.py`), không gọi API thật. Kết quả kiểm chứng mới nhất xem ở trang *Dữ liệu & kiểm chứng*.
 
 ---

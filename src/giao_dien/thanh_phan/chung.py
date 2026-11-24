@@ -314,6 +314,8 @@ class NguCanh:
 def ngu_canh() -> NguCanh:
     che_do, ngay = DH.nhan_biet_che_do()
     ds = R.danh_sach_ngay()
+    if che_do == DH.PHAT_LAI and ngay:      # bỏ file hôm nay còn trống (xem nhan_biet_che_do)
+        ds = [d for d in ds if d <= ngay]
     gia_lap = False
     if ngay:
         try:

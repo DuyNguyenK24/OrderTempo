@@ -177,3 +177,19 @@ def test_ket_thuc_giua_phien_lenh_van_cho_toi_het_phien(du_lieu_nho, tmp_path):
     assert l["kl_khop_tt"].iloc[0] == 100 and l["ts_ket_thuc_ms"].iloc[0] > ms_luc(ng, time(10, 1))
     assert l["kl_khop_tt"].fillna(0).iloc[1] == 0 and l["ts_ket_thuc_ms"].iloc[1] >= ms_luc(ng, time(14, 45))
     assert nk.buoi(bid)["ket_thuc_ms"] == ms_luc(ng, time(10, 1))
+
+
+def test_file_hom_nay_trong_thi_xem_phien_gan_nhat(tmp_path):
+    """24/11/2026: sàn nghỉ lễ chưa có trong ngay_nghi.json, bộ ghi vẫn tạo file hôm nay nhưng không có dòng nào ->
+    trang chủ hiện bảng trống. Nay xem phiên gần nhất có dữ liệu."""
+    from datetime import date, datetime, time
+    from src import cau_hinh as CH
+    from src.du_lieu.store import DayStore
+    from src.phan_tich.mo_phong import dong_ho as DH
+    truoc, nay = date(2026, 11, 23), date(2026, 11, 25)
+    s = DayStore(tmp_path, truoc)
+    s.add_stock("ssi_hose", {"symbol": "FPT", "tradingDate": "23/11/2026", "refPrice": 45000, "closePrice": 45100},
+                datetime(2026, 11, 23, 10, 0, tzinfo=CH.VN_TZ))
+    s.close()
+    DayStore(tmp_path, nay).close()
+    assert DH.nhan_biet_che_do(tmp_path, datetime.combine(nay, time(9, 40), CH.VN_TZ)) == (DH.PHAT_LAI, truoc)
