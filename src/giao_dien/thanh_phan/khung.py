@@ -221,25 +221,29 @@ div[data-testid="stExpander"] details{border-color:#283041;border-radius:12px;ba
 /* mục lục (popover gắn ngoài .stApp: không dùng tiền tố .stApp). Trái: trang lớn; phải: mục con của trang đang trỏ */
 .st-key-mn{align-items:stretch !important;border:1px solid #232a38;border-radius:12px;overflow:hidden;}
 .st-key-mn_trai{background:#0f131a;border-right:1px solid #232a38;padding:6px !important;}
-.st-key-mn_trai [data-testid="stPageLink"] a{display:flex;border-radius:8px;background:transparent !important;padding:9px 12px !important;margin:1px 0;
+.st-key-mn_trai [data-testid="stPageLink"] a{display:flex;border-radius:8px;background:transparent !important;padding:11px 14px !important;margin:2px 0;
   transition:background .12s;}
 .st-key-mn_trai [data-testid="stPageLink"] a p{font-size:14.5px;font-weight:600;color:#c9cfdb;}
 .st-key-mn_trai [data-testid="stPageLink"] a::after{margin-left:auto;padding-left:10px;font-size:20px;line-height:1;color:#6b7487;}
+.st-key-mn_trai [data-testid="stPageLink"] a:hover{background:#161b26 !important;}
 .st-key-mn_trai .kl-mo [data-testid="stPageLink"] a{background:#1b2232 !important;}
 .st-key-mn_trai .kl-mo a p, .st-key-mn_trai .kl-mo a::after{color:#e9ecf2;}
 .st-key-mn_trai [data-testid="stPageLink"] a span[data-testid="stIconMaterial"]{color:#7aa7ff;}
-.st-key-mn_phai{padding:16px 20px !important;gap:0 !important;justify-content:flex-start !important;}
+.st-key-mn_phai{padding:22px 26px !important;gap:0 !important;justify-content:flex-start !important;}
 .st-key-mn_phai [class*="st-key-mn_p_"]{display:none;}
 .st-key-mn_phai [class*="st-key-mn_p_"].kl-mo{display:flex;}
-.kl-mn-ten{font-size:19px;font-weight:700;color:#e9ecf2;}
-.kl-mn-mo{font-size:13px;color:#9aa3b4;margin-top:2px;line-height:1.45;}
-.kl-mn-nhom{font-size:12px;color:#8a93a5;font-weight:600;margin:10px 0 2px;}
-[class*="st-key-mn_l_"]{flex-wrap:wrap !important;gap:8px !important;}
-[class*="st-key-mn_l_"] > .stElementContainer{flex:0 0 calc(50% - 4px) !important;width:calc(50% - 4px) !important;}
+.kl-mn-ten{font-size:20px;font-weight:700;color:#e9ecf2;line-height:1.3;}
+.kl-mn-mo{font-size:13.5px;color:#9aa3b4;margin-top:6px;line-height:1.55;}
+.kl-mn-nhom{font-size:12.5px;color:#8a93a5;font-weight:600;margin:24px 0 12px;padding-top:18px;border-top:1px solid #232a38;}
+.st-key-mn_phai [data-testid="stMarkdownContainer"]{margin-bottom:0 !important;}
+[class*="st-key-mn_l_"]{flex-wrap:wrap !important;gap:12px !important;}
+/* page_link có sẵn lề âm phía trên (-6px): bỏ đi, nếu không các hàng ô dính sát nhau */
+[class*="st-key-mn_l_"] > .stElementContainer{flex:0 0 calc(50% - 6px) !important;width:calc(50% - 6px) !important;
+  margin:0 !important;}
 [class*="st-key-mn_l_"] [data-testid="stPageLink"] a{border:1px solid #283041;background:#11151d;border-radius:8px;
-  padding:9px 12px !important;transition:border-color .12s, background .12s;}
+  padding:13px 16px !important;transition:border-color .12s, background .12s;}
 [class*="st-key-mn_l_"] [data-testid="stPageLink"] a:hover{border-color:#2f6bea;background:#171c26;}
-[class*="st-key-mn_l_"] [data-testid="stPageLink"] a p{font-size:13.5px;color:#dfe3ea;}
+[class*="st-key-mn_l_"] [data-testid="stPageLink"] a p{font-size:14px;color:#dfe3ea;}
 [data-testid="stPopoverBody"]:has(.st-key-mn) [data-testid="stCaptionContainer"] p{font-size:12px;margin-top:2px;}
 @media (max-width:640px){.st-key-mn_trai{width:100% !important;border-right:0;border-bottom:1px solid #232a38;}
   [class*="st-key-mn_l_"] > .stElementContainer{flex:0 0 100% !important;width:100% !important;}}
@@ -539,9 +543,9 @@ if (!window.__klMucLuc) { window.__klMucLuc = true;
     const t = e.target.closest && e.target.closest('[class*="st-key-mn_t_"]'); if (!t) return;
     const k = [...t.classList].find((c) => c.startsWith('st-key-mn_t_')).slice(12);
     const goc = t.closest('.st-key-mn'); if (!goc) return;
+    const p = goc.querySelector('.st-key-mn_p_' + k); if (!p) return;    // trang không có mục con: chỉ cần bấm
     goc.querySelectorAll('.kl-mo').forEach((x) => x.classList.remove('kl-mo'));
-    t.classList.add('kl-mo');
-    const p = goc.querySelector('.st-key-mn_p_' + k); if (p) p.classList.add('kl-mo');
+    t.classList.add('kl-mo'); p.classList.add('kl-mo');
   });
   // bấm một mục: đóng mục lục (popover không tự đóng khi chuyển trang)
   document.addEventListener('click', (e) => {
@@ -559,6 +563,7 @@ def _muc_luc(hien) -> None:
     if st.session_state.get("san"):       # sàn đang chạy: trang Sàn chỉ hiện bảng làm việc, không có mục con
         con.pop("san")
     cur = next((k for k, *_ in ds if hien is not None and TRANG[k].url_path == hien.url_path), "trang_chu")
+    cur = cur if cur in con else "trang_chu"     # bảng bên phải mở sẵn: trang đang xem nếu có mục con
     st.html(f"<style>.st-key-mn_phai:not(:has(.kl-mo)) .st-key-mn_p_{cur}{{display:flex}} "
             + "".join(f".st-key-mn_t_{k} [data-testid='stPageLink'] a::after{{content:'›'}}" for k in con)
             + f".st-key-mn_trai:not(:has(.kl-mo)) .st-key-mn_t_{cur} [data-testid='stPageLink'] a"
@@ -571,16 +576,14 @@ def _muc_luc(hien) -> None:
                     st.page_link(TRANG[k], label=ten, icon=f":material/{ICON[k]}:", width="stretch")
         with st.container(key="mn_phai", width="stretch"):
             for k, ten, mo_ta in ds:
-                with st.container(key=f"mn_p_{k}", gap="small"):
-                    st.markdown(f"<div class='kl-mn-ten'>{ten}</div><div class='kl-mn-mo'>{mo_ta}</div>",
-                                unsafe_allow_html=True)
-                    if k in con:
-                        st.markdown(f"<div class='kl-mn-nhom'>{TIEU_CON[k]}</div>", unsafe_allow_html=True)
-                        with st.container(key=f"mn_l_{k}", horizontal=True, gap="small"):
-                            for t in con[k]:
-                                st.page_link(TRANG[k], label=t, query_params={"the": slug(t)}, width="stretch")
-                    else:
-                        st.page_link(TRANG[k], label=f"Mở {ten}", icon=":material/arrow_forward:")
+                if k not in con:          # trang không có mục con: bấm ở cột trái là vào thẳng, không cần bảng
+                    continue
+                with st.container(key=f"mn_p_{k}", gap=None):
+                    st.markdown(f"<div class='kl-mn-ten'>{ten}</div><div class='kl-mn-mo'>{mo_ta}</div>"
+                                f"<div class='kl-mn-nhom'>{TIEU_CON[k]}</div>", unsafe_allow_html=True)
+                    with st.container(key=f"mn_l_{k}", horizontal=True, gap=None):
+                        for t in con[k]:
+                            st.page_link(TRANG[k], label=t, query_params={"the": slug(t)}, width="stretch")
     st.caption(CHAN_TRANG)
 
 
