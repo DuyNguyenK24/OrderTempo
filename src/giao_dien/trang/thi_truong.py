@@ -30,7 +30,7 @@ from src.giao_dien.thanh_phan import bieu_do as BD
 from src.giao_dien.thanh_phan import ho_so_ma as HSM
 from src.giao_dien.thanh_phan import khung as KG
 from src.giao_dien.thanh_phan import nhan_dinh as ND
-from src.giao_dien.thanh_phan.chung import CHU, CHU_PHU, GIAM, TANG, TC, conn_th, gio, luoi_the, nguon_ngay, pct, so, the, tien, ve_bieu_do
+from src.giao_dien.thanh_phan.chung import CHU, CHU_PHU, GIAM, TANG, TC, conn_th, gio, luoi_the, nguon_ngay, pct, so, khoa_the, the, the_tu_dia_chi, tien, ve_bieu_do
 
 
 def hien(ctx) -> None:
@@ -85,14 +85,8 @@ def _noi_dung(ctx, nguon, ngay, bay_gio: int, nhom: str) -> None:
     d["gt"] = pd.to_numeric(d["total_val"], errors="coerce").fillna(0)
     d["nn"] = pd.to_numeric(d.get("f_net_val"), errors="coerce").fillna(0)
     _kpi(nguon, d, bay_gio)
-    mac = None
-    if st.query_params.get("the") == "xu-huong":       # từ "Xem tất cả" ở dải Xu hướng trang chủ
-        mac = "Xu hướng"
-        st.session_state.pop("tt_the", None)            # widget tạo lại với default mới
-        del st.query_params["the"]
-    t1, t1b, t1c, t2, t3, t4, t5 = st.tabs(["Toàn cảnh", "Xem nhanh", "Xu hướng", "Thanh khoản & vi cấu trúc",
-                                            "Khung giờ thanh khoản", "Chỉ số", "Lịch sử"], key="tt_the",
-                                           default=mac)
+    mac = the_tu_dia_chi(KG.CON["thi_truong"])      # từ mục lục hoặc "Xem tất cả" ở dải Xu hướng trang chủ
+    t1, t1b, t1c, t2, t3, t4, t5 = st.tabs(KG.CON["thi_truong"], key=khoa_the("tt_the", bool(mac)), default=mac)
     with t1:
         _toan_canh(d)
         _so_nganh(d, nguon, bay_gio)

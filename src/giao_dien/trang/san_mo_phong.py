@@ -29,7 +29,7 @@ from src.giao_dien.thanh_phan import bieu_do as BD
 from src.giao_dien.thanh_phan import khung as KG
 from src.giao_dien.thanh_phan import radar as RD
 from src.giao_dien.trang import san_lam_viec as SL
-from src.giao_dien.thanh_phan.chung import cho, la_khach, ve_bieu_do, gian, CHU, CHU_PHU, GIAM, MAU, TANG, TC, conn_th, gio, luoi_the, nguon_ngay, nhat_ky, pct, so, the, tien
+from src.giao_dien.thanh_phan.chung import cho, khoa_the, la_khach, the_tu_dia_chi, ve_bieu_do, gian, CHU, CHU_PHU, GIAM, MAU, TANG, TC, conn_th, gio, luoi_the, nguon_ngay, nhat_ky, pct, so, the, tien
 
 GIO_MO = [(time(9, 0), "09:00 · từ phiên ATO"), (time(9, 15), "09:15 · đầu phiên liên tục"), (time(10, 0), "10:00"),
           (time(10, 30), "10:30"), (time(11, 0), "11:00"), (time(13, 0), "13:00 · đầu phiên chiều"),
@@ -102,6 +102,13 @@ def so_thu_tu(nk) -> dict[int, int]:
 
 
 def hien(ctx, dn) -> None:
+    t = the_tu_dia_chi(KG.CON["san"])
+    if t and not st.session_state.get("san"):           # từ mục lục: mở sàn hoặc tới thẻ nhật ký
+        if t == KG.CON["san"][0]:
+            st.session_state["mo_san"] = {}
+        else:
+            st.session_state.pop("mo_san", None)
+            st.session_state["_nk_toi"] = t
     if st.session_state.get("san"):
         SL.hien(ctx, dn)
     elif st.session_state.get("mo_san") is not None:
@@ -211,6 +218,11 @@ def _loc(xong: pd.DataFrame) -> pd.DataFrame:
 
 def _nhat_ky(nk, xong: pd.DataFrame) -> None:
     st.markdown("<div id='nhat-ky-huan-luyen'></div>", unsafe_allow_html=True)
+    toi = st.session_state.pop("_nk_toi", None)
+    if toi:          # từ mục lục: trang mở ở đầu, cuộn xuống nhật ký. Không viết thẻ HTML trong mã (DOMPurify xóa)
+        st.html("<span class='kl-an'></span><script>setTimeout(()=>{const a=document.getElementById("
+                "'nhat-ky-huan-luyen');if(a)a.scrollIntoView({behavior:'smooth'})},500)</script>",
+                unsafe_allow_javascript=True)
     if xong.empty:
         KG.tieu_de("Nhật ký huấn luyện", "Chưa có lần tập nào. Mở sàn mô phỏng để bắt đầu; sau mỗi lần, kết quả sẽ "
                                          "được tổng kết ở đây.")
@@ -224,7 +236,7 @@ def _nhat_ky(nk, xong: pd.DataFrame) -> None:
     kq = {int(r["id"]): ket_qua_lan(nk, r) for _, r in xong.iterrows()}
     tong["so_all_in"] = sum(len((x.get("phan_bo") or {}).get("all_in", [])) for x in kq.values())
     tong["so_chia_mua"] = sum(len((x.get("phan_bo") or {}).get("chia_mua", [])) for x in kq.values())
-    t1, t2, t3 = st.tabs(["Tổng quan & thói quen", "Tiến triển qua các lần tập", "Lịch sử các lần mô phỏng"])
+    t1, t2, t3 = st.tabs(KG.CON["san"][1:], key=khoa_the("nk_the", bool(toi)), default=toi)
     with t1:
         _tong_quan(nk, tong, kq, xong)
     with t2:

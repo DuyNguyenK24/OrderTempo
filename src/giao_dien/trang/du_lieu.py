@@ -11,7 +11,8 @@ import streamlit as st
 from src import cau_hinh as CH
 from src.phan_tich.thi_truong import tong_hop as T
 
-from src.giao_dien.thanh_phan.chung import ve_bieu_do, conn_th, pct, so
+from src.giao_dien.thanh_phan import khung as KG
+from src.giao_dien.thanh_phan.chung import ve_bieu_do, conn_th, pct, so, the_tu_dia_chi
 
 # Người dùng cuối không cần biết tên nhà cung cấp dữ liệu; bật True để hiện tên thật ở trang này.
 HIEN_TEN_NGUON = False
@@ -133,6 +134,9 @@ def hien(ctx) -> None:
              "Phiên dữ liệu": lambda: _phien(ctx, th), "Cách tính": lambda: MUC[st.session_state["dl_muc"]](),
              "Máy khớp lệnh": _may_khop, "Kiểm chứng": lambda: _kiem_chung(th), "Mô hình dự báo": lambda: _mo_hinh(th),
              "Hạn chế": _han_che}
+    assert list(trang) == KG.CON["du_lieu"]          # mục lục chung dẫn tới từng phần theo đúng tên này
+    if (t := the_tu_dia_chi(trang)):
+        st.session_state["dl_trang"] = t
     st.session_state.setdefault("dl_trang", "Tổng quan")
     st.session_state.setdefault("dl_muc", next(iter(MUC)))
     trai, phai = st.columns([1, 3.7], gap="large")

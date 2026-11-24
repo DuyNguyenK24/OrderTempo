@@ -22,7 +22,7 @@ from src.giao_dien.thanh_phan import ho_so_ma as HSM
 from src.giao_dien.thanh_phan import tu_dong as TD
 from src.giao_dien.thanh_phan import xu_huong as XH
 from src.giao_dien.thanh_phan.chung import (CHAN_TRANG, GIAM, TANG, TC, cho, ghim_doi, ghim_ds, gian, mau_gia,
-                                            nguon_ngay, so, tien)
+                                            nguon_ngay, so, the_tu_dia_chi, tien)
 
 
 # Trang chủ kịch khung như bảng điện công ty chứng khoán: trang không cuộn, chỉ bảng giá cuộn (bảng tự đo phần màn hình
@@ -143,6 +143,8 @@ def _khung_dau(ve_the, ngay: str, sau=None) -> dict:
 
 def _thanh_bang(phu: str = "") -> tuple[str, str]:
     """Hàng đầu của bảng giá: tên + chú giải màu bên trái, ô tìm mã và chọn nhóm bên phải. Trả (từ khóa, nhóm)."""
+    if (t := the_tu_dia_chi(BG.NHOM)):        # từ mục lục
+        st.session_state["tc_nhom"] = t
     nhom = st.session_state.get("tc_nhom") or "VN30"
     with st.container(key="tc_dk_bang", horizontal=True, vertical_alignment="center", gap="medium"):
         st.markdown(f"<h2 class='kl-h2' style='margin:0'>Bảng giá {nhom}"

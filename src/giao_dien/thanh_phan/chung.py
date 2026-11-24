@@ -432,3 +432,28 @@ def moc_the(key: str, ten: str) -> None:
     import html as _h
     st.html(f"<span class='kl-an kl-the-mo' data-k='{_h.escape(key)}' data-the='{_h.escape(ten)}'></span>{_JS_DOI_THE}",
             unsafe_allow_javascript=True)
+
+
+def slug(t: str) -> str:
+    """«Thanh khoản & vi cấu trúc» -> «thanh-khoan-vi-cau-truc»: tên mục con trên địa chỉ (?the=...) của mục lục."""
+    import re
+    import unicodedata
+    t = unicodedata.normalize("NFD", t.replace("đ", "d").replace("Đ", "D"))
+    return re.sub(r"[^a-z0-9]+", "-", "".join(c for c in t if not unicodedata.combining(c)).lower()).strip("-")
+
+
+def the_tu_dia_chi(ds) -> str | None:
+    """Mục con được chọn từ mục lục (?the=<slug>): trả tên trong `ds` và xóa tham số để lần chạy sau không ép lại."""
+    s = st.query_params.get("the")
+    if s is None:
+        return None
+    del st.query_params["the"]
+    return next((t for t in ds if slug(t) == s), None)
+
+
+def khoa_the(goc: str, doi: bool) -> str:
+    """Khóa của st.tabs nhận mục từ mục lục: đổi khóa khi có mục mới, vì thẻ đang hiện (cùng khóa) giữ lựa chọn cũ dù
+    `default` đã đổi."""
+    n = st.session_state.get(f"_n_{goc}", 0) + bool(doi)
+    st.session_state[f"_n_{goc}"] = n
+    return f"{goc}_{n}" if n else goc

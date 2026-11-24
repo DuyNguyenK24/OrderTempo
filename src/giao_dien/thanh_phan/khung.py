@@ -8,7 +8,8 @@ import streamlit as st
 from src.phan_tich.mo_phong import dong_ho as DH
 from src.luat import hose as H
 
-from src.giao_dien.thanh_phan.chung import gian, CHAN_TRANG, gio
+from src.giao_dien.thanh_phan import bang_gia as BG
+from src.giao_dien.thanh_phan.chung import gian, CHAN_TRANG, gio, slug
 
 TRANG: dict = {}          # tên -> st.Page (app.py đăng ký mỗi lần chạy)
 
@@ -20,6 +21,17 @@ MENU = [("gioi_thieu", "Giới thiệu", "Sản phẩm làm gì, đo cái gì, d
         ("ho_so", "Hồ sơ của tôi", "Hồ sơ hành vi đặt lệnh, điều chỉnh mặc định, dữ liệu của bạn"),
         ("du_lieu", "Dữ liệu & kiểm chứng", "Chất lượng phiên, kiểm chứng mô hình, phương pháp"),
         ("dang_nhap", "Đăng nhập", "Tài khoản VPBankS hoặc khách")]
+ICON = {"gioi_thieu": "info", "trang_chu": "home", "san": "candlestick_chart", "xem_lai": "history",
+        "thi_truong": "monitoring", "ho_so": "person", "du_lieu": "fact_check", "dang_nhap": "login"}
+# mục con (thẻ/phần) của từng trang trong mục lục; trang đích đọc ?the=<slug> để mở đúng mục (chung.the_tu_dia_chi)
+CON = {"trang_chu": BG.NHOM,
+       "san": ["Mở sàn mô phỏng", "Tổng quan & thói quen", "Tiến triển qua các lần tập", "Lịch sử các lần mô phỏng"],
+       "thi_truong": ["Toàn cảnh", "Xem nhanh", "Xu hướng", "Thanh khoản & vi cấu trúc", "Khung giờ thanh khoản",
+                      "Chỉ số", "Lịch sử"],
+       "du_lieu": ["Tổng quan", "Sơ đồ hoạt động", "Nguồn dữ liệu", "Phiên dữ liệu", "Cách tính", "Máy khớp lệnh",
+                   "Kiểm chứng", "Mô hình dự báo", "Hạn chế"]}
+TIEU_CON = {"trang_chu": "Bảng giá", "san": "Bắt đầu và nhật ký", "thi_truong": "Các thẻ phân tích",
+            "du_lieu": "Các phần"}
 THANH = ["gioi_thieu", "trang_chu", "san", "thi_truong", "ho_so"]
 
 CSS = """
@@ -204,18 +216,33 @@ div[data-testid="stExpander"] details{border-color:#283041;border-radius:12px;ba
 @media (max-width:1400px){.st-key-thanh_tren [data-testid="stPageLink"] a{padding:0 6px;}}
 @media (max-width:1350px){.st-key-thanh_tren [data-testid="stPageLink"] p{font-size:13.5px;}
   .st-key-thanh_tren{gap:8px !important;}}
-[data-testid="stPopoverBody"]{min-width:min(760px,94vw);max-width:94vw !important;}
-.kl-menu-tieu{font-size:13px;color:#8a93a5;font-weight:600;margin:2px 0 8px;}
-[class*="st-key-mu_"]{position:relative;border:1px solid #283041;background:#11151d;border-radius:10px;padding:10px 14px !important;box-sizing:border-box;
-  gap:12px !important;flex-wrap:nowrap !important;transition:border-color .15s, background .15s;}
-[class*="st-key-mu_"]:hover{border-color:#2f6bea;background:#171c26;}
-[class*="st-key-mu_"] [data-testid="stPageLink"] a{padding:0 !important;background:transparent !important;}
-[class*="st-key-mu_"] [data-testid="stElementContainer"]{position:static !important;align-self:center;}
-[class*="st-key-mu_"] [data-testid="stPageLink"] a::after{content:"";position:absolute;inset:0;border-radius:12px;z-index:2;}
-[class*="st-key-mu_"] [data-testid="stPageLink"] p{font-size:15px;font-weight:700;color:#e9ecf2;white-space:nowrap;}
-/* menu nằm trong popover, Streamlit gắn ngoài .stApp: không dùng tiền tố .stApp */
-[class*="st-key-mu_"] p.kl-mu-mo{font-size:13px !important;color:#9aa3b4;line-height:1.45;margin:0 !important;}
-[class*="st-key-mu_"] [data-testid="stMarkdownContainer"]{margin-bottom:0 !important;display:flex;align-items:center;min-height:100%;}
+[data-testid="stPopoverBody"]:has(.st-key-mn){width:min(860px,94vw) !important;min-width:0 !important;max-width:94vw !important;
+  padding:10px !important;}
+/* mục lục (popover gắn ngoài .stApp: không dùng tiền tố .stApp). Trái: trang lớn; phải: mục con của trang đang trỏ */
+.st-key-mn{align-items:stretch !important;border:1px solid #232a38;border-radius:12px;overflow:hidden;}
+.st-key-mn_trai{background:#0f131a;border-right:1px solid #232a38;padding:6px !important;}
+.st-key-mn_trai [data-testid="stPageLink"] a{display:flex;border-radius:8px;background:transparent !important;padding:9px 12px !important;margin:1px 0;
+  transition:background .12s;}
+.st-key-mn_trai [data-testid="stPageLink"] a p{font-size:14.5px;font-weight:600;color:#c9cfdb;}
+.st-key-mn_trai [data-testid="stPageLink"] a::after{margin-left:auto;padding-left:10px;font-size:20px;line-height:1;color:#6b7487;}
+.st-key-mn_trai .kl-mo [data-testid="stPageLink"] a{background:#1b2232 !important;}
+.st-key-mn_trai .kl-mo a p, .st-key-mn_trai .kl-mo a::after{color:#e9ecf2;}
+.st-key-mn_trai [data-testid="stPageLink"] a span[data-testid="stIconMaterial"]{color:#7aa7ff;}
+.st-key-mn_phai{padding:16px 20px !important;gap:0 !important;justify-content:flex-start !important;}
+.st-key-mn_phai [class*="st-key-mn_p_"]{display:none;}
+.st-key-mn_phai [class*="st-key-mn_p_"].kl-mo{display:flex;}
+.kl-mn-ten{font-size:19px;font-weight:700;color:#e9ecf2;}
+.kl-mn-mo{font-size:13px;color:#9aa3b4;margin-top:2px;line-height:1.45;}
+.kl-mn-nhom{font-size:12px;color:#8a93a5;font-weight:600;margin:10px 0 2px;}
+[class*="st-key-mn_l_"]{flex-wrap:wrap !important;gap:8px !important;}
+[class*="st-key-mn_l_"] > .stElementContainer{flex:0 0 calc(50% - 4px) !important;width:calc(50% - 4px) !important;}
+[class*="st-key-mn_l_"] [data-testid="stPageLink"] a{border:1px solid #283041;background:#11151d;border-radius:8px;
+  padding:9px 12px !important;transition:border-color .12s, background .12s;}
+[class*="st-key-mn_l_"] [data-testid="stPageLink"] a:hover{border-color:#2f6bea;background:#171c26;}
+[class*="st-key-mn_l_"] [data-testid="stPageLink"] a p{font-size:13.5px;color:#dfe3ea;}
+[data-testid="stPopoverBody"]:has(.st-key-mn) [data-testid="stCaptionContainer"] p{font-size:12px;margin-top:2px;}
+@media (max-width:640px){.st-key-mn_trai{width:100% !important;border-right:0;border-bottom:1px solid #232a38;}
+  [class*="st-key-mn_l_"] > .stElementContainer{flex:0 0 100% !important;width:100% !important;}}
 /* khối nội dung (panel) */
 [class*="st-key-kp_"]{background:#11151d;border:1px solid #222938;border-radius:12px;padding:16px 18px !important;}
 [class*="st-key-kp_"].noi, [class*="st-key-kpn_"]{background:#171c26;border:1px solid #24365c;border-radius:12px;
@@ -505,6 +532,58 @@ def _trang_thai(ctx) -> str:
     return f"<span class='kl-chip'><i style='background:{mau}'></i>{nhan}</span>"
 
 
+# rê chuột lên trang bên trái -> hiện mục con bên phải. Không viết thẻ HTML trong mã (DOMPurify xóa cả khối script)
+_JS_MUC_LUC = """<script>
+if (!window.__klMucLuc) { window.__klMucLuc = true;
+  document.addEventListener('pointerover', (e) => {
+    const t = e.target.closest && e.target.closest('[class*="st-key-mn_t_"]'); if (!t) return;
+    const k = [...t.classList].find((c) => c.startsWith('st-key-mn_t_')).slice(12);
+    const goc = t.closest('.st-key-mn'); if (!goc) return;
+    goc.querySelectorAll('.kl-mo').forEach((x) => x.classList.remove('kl-mo'));
+    t.classList.add('kl-mo');
+    const p = goc.querySelector('.st-key-mn_p_' + k); if (p) p.classList.add('kl-mo');
+  });
+  // bấm một mục: đóng mục lục (popover không tự đóng khi chuyển trang)
+  document.addEventListener('click', (e) => {
+    if (!(e.target.closest && e.target.closest('.st-key-mn a'))) return;
+    setTimeout(() => { const n = document.querySelector('.st-key-menu button[aria-expanded="true"]'); if (n) n.click(); }, 50);
+  });
+}
+</script>"""
+
+
+def _muc_luc(hien) -> None:
+    """Mục lục kiểu menu cửa hàng: cột trái các trang lớn (› nếu có mục con), cột phải mục con của trang đang trỏ."""
+    ds = [m for m in MENU if not (m[0] == "xem_lai" and not st.session_state.get("xem_buoi"))]
+    con = dict(CON)
+    if st.session_state.get("san"):       # sàn đang chạy: trang Sàn chỉ hiện bảng làm việc, không có mục con
+        con.pop("san")
+    cur = next((k for k, *_ in ds if hien is not None and TRANG[k].url_path == hien.url_path), "trang_chu")
+    st.html(f"<style>.st-key-mn_phai:not(:has(.kl-mo)) .st-key-mn_p_{cur}{{display:flex}} "
+            + "".join(f".st-key-mn_t_{k} [data-testid='stPageLink'] a::after{{content:'›'}}" for k in con)
+            + f".st-key-mn_trai:not(:has(.kl-mo)) .st-key-mn_t_{cur} [data-testid='stPageLink'] a"
+              "{background:#1b2232 !important}</style>"
+            + _JS_MUC_LUC, unsafe_allow_javascript=True)
+    with st.container(key="mn", horizontal=True, gap=None):
+        with st.container(key="mn_trai", width=262, gap=None):
+            for k, ten, _ in ds:
+                with st.container(key=f"mn_t_{k}"):
+                    st.page_link(TRANG[k], label=ten, icon=f":material/{ICON[k]}:", width="stretch")
+        with st.container(key="mn_phai", width="stretch"):
+            for k, ten, mo_ta in ds:
+                with st.container(key=f"mn_p_{k}", gap="small"):
+                    st.markdown(f"<div class='kl-mn-ten'>{ten}</div><div class='kl-mn-mo'>{mo_ta}</div>",
+                                unsafe_allow_html=True)
+                    if k in con:
+                        st.markdown(f"<div class='kl-mn-nhom'>{TIEU_CON[k]}</div>", unsafe_allow_html=True)
+                        with st.container(key=f"mn_l_{k}", horizontal=True, gap="small"):
+                            for t in con[k]:
+                                st.page_link(TRANG[k], label=t, query_params={"the": slug(t)}, width="stretch")
+                    else:
+                        st.page_link(TRANG[k], label=f"Mở {ten}", icon=":material/arrow_forward:")
+    st.caption(CHAN_TRANG)
+
+
 def thanh_tren(ctx, dn: dict | None, hien=None) -> None:
     """`hien`: trang đang mở (st.navigation trả về) để gạch chân mục tương ứng."""
     if hien is not None:   # trang đang mở: gạch chân màu nhấn chạm đáy thanh (Streamlit không đánh dấu thẻ a)
@@ -512,14 +591,8 @@ def thanh_tren(ctx, dn: dict | None, hien=None) -> None:
         st.markdown(f"<style>{a}{{box-shadow:inset 0 -2px 0 #4f8cff;}} {a} p{{color:#e9ecf2;font-weight:600;}}</style>",
                     unsafe_allow_html=True)
     with st.container(key="thanh_tren", horizontal=True, vertical_alignment="center", gap="small"):
-        with st.container(key="menu", width=52), st.popover("", icon=":material/menu:", help="Mở menu đầy đủ"):
-            st.markdown("<div class='kl-menu-tieu'>MỤC LỤC</div>", unsafe_allow_html=True)
-            ds = [m for m in MENU if not (m[0] == "xem_lai" and not st.session_state.get("xem_buoi"))]
-            for k, ten, mo_ta in ds:                 # danh sách dọc, mỗi mục một hàng: tên bên trái, mô tả bên phải
-                with st.container(key=f"mu_{k}", horizontal=True, vertical_alignment="center", gap="small"):
-                    st.page_link(TRANG[k], label=ten, width=190)
-                    st.markdown(f"<p class='kl-mu-mo'>{mo_ta}</p>", unsafe_allow_html=True, width="stretch")
-            st.caption(CHAN_TRANG)
+        with st.container(key="menu", width=52), st.popover("", icon=":material/menu:"):
+            _muc_luc(hien)
         st.markdown(f"<div class='kl-logo'>{LOGO}<span><b>OrderTempo</b>"
                     "<small>Thấu hiểu nhịp điệu thực thi lệnh</small></span></div>", unsafe_allow_html=True)
         for k in THANH:

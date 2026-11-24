@@ -326,3 +326,18 @@ def test_trang_du_lieu_kiem_chung_du_muc(du_lieu_nho):
         assert next(b for b in nut("dl_con_") if b.key.startswith(f"dl_con_{j}_")).key.endswith("_on")
     html = " ".join(m.value for m in at.markdown)
     assert "NEO" not in html and "SSI" not in html and "dl-bang" in html
+
+
+def test_muc_luc_dan_toi_muc_con():
+    """Mục lục: mỗi mục con có địa chỉ ?the=<slug> riêng, và trang đích mở đúng mục đó."""
+    from src.giao_dien.thanh_phan import khung as KG
+    from src.giao_dien.thanh_phan.chung import slug
+    assert slug("Thanh khoản & vi cấu trúc") == "thanh-khoan-vi-cau-truc" and slug("Đăng nhập") == "dang-nhap"
+    for ds in KG.CON.values():
+        assert len({slug(t) for t in ds}) == len(ds)
+    at = AppTest.from_file(APP, default_timeout=240)
+    at.session_state["khach"] = "0123456789ab"
+    at.run()
+    at.query_params["the"] = "kiem-chung"
+    _di(at, "du-lieu")
+    assert at.session_state["dl_trang"] == "Kiểm chứng" and "the" not in at.query_params
