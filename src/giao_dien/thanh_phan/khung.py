@@ -39,13 +39,10 @@ CSS = """
 [data-testid="stElementContainer"]:has(.kl-an){display:none !important;}
 /* màn chờ đổi thẻ (chung.moc_the): nội dung cũ mờ đi, nhãn "Đang tải" ngay dưới thanh thẻ */
 [data-testid="stTabs"].kl-doi{position:relative;overflow:visible !important;}
-[data-testid="stTabs"].kl-doi::after{content:"Đang tải";position:absolute;left:50%;top:calc(100% + 18px);transform:translateX(-50%);
-  z-index:20;padding:6px 14px 6px 32px;border-radius:999px;background:#1b2230;border:1px solid #2f3a4e;color:#d4dae5;
-  font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35);}
-[data-testid="stTabs"].kl-doi::before{content:"";position:absolute;left:calc(50% - 34px);top:calc(100% + 27px);width:11px;
-  height:11px;border:2px solid #3b78f0;border-right-color:transparent;border-radius:50%;z-index:21;animation:kl-xoay .7s linear infinite;}
-@keyframes kl-xoay{to{transform:rotate(360deg);}}
-@media (prefers-reduced-motion: reduce){[data-testid="stTabs"].kl-doi::before{animation:none;}}
+.kl-cho-the{position:absolute;left:50%;top:calc(100% + 14px);transform:translateX(-50%);z-index:20;pointer-events:none;
+  padding:0 16px;border-radius:12px;background:#151b26;border:1px solid #2a3446;box-shadow:0 8px 22px rgba(0,0,0,.4);}
+.kl-cho-the .kl-cho{padding:10px 2px;gap:12px;font-size:14px;}
+.kl-cho-the .kl-cho .nen{height:22px;} .kl-cho-the .kl-cho .nen i{height:22px;width:5px;}
 .stApp .kl-doi-nd{opacity:.35 !important;pointer-events:none;transition:opacity .12s;}
 .stApp, .stApp p, .stApp li, .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp label, .stApp button, .stApp input,
 .stApp textarea, .stApp td, .stApp th, .stApp div, .stApp a, .stApp span:not([data-testid="stIconMaterial"]):not([class*="material"])

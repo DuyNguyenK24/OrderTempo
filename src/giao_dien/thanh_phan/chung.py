@@ -404,6 +404,15 @@ if (!window.__klDoiThe) { window.__klDoiThe = true;
       const xong = (m && m.dataset.the === ten) || Date.now() - t0 > 20000;
       if (t) {
         t.classList.toggle('kl-doi', !xong);
+        let o = t.querySelector(':scope > .kl-cho-the');       // nhãn chờ: năm cây nến nhịp lên xuống (như màn chờ trang)
+        if (!xong && !o) {
+          o = document.createElement('div'); o.className = 'kl-cho-the';
+          // "#" thay cho "<": st.html lọc qua DOMPurify, script có chữ dạng thẻ HTML bị gỡ bỏ cả khối
+          o.innerHTML = ("#div class='kl-cho'>#div class='nen'>#i>#/i>#i>#/i>#i>#/i>#i>#/i>#i>#/i>#/div>"
+                      + "#span>Đang tải#b>.#/b>#b>.#/b>#b>.#/b>#/span>#/div>").replace(/#/g, '\x3c');
+          t.appendChild(o);
+        }
+        if (xong && o) o.remove();
         let w = t;            // làm mờ các phần nằm sau thanh thẻ trong cùng khối
         while (w.parentElement && w.parentElement.dataset.testid !== 'stVerticalBlock') w = w.parentElement;
         for (let s = w.nextElementSibling; s; s = s.nextElementSibling) s.classList.toggle('kl-doi-nd', !xong);
