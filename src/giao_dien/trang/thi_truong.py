@@ -403,12 +403,16 @@ def _chi_so(nguon, bay_gio: int) -> None:
                     "giảm · trên 0 là bên tăng chiếm ưu thế</p>", unsafe_allow_html=True)
         d = nguon.chi_so_idx("VNINDEX", bay_gio)
         if len(d) and "advances" in d and d["advances"].notna().any():
-            ad = pd.to_numeric(d["advances"], errors="coerce") - pd.to_numeric(d["declines"], errors="coerce")
+            tang, giam = pd.to_numeric(d["advances"], errors="coerce"), pd.to_numeric(d["declines"], errors="coerce")
+            ad = (tang - giam).where(tang + giam > 0)          # ATO chưa mã nào khớp: không vẽ (không phải "cân bằng")
             t = BD._t(d["ts_ms"])
             fig = go.Figure()
-            fig.add_scatter(x=t, y=ad.clip(lower=0), mode="lines", line=dict(color=TANG, width=1.5), fill="tozeroy",
+            fig.add_hline(y=0, line=dict(color="#3a4254", width=1))
+            # mỗi màu chỉ vẽ ở phần của nó: trước đây đường xanh nằm dọc mức 0 cả buổi khi đang âm (và ngược lại),
+            # nhìn như hai màu cùng tồn tại
+            fig.add_scatter(x=t, y=ad.where(ad >= 0), mode="lines", line=dict(color=TANG, width=1.5), fill="tozeroy",
                             fillcolor="rgba(69,212,131,0.18)", name="Tăng > giảm", hovertemplate="%{y:+.0f}<extra></extra>")
-            fig.add_scatter(x=t, y=ad.clip(upper=0), mode="lines", line=dict(color=GIAM, width=1.5), fill="tozeroy",
+            fig.add_scatter(x=t, y=ad.where(ad <= 0), mode="lines", line=dict(color=GIAM, width=1.5), fill="tozeroy",
                             fillcolor="rgba(255,92,92,0.18)", name="Giảm > tăng", hovertemplate="%{y:+.0f}<extra></extra>")
             BD.bo_cuc(fig, 340)
             fig.update_xaxes(rangebreaks=BD.NGHI_TRUA, tickformat="%H:%M")
