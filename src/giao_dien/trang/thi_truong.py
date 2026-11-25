@@ -170,12 +170,11 @@ def _kpi(nguon, d: pd.DataFrame, bay_gio: int) -> None:
 def _toan_canh(d: pd.DataFrame) -> None:
     c1, c2 = st.columns([1.7, 1], gap="medium")
     with c1, st.container(key="kp_tt_tm"):
-        st.markdown("<div class='kl-h3'>Bản đồ nhiệt thị trường</div><p class='kl-h2-phu'>Diện tích ô theo độ lớn của % "
-                    "thay đổi so với tham chiếu; màu xanh là tăng, đỏ là giảm, xám là đứng giá.</p>", unsafe_allow_html=True)
+        st.markdown("<div class='kl-h3'>Bản đồ nhiệt thị trường</div><p class='kl-h2-phu'>Diện tích ô theo giá trị khớp; "
+                    "màu theo % thay đổi so với tham chiếu: xanh là tăng, đỏ là giảm, xám là đứng giá.</p>",
+                    unsafe_allow_html=True)
         x = d[d["gt"] > 0]
-        # mã đứng giá vẫn có một ô nhỏ (sàn 0,1%) để không biến mất khỏi bản đồ
-        BD.ban_do_nhiet(list(x["symbol"]), [""] * len(x), list(x["pct"].abs().fillna(0).clip(lower=0.1)),
-                        list(x["pct"]), key="tt_tm", cao=480)
+        BD.ban_do_nhiet(list(x["symbol"]), [""] * len(x), list(x["gt"]), list(x["pct"]), key="tt_tm", cao=480)
     with c2:
         with st.container(key="kp_tt_rong"):
             st.markdown("<div class='kl-h3'>Độ rộng thị trường</div>", unsafe_allow_html=True)
