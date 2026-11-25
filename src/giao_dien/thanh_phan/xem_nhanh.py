@@ -208,10 +208,10 @@ def co_san() -> bool:
 
 
 @st.cache_resource(show_spinner=False)
-def _thanh_phan():
-    return st.components.v2.component("xem_nhanh_kl", html="", css=CSS, js=JS)
+def _thanh_phan(css: str, js: str):   # CSS/JS là tham số: khóa đệm đổi khi chúng đổi
+    return st.components.v2.component("xem_nhanh_kl", html="", css=css, js=js)
 
 
 def ve(du_lieu: dict, key: str, cao: int = 640) -> None:
-    _thanh_phan()(data={"json": json.dumps(du_lieu, ensure_ascii=False, separators=(",", ":")),
+    _thanh_phan(CSS, JS)(data={"json": json.dumps(du_lieu, ensure_ascii=False, separators=(",", ":")),
                         "khoa": f"{key}_{du_lieu['ngay']}", "cao": cao}, key=key)

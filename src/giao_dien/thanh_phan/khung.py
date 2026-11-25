@@ -705,14 +705,14 @@ _DH_CSS = """:host{display:block;}
 
 
 @st.cache_resource(show_spinner=False)
-def _dong_ho_tp():
-    return st.components.v2.component("dong_ho_kl", html="", css=_DH_CSS, js=_DH_JS)
+def _dong_ho_tp(css: str, js: str):   # CSS/JS là tham số: khóa đệm đổi khi chúng đổi
+    return st.components.v2.component("dong_ho_kl", html="", css=css, js=js)
 
 
 def dong_ho() -> None:
     """Giờ và ngày Việt Nam, chạy từng giây ngay trong trình duyệt (luôn hiện, không phụ thuộc phiên, không rerun)."""
     if hasattr(getattr(st.components, "v2", None), "component"):
-        _dong_ho_tp()(key="dh_kl")
+        _dong_ho_tp(_DH_CSS, _DH_JS)(key="dh_kl")
 
 
 def chan_trang() -> None:

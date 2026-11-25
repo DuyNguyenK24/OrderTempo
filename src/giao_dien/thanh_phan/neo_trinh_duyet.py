@@ -179,8 +179,8 @@ export default function(c) {
 
 
 @st.cache_resource(show_spinner=False)
-def _thanh_phan():
-    return st.components.v2.component("neo_trinh_duyet_kl", html="", js=JS)
+def _thanh_phan(js: str):      # JS là tham số: khóa đệm đổi khi mã JS đổi (cập nhật mã không cần khởi động lại)
+    return st.components.v2.component("neo_trinh_duyet_kl", html="", js=js)
 
 
 def luu_token(token: str, giay: float) -> None:
@@ -230,7 +230,7 @@ def lay(pham_vi: str) -> pd.DataFrame | None:
     tk = _token()
     if tk is None or bi_tu_choi():
         return None
-    _thanh_phan()(data={"token": tk, "pham_vi": pham_vi, "goc": API_BASE_URL, "goc_ws": WS_MARKET_URL,
+    _thanh_phan(JS)(data={"token": tk, "pham_vi": pham_vi, "goc": API_BASE_URL, "goc_ws": WS_MARKET_URL,
                         "truong": TRUONG, "nhip_ms": NHIP_MS[pham_vi], "hoi_lai_ms": HOI_LAI_MS[pham_vi],
                         "device": os.getenv("NEO_DEVICE_ID", "neo-du-an"),
                         "device_type": os.getenv("NEO_DEVICE_TYPE", "chrome")},

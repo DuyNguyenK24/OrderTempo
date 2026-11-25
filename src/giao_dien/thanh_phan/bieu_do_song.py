@@ -96,8 +96,8 @@ export default function(component) {
 
 
 @st.cache_resource(show_spinner=False)
-def _thanh_phan():
-    return st.components.v2.component("bieu_do_song_kl", js=JS, isolate_styles=False)
+def _thanh_phan(js: str):      # JS là tham số: khóa đệm đổi khi mã JS đổi
+    return st.components.v2.component("bieu_do_song_kl", js=js, isolate_styles=False)
 
 
 def dung_duoc() -> bool:
@@ -115,7 +115,7 @@ def ve(fig, key: str) -> None:
     if x is None or x[0] is not fig:        # cùng một hình (đã giữ sẵn) thì khỏi chuyển sang JSON lại
         fig.update_layout(template="plotly_dark")    # nền tối như giao diện (st.plotly_chart tự áp giao diện Streamlit)
         x = _JSON[key] = (fig, pio.to_json(fig, validate=False))
-    kq = _thanh_phan()(data={"fig": x[1], "cao": cao, "key": key,
+    kq = _thanh_phan(JS)(data={"fig": x[1], "cao": cao, "key": key,
                              "url": f"https://cdn.jsdelivr.net/npm/plotly.js-dist-min@{_phien_ban_js()}/plotly.min.js"},
                        key=f"bds_{key}", on_loi_change=lambda: None)
     if getattr(kq, "loi", None):

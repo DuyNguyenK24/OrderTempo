@@ -133,8 +133,8 @@ export default function(component) {
 
 
 @st.cache_resource(show_spinner=False)
-def _thanh_phan():
-    return st.components.v2.component("bang_dien_kl", html="", css=CSS, js=JS)
+def _thanh_phan(css: str, js: str):   # CSS/JS là tham số: khóa đệm đổi khi chúng đổi
+    return st.components.v2.component("bang_dien_kl", html="", css=css, js=js)
 
 
 def co_san() -> bool:
@@ -161,6 +161,6 @@ def ve(nhom: list | None, cot: list, hang: list[dict], key: str, cao: int = 560,
                 ma = None
             if ma:
                 khi_chon(ma)
-    kq = _thanh_phan()(data={"nhom": nhom, "cot": cot, "hang": hang, "cao": cao, "rong": rong, "duoi": duoi}, key=key,
+    kq = _thanh_phan(CSS, JS)(data={"nhom": nhom, "cot": cot, "hang": hang, "cao": cao, "rong": rong, "duoi": duoi}, key=key,
                        on_chon_change=bam, on_ghim_change=lambda: None)
     return lay(getattr(kq, "chon", None)), lay(getattr(kq, "ghim", None))

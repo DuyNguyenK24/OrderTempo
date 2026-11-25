@@ -108,8 +108,8 @@ export default function(c) {
 
 
 @st.cache_resource(show_spinner=False)
-def _thanh_phan_cookie():
-    return st.components.v2.component("doc_cookie_kl", html="", js=_JS_COOKIE)
+def _thanh_phan_cookie(js: str):    # JS là tham số: khóa đệm đổi khi mã JS đổi
+    return st.components.v2.component("doc_cookie_kl", html="", js=js)
 
 
 def _nhan_cookie() -> None:
@@ -125,7 +125,7 @@ def _doc_cookie_trinh_duyet() -> None:
         return
     from src.giao_dien.thanh_phan import bang_dien
     if bang_dien.co_san():
-        _thanh_phan_cookie()(key="_ck_khach", on_khach_change=_nhan_cookie)
+        _thanh_phan_cookie(_JS_COOKIE)(key="_ck_khach", on_khach_change=_nhan_cookie)
 
 
 def thong_tin() -> dict | None:
