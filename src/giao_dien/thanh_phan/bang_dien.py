@@ -16,7 +16,9 @@ CSS = """
 :host{display:block;}
 .vo{max-height:var(--cao,560px);overflow:auto;border:1px solid #262b35;border-radius:8px;background:#000;}
 /* bề rộng cột cố định (colgroup, table-layout:fixed): số dài/ngắn đổi liên tục nhưng bảng không co giãn */
-table{border-collapse:collapse;width:100%;min-width:1560px;table-layout:fixed;font-family:'Inter',system-ui,sans-serif;
+/* margin-bottom: Chrome (bảng gộp viền + tiêu đề dính) vẽ các hàng lệch xuống ~14px so với bố cục, nên cuộn hết cỡ
+   hàng cuối vẫn bị cắt nửa (đo trên Chrome 1920x919 ngày 25/11/2026); chừa thêm khoảng trống để cuộn tới hết hàng cuối */
+table{border-collapse:collapse;width:100%;min-width:1560px;table-layout:fixed;margin-bottom:16px;font-family:'Inter',system-ui,sans-serif;
   font-variant-numeric:tabular-nums;font-size:12px;font-weight:500;white-space:nowrap;color:#ffffff;}
 thead th{position:sticky;background:#12161e;color:#a3abba;font-weight:500;font-family:'Inter',system-ui,sans-serif;
   font-size:11.5px;padding:6px 5px;border-bottom:1px solid #2c323d;border-right:1px solid #232831;text-align:center;z-index:2;}
