@@ -759,11 +759,14 @@ def chon_goi_y(d: pd.DataFrame, n: int = 5) -> dict[str, list[str]]:
     lớn nhất trong nửa thanh khoản cao hơn của sàn."""
     if d is None or d.empty or "total_val" not in d:
         return {}
-    x = d[pd.to_numeric(d["total_val"], errors="coerce").fillna(0) > 0].copy()
+    so = lambda c: pd.to_numeric(d[c], errors="coerce") if c in d else pd.Series(float("nan"), index=d.index)  # noqa: E731
+    # dữ liệu trực tiếp có ô trống -> cột kiểu object, nlargest báo TypeError: ép về số trước khi xếp hạng
+    x = pd.DataFrame({"symbol": d["symbol"], "total_val": so("total_val"), "spread_tick": so("spread_tick"),
+                      "bien": (so("high_price") - so("low_price")) / so("tc")})
+    x = x[x["total_val"].fillna(0) > 0]
     if x.empty:
         return {}
-    de = x[x["spread_tick"] <= 1] if "spread_tick" in x else x
-    x["bien"] = (x["high_price"] - x["low_price"]) / x["tc"]
+    de = x[x["spread_tick"] <= 1] if x["spread_tick"].notna().any() else x
     manh = x[x["total_val"] >= x["total_val"].median()].dropna(subset=["bien"])
     return {"de_khop": list(de.nlargest(n, "total_val")["symbol"]),
             "dao_dong": list(manh[manh["bien"] > 0].nlargest(n, "bien")["symbol"])}

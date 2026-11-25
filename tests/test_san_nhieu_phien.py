@@ -77,6 +77,9 @@ def test_goi_y_ma_luyen_tap():
                       "high_price": [101, 110, 120, 100], "low_price": [99, 100, 100, 100], "tc": [100] * 4})
     g = chon_goi_y(d)
     assert g["de_khop"] == ["A", "C"] and g["dao_dong"][0] == "B"
+    # sàn trực tiếp: ô trống làm cột thành kiểu object (từng gây TypeError ở nlargest)
+    g2 = chon_goi_y(d.astype(object).assign(high_price=[101, None, 120, 100]))
+    assert g2["de_khop"] == ["A", "C"] and g2["dao_dong"][0] == "A"
 
 
 def test_khoang_trong_dau_phien_lay_tu_ssi(du_lieu_nho, tmp_path):
