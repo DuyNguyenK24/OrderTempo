@@ -1470,3 +1470,20 @@ def test_so_phien_thoat_vi_the():
     assert so_phien_thoat(200_000, 1_000_000, 10) == 2.0
     assert so_phien_thoat(50_000, 1_000_000, 10) == 0.5
     assert so_phien_thoat(1000, None, 10) is None and so_phien_thoat(1000, 0, 10) is None
+
+
+def test_vnindex_bu_khoi_ngoai_khi_cot_la_so_nguyen(tmp_path):
+    """Trang chủ từng lỗi TypeError: cột khối ngoại VNINDEX toàn số 0 nguyên, gán tổng từng mã (số thực) bị pandas từ chối."""
+    from src.du_lieu import lich_su as LS
+    ngay = "2026-11-25"
+    kho = LS.KhoLichSu(tmp_path)
+    kho.ghi("ngay_chi_so", [("VNINDEX", ngay, 1700.0) + (None,) * 15 + (0, 0, 0, 0)])
+    kho.ghi("ngay_ma", [(s, ngay, *[None] * 13, 10.25, 1.25e9, 3.5, 2.5e8) + (None,) * 4 for s in ("AAA", "BBB")])
+    kho.dong()
+    r = LS.ngay_chi_so("VNINDEX", ngay, ngay, tmp_path).iloc[0]
+    assert (r["nn_kl_mua"], r["nn_gt_mua"], r["nn_kl_ban"], r["nn_gt_ban"]) == (20.5, 2.5e9, 7.0, 5e8)
+    kho = LS.KhoLichSu(tmp_path)        # khối ngoại từng mã chưa về (SUM toàn NULL): không lỗi, để trống
+    kho.ghi("ngay_chi_so", [("VNINDEX", "2026-11-26", 1700.0) + (None,) * 15 + (0, 0, 0, 0)])
+    kho.ghi("ngay_ma", [("AAA", "2026-11-26") + (None,) * 21])
+    kho.dong()
+    assert LS.ngay_chi_so("VNINDEX", "2026-11-26", "2026-11-26", tmp_path)["nn_gt_mua"].isna().all()

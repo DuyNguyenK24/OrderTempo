@@ -386,7 +386,9 @@ def ngay_chi_so(chi_so: str, tu: str | None = None, den: str | None = None, thu_
                   ["ngay", "a", "b", "c", "e"], thu_muc).set_index("ngay")
         thieu = d["ngay"].isin(nn.index) & (d["nn_gt_mua"].fillna(0) == 0) & (d["nn_gt_ban"].fillna(0) == 0)
         for cot, k in (("nn_kl_mua", "a"), ("nn_gt_mua", "b"), ("nn_kl_ban", "c"), ("nn_gt_ban", "e")):
-            d.loc[thieu, cot] = d.loc[thieu, "ngay"].map(nn[k]).values
+            # cột có thể là số nguyên (cả ngày toàn 0): đổi sang float trước khi gán số thực, pandas mới báo lỗi
+            d[cot] = pd.to_numeric(d[cot], errors="coerce").astype(float)
+            d.loc[thieu, cot] = pd.to_numeric(d.loc[thieu, "ngay"].map(nn[k]), errors="coerce").values
     return d
 
 
