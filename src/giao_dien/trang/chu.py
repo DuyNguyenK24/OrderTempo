@@ -382,7 +382,7 @@ def _neo_truoc_bang() -> tuple[pd.DataFrame | None, str]:
     tim = (st.session_state.get("tc_tim") or "").strip()
     neo = NTD.lay("vn30" if nhom == "VN30" and not tim else "hose")
     if neo is not None:
-        return neo, "· Nguồn: NEO API"
+        return neo, NTD.nhan_nguon()
     return None, ("· Nguồn: FastConnect API (NEO API từ chối IP hiện tại)" if NTD.bi_tu_choi() else "")
 
 
