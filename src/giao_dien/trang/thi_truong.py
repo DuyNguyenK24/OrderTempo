@@ -39,8 +39,8 @@ def hien(ctx) -> None:
                 f"{KHUYEN_CAO}</p>", unsafe_allow_html=True)
     if not ctx.ds_ngay:      # chưa có phiên NEO nào: vẫn xem được toàn bộ phần lịch sử SSI
         if ctx.ngay_ssi:
-            st.caption("Chưa có phiên nào được ghi sổ lệnh từng giây, nên chưa có phần sổ lệnh, vi cấu trúc và khung giờ. "
-                       "Dưới đây là lịch sử một năm.")
+            st.caption("Chưa có phiên ghi sổ lệnh theo giây nên chưa có phần sổ lệnh, vi cấu trúc và khung giờ; phần dưới "
+                       "là lịch sử một năm.")
             _lich_su(ctx.ngay_ssi)
         else:
             st.warning("Chưa có dữ liệu: chạy bộ thu thập (NEO hoặc SSI) trong giờ giao dịch, hoặc `py cong_cu/tai_lich_su.py` để "
@@ -119,16 +119,15 @@ def _xem_nhanh(ctx, ngay_trang) -> None:
     c1, c2 = st.columns([1, 3], vertical_alignment="bottom")
     ngay = c1.selectbox("Phiên đã kết thúc", xong, index=xong.index(ngay_trang) if ngay_trang in xong else 0,
                         format_func=lambda d: f"{d:%d/%m/%Y}", key="tt_xn_ngay")
-    c2.markdown("<p class='kl-h2-phu' style='margin:0 0 8px'>Bấm <b>▶ Phát</b> để chạy cả phiên (09:15 → 15:00): ô nào "
-                "đổi màu sẽ lật lại. Kéo thanh thời gian để tua. Ô to nhỏ theo vốn hóa, màu theo % so với tham chiếu "
-                "(tím trần · xanh lơ sàn). Trang phân tích, không phải khuyến nghị đầu tư.</p>", unsafe_allow_html=True)
+    c2.markdown("<p class='kl-h2-phu' style='margin:0 0 8px'>Bấm <b>▶ Phát</b> để xem lại cả phiên từ 09:15 đến 15:00; "
+                "kéo thanh thời gian để tua. Diện tích ô theo vốn hóa, màu theo % thay đổi so với tham chiếu; tím là giá "
+                "trần, xanh lơ là giá sàn. Trang phân tích, không phải khuyến nghị đầu tư.</p>", unsafe_allow_html=True)
     k = _khung_xn(ngay.isoformat(), datetime.now().strftime("%Y%m%d%H"))
     if k is None:
-        st.caption("Phiên này thiếu ảnh chụp bảng giá hoặc thiếu danh mục SSI (khối lượng niêm yết).")
+        st.caption("Phiên này thiếu ảnh chụp bảng giá hoặc danh mục mã từ FastConnect API.")
         return
     if k.pop("chi_vn30", False):
-        st.caption("Phiên này bộ ghi không chạy và lịch sử SSI chỉ còn nến 1 phút của rổ VN30 (nến 1 phút toàn sàn "
-                   "giữ 30 ngày gần nhất), nên bản đồ chỉ có các mã VN30.")
+        st.caption("Phiên này chỉ còn nến 1 phút của rổ VN30 nên bản đồ chỉ gồm các mã VN30.")
     if XN.co_san():
         XN.ve(k, key="tt_xn")
     else:
@@ -171,10 +170,12 @@ def _kpi(nguon, d: pd.DataFrame, bay_gio: int) -> None:
 def _toan_canh(d: pd.DataFrame) -> None:
     c1, c2 = st.columns([1.7, 1], gap="medium")
     with c1, st.container(key="kp_tt_tm"):
-        st.markdown("<div class='kl-h3'>Bản đồ nhiệt thị trường</div><p class='kl-h2-phu'>Diện tích = giá trị khớp; màu = "
-                    "% thay đổi so với tham chiếu (đỏ giảm · xám đứng · xanh tăng)</p>", unsafe_allow_html=True)
+        st.markdown("<div class='kl-h3'>Bản đồ nhiệt thị trường</div><p class='kl-h2-phu'>Diện tích ô theo độ lớn của % "
+                    "thay đổi so với tham chiếu; màu xanh là tăng, đỏ là giảm, xám là đứng giá.</p>", unsafe_allow_html=True)
         x = d[d["gt"] > 0]
-        BD.ban_do_nhiet(list(x["symbol"]), [""] * len(x), list(x["gt"]), list(x["pct"]), key="tt_tm", cao=480)
+        # mã đứng giá vẫn có một ô nhỏ (sàn 0,1%) để không biến mất khỏi bản đồ
+        BD.ban_do_nhiet(list(x["symbol"]), [""] * len(x), list(x["pct"].abs().fillna(0).clip(lower=0.1)),
+                        list(x["pct"]), key="tt_tm", cao=480)
     with c2:
         with st.container(key="kp_tt_rong"):
             st.markdown("<div class='kl-h3'>Độ rộng thị trường</div>", unsafe_allow_html=True)
@@ -200,8 +201,8 @@ def _toan_canh(d: pd.DataFrame) -> None:
                     unsafe_allow_html=True)
         _thanh_ngang(d[d["pct"] < 0].nsmallest(8, "pct"), "pct", 1, GIAM, "tt_giam", "+.2f", 260)
     with c[2], st.container(key="kp_tt_nn"):
-        st.markdown("<div class='kl-h3'>Khối ngoại mua/bán ròng</div><p class='kl-h2-phu'>Tỷ đồng · 5 mã mua ròng và 5 mã "
-                    "bán ròng nhiều nhất</p>", unsafe_allow_html=True)
+        st.markdown("<div class='kl-h3'>Khối ngoại mua/bán ròng</div><p class='kl-h2-phu'>Tỷ đồng; 5 mã mua ròng và 5 mã "
+                    "bán ròng lớn nhất.</p>", unsafe_allow_html=True)
         x = pd.concat([d[d["nn"] > 0].nlargest(5, "nn"), d[d["nn"] < 0].nsmallest(5, "nn")]).sort_values("nn")
         if len(x):
             fig = go.Figure(go.Bar(y=x["symbol"], x=x["nn"] / 1e9, orientation="h", marker_line_width=0,
@@ -243,9 +244,9 @@ def _so_nganh(d: pd.DataFrame, nguon, bay_gio: int) -> None:
             + ", ".join(f"{t.symbol} <span style='color:{TANG if t.dong_gop > 0 else GIAM}'>{t.dong_gop:+.2f}</span>"
                         for t in top.itertuples()) + "</td></tr>")
     with st.container(key="kp_tt_nganh"):
-        st.markdown("<div class='kl-h3'>So sánh theo nhóm ngành</div><p class='kl-h2-phu'>Xếp theo điểm đóng góp vào "
-                    "VN-Index (ước tính theo vốn hóa niêm yết, chưa điều chỉnh free-float) · % = thay đổi vốn hóa của "
-                    "nhóm · mã chưa gắn ngành trong danh mục SSI được xếp theo tên công ty</p>"
+        st.markdown("<div class='kl-h3'>So sánh theo nhóm ngành</div><p class='kl-h2-phu'>Xếp theo điểm đóng góp ước "
+                    "tính vào VN-Index, dựa trên vốn hóa niêm yết chưa điều chỉnh free-float; % là thay đổi vốn hóa của "
+                    "nhóm.</p>"
                     "<div class='kl-bang-cs gon'><table><tr><th class='t'>Nhóm ngành</th><th>%</th>"
                     "<th style='width:24%'>Đóng góp điểm</th><th></th><th>Tăng / giảm / đứng</th><th>Giá trị khớp</th>"
                     "<th class='t'>Mã ảnh hưởng nhất</th></tr>" + "".join(hang) + "</table></div>",
@@ -273,7 +274,7 @@ def _vi_cau_truc(nguon, bay_gio: int, th, chi_vn30: bool) -> None:
     from src.phan_tich.mo_phong import dong_ho as DH
     cuoi_lt = DH.ms_luc(nguon.ngay, _t(14, 29, 59))
     if bay_gio > cuoi_lt:          # sau phiên liên tục sổ lệnh không còn đủ hai phía: dùng sổ lệnh cuối phiên liên tục
-        st.caption("Sau 14:30 (ATC, đóng cửa) sổ lệnh không còn đủ hai phía nên bản đồ dùng sổ lệnh lúc 14:29:59.")
+        st.caption("Sau 14:30 sổ lệnh không còn đủ hai phía; bản đồ dùng sổ lệnh lúc 14:29:59.")
         bay_gio = cuoi_lt
     s = TT.so_ngang(nguon, bay_gio, th, chi_vn30)
     if s.empty:
@@ -285,10 +286,8 @@ def _vi_cau_truc(nguon, bay_gio: int, th, chi_vn30: bool) -> None:
             s[c] = np.nan
     with st.container(key="kp_tt_sc"):
         st.markdown("<div class='kl-h3'>Bản đồ thanh khoản</div><p class='kl-h2-phu'>Mỗi chấm là một mã. Trục ngang: "
-                    "chênh lệch mua–bán % (thang log, càng phải càng đắt khi mua bán ngay) · trục đứng: độ sâu 3 bước giá "
-                    "hai phía (thang log, càng thấp càng mỏng) · cỡ chấm: giá trị khớp · màu: xanh = bình thường, vàng → đỏ = "
-                    "khác thường so với chính mã. Góc dưới-phải là vùng khó đặt lệnh lớn. Chỉ ghi tên 25 mã giao dịch nhiều "
-                    "nhất và các mã khác thường; rê chuột để xem mã khác.</p>", unsafe_allow_html=True)
+                    "chênh lệch mua–bán; trục đứng: độ sâu ba bước giá hai phía; cả hai dùng thang log. Cỡ chấm theo giá "
+                    "trị khớp, màu theo mức khác thường so với chính mã. Góc dưới bên phải là vùng khó đặt lệnh lớn.</p>", unsafe_allow_html=True)
         x = s[(s["spread_pct"] > 0) & (s["sau3_tb"] > 0)].copy()
         kt = x["muc_khac_thuong"].fillna(0)
         gt = x["gt_khop"].fillna(0)
@@ -308,8 +307,8 @@ def _vi_cau_truc(nguon, bay_gio: int, th, chi_vn30: bool) -> None:
         fig.update_yaxes(type="log", title_text="độ sâu 3 bước (tr đ)")
         fig.update_xaxes(type="log", title_text="chênh lệch mua–bán % (log)", showspikes=False)
         ve_bieu_do(fig, "tt_sc")
-    KG.tieu_de("So ngang từng mã", "Điểm 0–100 so với lịch sử của chính mã trong cùng khung giờ (M1); cao = bất lợi cho "
-                                   "người đặt lệnh; trống = chưa đủ lịch sử. Bấm vào một dòng để mở chi tiết mã.")
+    KG.tieu_de("So ngang từng mã", "Điểm 0–100 so với lịch sử của chính mã trong cùng khung giờ; điểm cao là bất lợi "
+                                   "cho người đặt lệnh, ô trống là chưa đủ lịch sử. Bấm một dòng để xem chi tiết mã.")
     bang = pd.DataFrame({"Mã": s["symbol"], "VN30": s["vn30"].map({True: "VN30", False: ""}),
                          "Giá khớp": s["last_price"] / 1000, "Spread (bước)": s["spread_tick"],
                          "Spread %": s["spread_pct"], "Độ sâu 3 bước (tr đ)": s["sau3_tb"] / 1e6,
@@ -348,8 +347,8 @@ def _khung_gio(th, nguon, ngay) -> None:
             return
         z = bd.values / (1e9 if cot == "gt_khop" else 1)
         st.markdown(f"<div class='kl-h3'>{'Giá trị khớp' if cot == 'gt_khop' else 'Spread %'} theo khung 30 phút</div>"
-                    "<p class='kl-h2-phu'>Trung vị qua các phiên đạt chất lượng trước ngày đang xem · đậm = "
-                    + ("thanh khoản cao hơn" if cot == "gt_khop" else "spread rộng hơn (đắt hơn)") + "</p>",
+                    "<p class='kl-h2-phu'>Trung vị qua các phiên đạt chất lượng trước ngày đang xem; màu đậm hơn là "
+                    + ("thanh khoản cao hơn." if cot == "gt_khop" else "chênh lệch mua–bán rộng hơn.") + "</p>",
                     unsafe_allow_html=True)
         fig = go.Figure(go.Heatmap(z=z, x=list(bd.columns), y=list(bd.index), xgap=2, ygap=2,
                                    colorscale=[[0, "#171c26"], [1, "#7aa7ff" if cot == "gt_khop" else "#d95926"]],
@@ -361,7 +360,7 @@ def _khung_gio(th, nguon, ngay) -> None:
         fig.update_xaxes(showspikes=False, side="top")
         fig.update_yaxes(autorange="reversed", showspikes=False)
         ve_bieu_do(fig, "tt_kg")
-        st.caption("K5 (14:00–14:30) chỉ dài 15 phút nếu tính đến ATC. Dùng để chọn khung giờ đặt lệnh lớn.")
+        st.caption("Khung 11:15–11:30 chỉ dài 15 phút vì phiên sáng kết thúc lúc 11:30.")
 
 
 def _chi_so(nguon, bay_gio: int) -> None:
@@ -374,16 +373,15 @@ def _chi_so(nguon, bay_gio: int) -> None:
             khung = st.segmented_control("Khung nến", ["1min", "5min", "15min"], default="5min", key="tt_cs_khung",
                                          label_visibility="collapsed",
                                          format_func=lambda k: k.replace("min", " phút")) or "5min"
-        st.markdown("<p class='kl-h2-phu'>Nến theo khung đã chọn · <b style='color:#f2c94c'>MA20</b>, "
-                    "<b style='color:#d77cff'>MA50</b> = trung bình giá đóng 20/50 nến · <b style='color:#7aa7ff'>dải"
-                    "</b> Bollinger = MA20 ± 2 độ lệch chuẩn (giá ra ngoài dải: biến động bất thường so với gần đây) · "
-                    "rê chuột để gióng giờ và mức điểm. Trang phân tích, không phải khuyến nghị đầu tư.</p>",
+        st.markdown("<p class='kl-h2-phu'><b style='color:#f2c94c'>MA20</b>, <b style='color:#d77cff'>MA50</b>: "
+                    "trung bình giá đóng cửa của 20 và 50 nến. <b style='color:#7aa7ff'>Dải Bollinger</b>: MA20 ± 2 độ "
+                    "lệch chuẩn. Trang phân tích, không phải khuyến nghị đầu tư.</p>",
                     unsafe_allow_html=True)
         BD.chi_so(nguon.chi_so_idx(ma, bay_gio), key="tt_cs_nen", cao=440, khung=khung, ky_thuat=True)
     c1, c2 = st.columns([1.4, 1], gap="medium")
     with c1, st.container(key="kp_tt_cs"):
         st.markdown("<div class='kl-h3'>VN-Index và VN30 cùng gốc</div><p class='kl-h2-phu'>% thay đổi so với tham chiếu "
-                    "của từng chỉ số (cùng một thang, so sánh được trực tiếp)</p>", unsafe_allow_html=True)
+                    "của từng chỉ số, cùng một thang.</p>", unsafe_allow_html=True)
         fig = go.Figure()
         for (ma, ten), mau in zip((("VNINDEX", "VN-Index"), ("VN30", "VN30")), BD.CHUOI):
             d = nguon.chi_so_idx(ma, bay_gio)
@@ -400,7 +398,7 @@ def _chi_so(nguon, bay_gio: int) -> None:
         ve_bieu_do(fig, "tt_cs")
     with c2, st.container(key="kp_tt_ad"):
         st.markdown("<div class='kl-h3'>Độ rộng VN-Index theo thời gian</div><p class='kl-h2-phu'>Số mã tăng trừ số mã "
-                    "giảm · trên 0 là bên tăng chiếm ưu thế</p>", unsafe_allow_html=True)
+                    "giảm; trên 0 là bên tăng chiếm ưu thế.</p>", unsafe_allow_html=True)
         d = nguon.chi_so_idx("VNINDEX", bay_gio)
         if len(d) and "advances" in d and d["advances"].notna().any():
             tang, giam = pd.to_numeric(d["advances"], errors="coerce"), pd.to_numeric(d["declines"], errors="coerce")
@@ -476,20 +474,20 @@ def _lich_su(ngay) -> None:
             BD.duong_lich_su(vni, "gia_tri", key="tt_ls_vni", ten="VN-Index", cao=330)
             st.caption("Chưa có nến ngày của VN-Index, tạm vẽ giá trị đóng cửa.")
         else:
-            st.caption("Chưa có dữ liệu VN-Index trong lịch sử SSI.")
+            st.caption("Chưa có dữ liệu VN-Index từ FastConnect API.")
     with c2, st.container(key="kp_tt_ls_dt"):
         co_td = len(vni) and bool((vni["td_gt_mua"].fillna(0) + vni["td_gt_ban"].fillna(0)).gt(0).any())
         st.markdown("<div class='kl-h3'>Dòng tiền ròng theo ngày</div><p class='kl-h2-phu'>"
                     + ("Khối ngoại và tự doanh công ty chứng khoán" if co_td else "Khối ngoại")
-                    + " (tỷ đồng) · Nguồn: FastConnect API</p>", unsafe_allow_html=True)
+                    + ", tỷ đồng. Nguồn: FastConnect API.</p>", unsafe_allow_html=True)
         if len(vni):
             x = vni.assign(nn=vni["nn_gt_mua"] - vni["nn_gt_ban"], td=vni["td_gt_mua"] - vni["td_gt_ban"])
             BD.cot_rong(x, [("nn", "Khối ngoại ròng")] + ([("td", "Tự doanh ròng")] if co_td else []), key="tt_ls_dt",
                         cao=330)
     bang = _bang_ky(ma, d["dm"])
     with st.container(key="kp_tt_ls_tm"):
-        st.markdown("<div class='kl-h3'>Bản đồ ngành trong kỳ</div><p class='kl-h2-phu'>Diện tích = tổng giá trị khớp "
-                    "kỳ; màu = % thay đổi giá trong kỳ (đỏ giảm · xám đứng · xanh tăng; thang màu co theo dữ liệu)</p>",
+        st.markdown("<div class='kl-h3'>Bản đồ ngành trong kỳ</div><p class='kl-h2-phu'>Diện tích theo tổng giá trị "
+                    "khớp trong kỳ; màu theo % thay đổi giá trong kỳ.</p>",
                     unsafe_allow_html=True)
         if len(bang):
             x = bang[bang["gt"] > 0]
@@ -501,14 +499,14 @@ def _lich_su(ngay) -> None:
                             cao=560)
     c1, c2 = st.columns([1, 1], gap="medium")
     with c1, st.container(key="kp_tt_ls_ad"):
-        st.markdown("<div class='kl-h3'>Đường A/D lũy kế</div><p class='kl-h2-phu'>Cộng dồn (số mã tăng − số mã giảm) mỗi "
-                    "phiên: đi lên = số đông cổ phiếu cùng tăng</p>", unsafe_allow_html=True)
+        st.markdown("<div class='kl-h3'>Đường A/D lũy kế</div><p class='kl-h2-phu'>Cộng dồn hiệu số mã tăng và mã "
+                    "giảm qua các phiên; đường đi lên cho thấy phần đông cổ phiếu cùng tăng.</p>", unsafe_allow_html=True)
         if len(vni):
             BD.duong_lich_su(vni.assign(ad=(vni["so_tang"] - vni["so_giam"]).cumsum()), "ad", key="tt_ls_ad",
                              ten="A/D lũy kế", cao=330)
     with c2, st.container(key="kp_tt_ls_ng"):
-        st.markdown("<div class='kl-h3'>Xếp hạng ngành</div><p class='kl-h2-phu'>% thay đổi giá trong kỳ, bình quân theo "
-                    "giá trị khớp</p>", unsafe_allow_html=True)
+        st.markdown("<div class='kl-h3'>Xếp hạng ngành</div><p class='kl-h2-phu'>% thay đổi giá trong kỳ, bình quân gia quyền theo "
+                    "giá trị khớp.</p>", unsafe_allow_html=True)
         if len(bang):
             x = bang[bang["gt"] > 0]
             ng = pd.DataFrame({"nganh": sorted(x["nganh"].unique())})
@@ -523,8 +521,8 @@ def _lich_su(ngay) -> None:
             fig.update_xaxes(ticksuffix="%", zeroline=True, zerolinecolor="#566074")
             ve_bieu_do(fig, "tt_ls_ng")
     with st.container(key="kp_tt_ls_bang"):
-        st.markdown("<div class='kl-h3'>So ngang nhiều phiên</div><p class='kl-h2-phu'>Giá trị khớp thật, tỷ lệ khối lượng "
-                    "đặt mua/đặt bán, khối ngoại ròng — cộng dồn trong kỳ</p>", unsafe_allow_html=True)
+        st.markdown("<div class='kl-h3'>So ngang nhiều phiên</div><p class='kl-h2-phu'>Cộng dồn trong kỳ: giá trị khớp, tỷ "
+                    "lệ khối lượng đặt mua trên đặt bán và khối ngoại ròng.</p>", unsafe_allow_html=True)
         if len(bang):
             bang = bang.sort_values("gt", ascending=False)
             st.dataframe(pd.DataFrame({

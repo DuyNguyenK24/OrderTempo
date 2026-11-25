@@ -153,10 +153,11 @@ def _gioi_thieu(ctx) -> None:
     trai, phai = st.columns([3, 2], gap="large", vertical_alignment="center")
     with trai:
         st.markdown(
-            "<div class='kl-hero'><div class='tag'>Sàn mô phỏng</div><h1>Tập đặt lệnh trên dữ liệu thật, không mất tiền thật"
-            "</h1><p>Thực hành giao dịch với vốn ảo trên dữ liệu sổ lệnh thật (tua nhanh phiên quá khứ hoặc chạy trực tiếp). "
-            "Mọi lệnh đi qua phiếu kiểm tra rủi ro, khớp theo luật HOSE (T+2) và hỗ trợ đầy đủ lệnh <b>dừng lỗ, chốt lời, "
-            "trailing stop</b>. Hệ thống chỉ chấm <b>kỹ năng đặt lệnh và kỷ luật thoát lệnh</b>, không chấm việc chọn mã.</p></div>",
+            "<div class='kl-hero'><div class='tag'>Sàn mô phỏng</div><h1>Tập đặt lệnh trên vốn ảo, dữ liệu thật</h1>"
+            "<p>Thực hành giao dịch với vốn ảo trên dữ liệu sổ lệnh thực tế (có thể tua nhanh phiên quá khứ hoặc chạy trực "
+            "tiếp phiên hiện tại). Mọi lệnh đều đi qua phiếu kiểm tra rủi ro, hỗ trợ đầy đủ lệnh <b>dừng lỗ, chốt lời, "
+            "trailing stop</b>, đồng thời đảm bảo mọi nguyên tắc đặt lệnh đều tương ứng hoàn toàn với quy định của sàn HOSE. "
+            "Hệ thống chỉ chấm <b>kỹ năng đặt lệnh và kỷ luật thoát lệnh</b>, không chấm việc chọn mã.</p></div>",
             unsafe_allow_html=True)
         with st.container(horizontal=True, gap="small"):
             if st.button("Mở sàn mô phỏng", type="primary", icon=":material/play_circle:", key="gt_mo",
@@ -175,15 +176,19 @@ def _gioi_thieu(ctx) -> None:
     st.markdown("<div class='kl-luoi' style='grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:14px'>"
                 + "".join(f"<div class='kl-buoc'><span class='so'>{i}</span><div><b>{t}</b><div style='font-size:14px;"
                           f"color:#b6bdcb;line-height:1.6;margin-top:4px'>{m}</div></div></div>" for i, t, m in [
-                              (1, "Mở sàn", "Chọn phiên quá khứ để tua nhanh hoặc tập trực tiếp với vốn ảo."),
-                              (2, "Đặt lệnh ảo", "Mỗi lệnh có phiếu kiểm tra: hợp lệ theo luật HOSE, radar rủi ro, "
-                                                 "chi phí ước tính."),
-                              (3, "Đặt dừng lỗ, chốt lời", "Ở thẻ \"Dừng lỗ · chốt lời\": OCO, stop, stop limit, "
-                                                            "trailing stop. Hệ thống tự khớp bán khi chạm ngưỡng."),
-                              (4, "Sang phiên kế tiếp", "Giữ tiền và cổ phiếu sang phiên sau; cổ phiếu mua về tài khoản "
-                                                         "13:00 phiên T+2 mới bán được."),
-                              (5, "Nhận đánh giá", "Chi phí thực hiện từng lệnh, điểm kỷ luật cắt lỗ – chốt lời 6 tiêu "
-                                                   "chí, radar thói quen, thay đổi qua từng ngày.")]) + "</div>",
+                              (1, "Mở sàn", "Chọn một phiên đã qua để tua nhanh hoặc phiên đang diễn ra để tập trực "
+                                            "tiếp, rồi nhập vốn ảo và mức phí giao dịch."),
+                              (2, "Đặt lệnh ảo", "Nhập lệnh ở thẻ Lệnh thường hoặc Lệnh nhanh. Phiếu kiểm tra cho biết "
+                                                 "lệnh có hợp lệ theo quy định HOSE, mức rủi ro trên sáu trục và chi phí "
+                                                 "ước tính."),
+                              (3, "Đặt sẵn mức cắt lỗ, chốt lời", "Với cổ phiếu đang nắm giữ, mở thẻ Lệnh điều kiện để "
+                                                                  "đặt sẵn mức cắt lỗ, chốt lời hoặc dừng lỗ theo đỉnh "
+                                                                  "giá. Khi giá chạm mức đã đặt, hệ thống tự đặt lệnh "
+                                                                  "bán."),
+                              (4, "Sang phiên kế tiếp", "Tiền và cổ phiếu được giữ sang phiên sau. Cổ phiếu mua về tài "
+                                                         "khoản lúc 13:00 ngày T+2 và chỉ bán được từ thời điểm đó."),
+                              (5, "Nhận đánh giá", "Xem chi phí thực hiện của từng lệnh, điểm kỷ luật thoát lệnh theo "
+                                                   "sáu tiêu chí, radar thói quen và tiến triển qua các lần tập.")]) + "</div>",
                 unsafe_allow_html=True)
     bang = TT.bang_buoi(nk)
     _nhat_ky(nk, bang[bang["ket_thuc_ms"].notna()] if len(bang) else bang)
@@ -255,13 +260,13 @@ def _tong_quan(nk, tong: dict, kq: dict, xong: pd.DataFrame) -> None:
                                                    f"{tong['huy']} hủy"),
         the("Chi phí thực hiện trung vị", pct(tong["chi_phi_tv"]), "mỗi lệnh, so với giá quyết định", TC),
         the("Tỷ lệ khớp", pct(tong.get("ty_le_khop"), 0), "khối lượng khớp / khối lượng đặt"),
-        the("Chi phí do cách đặt lệnh", tien(tong["chi_phi_dong"], dau=True), "cộng mọi lệnh · dương = tốn, âm = lợi",
+        the("Chi phí do cách đặt lệnh", tien(tong["chi_phi_dong"], dau=True), "cộng mọi lệnh; dương là tốn thêm, âm là có lợi",
             "#ff7a6b" if tong["chi_phi_dong"] > 0 else MAU["xanh"])], rong=200), unsafe_allow_html=True)
 
     c1, c2 = st.columns([5, 5], gap="medium")
     with c1, st.container(key="kp_nk_radar"):
-        st.markdown("<div class='kl-h3'>Radar thói quen</div><p class='kl-h2-phu'>0 = tốt, 100 = đáng lo · rê chuột "
-                    "lên trục để xem ý nghĩa từng mức</p>", unsafe_allow_html=True)
+        st.markdown("<div class='kl-h3'>Radar thói quen</div><p class='kl-h2-phu'>Điểm càng cao càng đáng lo, cần xem "
+                    "xét điều chỉnh.</p>", unsafe_allow_html=True)
         if tong.get("radar"):
             r, r0 = tong["radar"], tong.get("radar_dau")
             RD.ve([{"ten": TT.TEN_HL[k], "diem": r.get(k), "mota": TT.MO_TA_HL[k]} for k, _ in HL.TRUC_HL], TT.NAC_HL,
@@ -296,8 +301,9 @@ def _tong_quan(nk, tong: dict, kq: dict, xong: pd.DataFrame) -> None:
     vong = _vong(nk, xong)
     c1, c2 = st.columns([6, 4], gap="medium")
     with c1, st.container(key="kp_tc_tp"):
-        st.markdown("<div class='kl-h3'>Chi phí thực hiện theo thành phần</div><p class='kl-h2-phu'>Triệu đồng, cộng "
-                    "dồn mọi lệnh · dương = tốn, âm = lợi (Perold 1988)</p>", unsafe_allow_html=True)
+        st.markdown("<div class='kl-h3'>Chi phí thực hiện theo thành phần</div><p class='kl-h2-phu'>Đơn vị triệu đồng, "
+                    "cộng dồn mọi lệnh, tách theo Perold (1988). Giá trị dương: lệnh tốn thêm so với giá lúc quyết định. "
+                    "Giá trị âm: lệnh có lợi hơn giá lúc quyết định.</p>", unsafe_allow_html=True)
         tp = tong.get("thanh_phan") or {}
         if tp:
             ten = {"cham_tre": "Chậm trễ", "khop_lenh": "Khớp lệnh", "co_hoi": "Cơ hội", "phi": "Phí", "thue": "Thuế"}

@@ -214,10 +214,10 @@ def trang(nguon, bay_gio_ms: int) -> None:
     k = st.segmented_control("Khung thời gian", list(KHUNG), default="10p", key="tt_xh_khung",
                              format_func=KHUNG.get, label_visibility="collapsed") or "10p"
     x, chu = du_lieu(nguon, bay_gio_ms, k)
-    st.markdown(f"<p class='kl-h2-phu' style='margin:4px 0 10px'>{chu}. <b>Tỷ trọng</b> = phần trăm giá trị khớp toàn "
-                "sàn rơi vào mã/nhóm trong khung; ▲▼ là thay đổi so với khung trước (điểm %). Tỷ trọng tăng có thể do mã "
-                "giao dịch sôi động hơn hoặc do cả sàn giao dịch ít đi; nó không đồng nghĩa với tiền mới chảy vào. Trang "
-                "phân tích, không phải khuyến nghị đầu tư.</p>", unsafe_allow_html=True)
+    st.markdown(f"<p class='kl-h2-phu' style='margin:4px 0 10px'>{chu}. <b>Tỷ trọng</b>: phần trăm giá trị khớp toàn "
+                "sàn thuộc về mã hoặc nhóm trong khung; ▲▼: thay đổi so với khung trước, tính bằng điểm phần trăm. Tỷ "
+                "trọng tăng không đồng nghĩa với dòng tiền mới. Trang phân tích, không phải khuyến nghị đầu tư.</p>",
+                unsafe_allow_html=True)
     if x.empty:
         return
     g = X.nhom(x, LS.dm_ma() if LS.co_lich_su() else pd.DataFrame())
