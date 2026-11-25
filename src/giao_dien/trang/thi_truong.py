@@ -30,7 +30,7 @@ from src.giao_dien.thanh_phan import bieu_do as BD
 from src.giao_dien.thanh_phan import ho_so_ma as HSM
 from src.giao_dien.thanh_phan import khung as KG
 from src.giao_dien.thanh_phan import nhan_dinh as ND
-from src.giao_dien.thanh_phan.chung import CHU, CHU_PHU, GIAM, TANG, TC, conn_th, gio, luoi_the, nguon_ngay, pct, so, khoa_the, the, the_tu_dia_chi, tien, ve_bieu_do, KHUYEN_CAO
+from src.giao_dien.thanh_phan.chung import chon_mot, CHU, CHU_PHU, GIAM, TANG, TC, conn_th, gio, luoi_the, nguon_ngay, pct, so, khoa_the, the, the_tu_dia_chi, tien, ve_bieu_do, KHUYEN_CAO
 
 
 def hien(ctx) -> None:
@@ -55,7 +55,7 @@ def hien(ctx) -> None:
         if not truc_tiep:
             t = st.slider("Thời điểm", time(9, 0), time(15, 0), time(15, 0), step=pd.Timedelta(minutes=5),
                           format="HH:mm", key="tt_gio", width=420)
-        nhom = st.segmented_control("Phạm vi", ["Toàn HOSE", "VN30"], default="Toàn HOSE", key="tt_nhom") or "Toàn HOSE"
+        nhom = chon_mot("Phạm vi", ["Toàn HOSE", "VN30"], default="Toàn HOSE", key="tt_nhom")
 
     # Trực tiếp: cả trang tự cập nhật theo giờ thật (15 giây một lần: các bảng so sánh toàn HOSE khá nặng)
     @st.fragment(run_every=15 if truc_tiep else None)
@@ -338,8 +338,8 @@ def _khung_gio(th, nguon, ngay) -> None:
         st.info("Chưa có dữ liệu tổng hợp các phiên. Hệ thống tự tổng hợp ngoài giờ giao dịch.")
         return
     with st.container(key="kp_tt_kg"):
-        cot = st.segmented_control("Chỉ số", ["gt_khop", "spread_pct_tv"], default="gt_khop", key="tt_kg_cot",
-                                   format_func={"gt_khop": "Giá trị khớp", "spread_pct_tv": "Spread %"}.get) or "gt_khop"
+        cot = chon_mot("Chỉ số", ["gt_khop", "spread_pct_tv"], default="gt_khop", key="tt_kg_cot",
+                                   format_func={"gt_khop": "Giá trị khớp", "spread_pct_tv": "Spread %"}.get)
         bd = TT.ban_do_khung(th, ngay, nguon.vn30 or nguon.ds_ma()[:30], cot)
         if bd.empty:
             st.info("Chưa có phiên nào trước ngày này để làm hồ sơ khung giờ.")
@@ -366,12 +366,12 @@ def _chi_so(nguon, bay_gio: int) -> None:
     with st.container(key="kp_tt_cs_nen"):
         with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
             st.markdown("<div class='kl-h3' style='margin:0'>Biểu đồ kỹ thuật trong phiên</div>", unsafe_allow_html=True)
-            ma = st.segmented_control("Chỉ số", ["VNINDEX", "VN30"], default="VNINDEX", key="tt_cs_ma",
+            ma = chon_mot("Chỉ số", ["VNINDEX", "VN30"], default="VNINDEX", key="tt_cs_ma",
                                       label_visibility="collapsed",
-                                      format_func={"VNINDEX": "VN-Index", "VN30": "VN30"}.get) or "VNINDEX"
-            khung = st.segmented_control("Khung nến", ["1min", "5min", "15min"], default="5min", key="tt_cs_khung",
+                                      format_func={"VNINDEX": "VN-Index", "VN30": "VN30"}.get)
+            khung = chon_mot("Khung nến", ["1min", "5min", "15min"], default="5min", key="tt_cs_khung",
                                          label_visibility="collapsed",
-                                         format_func=lambda k: k.replace("min", " phút")) or "5min"
+                                         format_func=lambda k: k.replace("min", " phút"))
         st.markdown("<p class='kl-h2-phu'><b style='color:#f2c94c'>MA20</b>, <b style='color:#d77cff'>MA50</b>: "
                     "trung bình giá đóng cửa của 20 và 50 nến. <b style='color:#7aa7ff'>Dải Bollinger</b>: MA20 ± 2 độ "
                     "lệch chuẩn. Trang phân tích, không phải khuyến nghị đầu tư.</p>",
@@ -424,26 +424,30 @@ KY = {"1 tuần": 7, "1 tháng": 31, "3 tháng": 92, "6 tháng": 183, "1 năm": 
 
 
 @st.cache_data(show_spinner=False, ttl=900)
-def _ls_doc(tu: str, den: str, m: float) -> dict:
-    return {"vni": LS.ngay_chi_so("VNINDEX", tu, den), "vn30": LS.ngay_chi_so("VN30", tu, den),
-            "nen": LS.nen_ngay("VNINDEX", den=den), "ma": LS.ngay_ma(tu=tu, den=den), "dm": LS.dm_ma(),
-            "gia_lap": LS.la_gia_lap()}
+def _ls_doc(den: str, m: float) -> dict:
+    """Đọc một lần đủ kỳ dài nhất; đổi kỳ chỉ lọc trong bộ nhớ, không đọc lại tệp lịch sử."""
+    tu = (pd.Timestamp(den) - pd.Timedelta(days=max(KY.values()))).date().isoformat()
+    return {"vni": LS.ngay_chi_so("VNINDEX", tu, den), "nen": LS.nen_ngay("VNINDEX", den=den),
+            "ma": LS.ngay_ma(tu=tu, den=den), "dm": LS.dm_ma(), "gia_lap": LS.la_gia_lap()}
 
 
+@st.fragment      # đổi kỳ chỉ chạy lại phần lịch sử, không dựng lại cả trang
 def _lich_su(ngay) -> None:
     if not LS.co_lich_su():
         st.info("Chưa có lịch sử SSI. Thêm SSI_API_KEY/SSI_API_SECRET vào .env rồi chạy `py cong_cu/tai_lich_su.py` "
                 "(lần đầu tải 1 năm; sau đó bộ thu thập tự cập nhật mỗi ngày).")
         return
     with st.container(horizontal=True, vertical_alignment="bottom", gap="medium"):
-        ky = st.segmented_control("Kỳ", list(KY), default="3 tháng", key="tt_ky") or "3 tháng"
+        ky = chon_mot("Kỳ", list(KY), default="3 tháng", key="tt_ky")
         st.caption(f"Tính đến {ngay:%d/%m/%Y} · Nguồn: FastConnect API")
     den = ngay.isoformat()
     tu = (pd.Timestamp(ngay) - pd.Timedelta(days=KY[ky])).date().isoformat()
-    d = _ls_doc(tu, den, LS.moc_doi())
+    d = _ls_doc(den, LS.moc_doi())
     if d["gia_lap"]:
         st.markdown("<span class='kl-chip'><i style='background:#f2c94c'></i>LỊCH SỬ GIẢ LẬP</span>", unsafe_allow_html=True)
     vni, ma = d["vni"], d["ma"]
+    vni = vni[vni["ngay"] >= tu].reset_index(drop=True) if len(vni) else vni
+    ma = ma[ma["ngay"] >= tu] if len(ma) else ma
     if not len(vni) and not len(ma):
         st.info("Kỳ này chưa có dữ liệu lịch sử.")
         return

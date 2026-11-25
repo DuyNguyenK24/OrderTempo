@@ -23,7 +23,7 @@ from src.giao_dien.thanh_phan import khung as KG
 from src.giao_dien.thanh_phan import neo_trinh_duyet as NTD
 from src.giao_dien.thanh_phan import tu_dong as TD
 from src.giao_dien.thanh_phan import xu_huong as XH
-from src.giao_dien.thanh_phan.chung import (CHAN_TRANG, GIAM, TANG, TC, cho, ghim_doi, ghim_ds, gian, mau_gia,
+from src.giao_dien.thanh_phan.chung import (chon_mot, CHAN_TRANG, GIAM, TANG, TC, cho, ghim_doi, ghim_ds, gian, mau_gia,
                                             nguon_ngay, so, the_tu_dia_chi, tien)
 
 
@@ -155,8 +155,8 @@ def _thanh_bang(phu: str = "") -> tuple[str, str]:
         gian()
         q = st.text_input("Tìm mã", key="tc_tim", placeholder="Tìm mã hoặc tên công ty",
                           label_visibility="collapsed", width=240, icon=":material/search:")
-        nhom = st.segmented_control("Nhóm", BG.NHOM, default="VN30", key="tc_nhom",
-                                    label_visibility="collapsed") or "VN30"
+        nhom = chon_mot("Nhóm", BG.NHOM, default="VN30", key="tc_nhom",
+                                    label_visibility="collapsed")
     return q, nhom
 
 

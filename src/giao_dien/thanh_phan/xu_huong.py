@@ -13,7 +13,7 @@ from src.du_lieu import lich_su as LS
 from src.du_lieu import reader as R
 from src.ket_noi.neo.config import VN_TZ
 from src.phan_tich.thi_truong import xu_huong as X
-from src.giao_dien.thanh_phan.chung import GIAM, TANG, TC, so
+from src.giao_dien.thanh_phan.chung import chon_mot, GIAM, TANG, TC, so
 
 CSS = """<style>
 .xh-dai{display:flex;align-items:center;gap:0;border:1px solid #222938;border-radius:10px;background:#0d1118;
@@ -211,8 +211,8 @@ GIA = ("pct", None, lambda v: f"<span style='color:{_mau(v)}'>Giá {_so(v, 2)}%<
 def trang(nguon, bay_gio_ms: int) -> None:
     """Thẻ Xu hướng trong Thị trường chuyên sâu."""
     st.markdown(CSS, unsafe_allow_html=True)
-    k = st.segmented_control("Khung thời gian", list(KHUNG), default="10p", key="tt_xh_khung",
-                             format_func=KHUNG.get, label_visibility="collapsed") or "10p"
+    k = chon_mot("Khung thời gian", list(KHUNG), default="10p", key="tt_xh_khung",
+                             format_func=KHUNG.get, label_visibility="collapsed")
     x, chu = du_lieu(nguon, bay_gio_ms, k)
     st.markdown(f"<p class='kl-h2-phu' style='margin:4px 0 10px'>{chu}. <b>Tỷ trọng</b>: phần trăm giá trị khớp toàn "
                 "sàn thuộc về mã hoặc nhóm trong khung; ▲▼: thay đổi so với khung trước, tính bằng điểm phần trăm. Tỷ "

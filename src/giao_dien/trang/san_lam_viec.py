@@ -778,8 +778,8 @@ def _bang(d_all: pd.DataFrame, san: dict, nguon) -> None:
     with st.container(key="ws_cong_cu", horizontal=True, gap="small", vertical_alignment="center"):
         q = st.text_input("Tìm mã", key="ws_tim", placeholder="Tìm mã", label_visibility="collapsed",
                           icon=":material/search:", width=230)
-        nhom = st.segmented_control("Nhóm", BG.NHOM, default="VN30", key="ws_nhom",
-                                    label_visibility="collapsed") or "VN30"
+        nhom = chon_mot("Nhóm", BG.NHOM, default="VN30", key="ws_nhom",
+                                    label_visibility="collapsed")
         for k, ten_nhom, giai in (("de_khop", "Dễ khớp", "Giá trị khớp lớn, chênh lệch mua–bán 1 bước giá: tập chia lệnh, "
                                    "LO chờ"), ("dao_dong", "Dao động mạnh", "Biên độ trong ngày lớn: tập dừng lỗ, chốt lời")):
             if g.get(k):

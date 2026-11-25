@@ -26,7 +26,7 @@ import streamlit as st
 from src.du_lieu import lich_su as LS
 from src.giao_dien.thanh_phan import bieu_do as BD
 from src.giao_dien.thanh_phan import radar as RD
-from src.giao_dien.thanh_phan.chung import CHU, GIAM, KHUYEN_CAO, TANG, TC, so, ve_bieu_do
+from src.giao_dien.thanh_phan.chung import chon_mot, CHU, GIAM, KHUYEN_CAO, TANG, TC, so, ve_bieu_do
 from src.phan_tich.thi_truong.toan_canh import nhom_nganh
 
 THE = ["Bảng giá", "Biểu đồ", "Thống kê", "Hồ sơ", "Cổ đông", "Biến động", "Xếp hạng"]
@@ -112,8 +112,8 @@ def _ty(v) -> str:
 # ------------------------------------------------------------------ Thống kê
 def thong_ke(symbol: str, den: str, key: str) -> None:
     st.markdown(CSS, unsafe_allow_html=True)
-    k = st.segmented_control("Thống kê", ["Lịch sử giá", "Giao dịch NN", "Thống kê đặt lệnh"], default="Lịch sử giá",
-                             key=f"{key}_tk", label_visibility="collapsed") or "Lịch sử giá"
+    k = chon_mot("Thống kê", ["Lịch sử giá", "Giao dịch NN", "Thống kê đặt lệnh"], default="Lịch sử giá",
+                             key=f"{key}_tk", label_visibility="collapsed")
     d = _nm(symbol, den).head(30)
     if d.empty:
         st.caption("Chưa có tổng hợp ngày của mã này.")
@@ -311,8 +311,8 @@ def bien_dong(symbol: str, den: str, key: str) -> None:
     c1, c2 = st.columns([1, 2.2], vertical_alignment="bottom")
     c1.markdown("<div class='tm-h' style='margin-top:12px'>Biến động giao dịch</div>", unsafe_allow_html=True)
     with c2:
-        k = st.segmented_control("Số phiên", list(PHIEN), default="5 phiên", key=f"{key}_bd_n",
-                                 label_visibility="collapsed") or "5 phiên"
+        k = chon_mot("Số phiên", list(PHIEN), default="5 phiên", key=f"{key}_bd_n",
+                                 label_visibility="collapsed")
     s = so_lieu_bien_dong(nen, nm, PHIEN[k])
     lan = lambda v: "–" if v is None or v != v else so(v, 2)  # noqa: E731
     cot = [("Thanh khoản", [("TB KLGD (CP)", so(s.get("tb_kl"))), ("KLGD gần nhất / TB (lần)", lan(s.get("ty_kl"))),
