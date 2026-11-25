@@ -32,7 +32,8 @@ def danh_sach_ngay(thu_muc: Path | None = None) -> list[date]:
     out = []
     for p in d.iterdir():
         m = _TEN_FILE.match(p.name)
-        if m:
+        # ngày nghỉ lễ thêm muộn (bộ ghi đã chạy sáng hôm đó, tệp rỗng) không phải phiên giao dịch
+        if m and CH.la_ngay_giao_dich(date.fromisoformat(m.group(1))):
             out.append(date.fromisoformat(m.group(1)))
     return sorted(out)
 

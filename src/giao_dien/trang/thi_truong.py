@@ -439,7 +439,14 @@ def _lich_su(ngay) -> None:
         return
     with st.container(horizontal=True, vertical_alignment="bottom", gap="medium"):
         ky = chon_mot("Kỳ", list(KY), default="3 tháng", key="tt_ky")
-        st.caption(f"Tính đến {ngay:%d/%m/%Y} · Nguồn: FastConnect API")
+        from datetime import datetime
+        from src import cau_hinh as CH
+        from src.giao_dien.thanh_phan.tu_dong import ngay_can_co
+        can = ngay_can_co(datetime.now(CH.VN_TZ))
+        # SSI công bố tổng hợp ngày muộn (có hôm tới tối): nói rõ phiên còn chờ thay vì để người xem tưởng dữ liệu đứng
+        cho = (f". Tổng hợp ngày phiên {can:%d/%m} chưa được FastConnect API công bố, web tự cập nhật khi có"
+               if ngay < can else "")
+        st.caption(f"Tính đến {ngay:%d/%m/%Y} · Nguồn: FastConnect API{cho}")
     den = ngay.isoformat()
     tu = (pd.Timestamp(ngay) - pd.Timedelta(days=KY[ky])).date().isoformat()
     d = _ls_doc(den, LS.moc_doi())

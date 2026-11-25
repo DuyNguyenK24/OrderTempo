@@ -131,6 +131,7 @@ def phien_chua_luu(dich: Path | None = None, goi: Path = GOI) -> list[Path]:
     now = datetime.now(CH.VN_TZ)
     xong_hom_nay = now.strftime("%H:%M") >= "15:05" and not K.dang_chay(dich, "thu_thap")
     return [p for p in sorted(dich.glob("????-??-??.sqlite")) if p.name not in co
+            and CH.la_ngay_giao_dich(datetime.fromisoformat(p.stem).date())
             and (p.stem < now.date().isoformat() or (p.stem == now.date().isoformat() and xong_hom_nay))]
 
 

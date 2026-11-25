@@ -1487,3 +1487,13 @@ def test_vnindex_bu_khoi_ngoai_khi_cot_la_so_nguyen(tmp_path):
     kho.ghi("ngay_ma", [("AAA", "2026-11-26") + (None,) * 21])
     kho.dong()
     assert LS.ngay_chi_so("VNINDEX", "2026-11-26", "2026-11-26", tmp_path)["nn_gt_mua"].isna().all()
+
+
+def test_ngay_nghi_le_khong_thanh_phien(tmp_path):
+    """24/11/2026 thêm vào ngày nghỉ khi bộ ghi đã chạy sáng hôm đó: tệp rỗng không được liệt kê hay đẩy lên GitHub."""
+    from src.du_lieu import goi_du_lieu as G
+    from src.du_lieu import reader as R
+    for n in ("2026-11-23", "2026-11-24"):
+        (tmp_path / f"{n}.sqlite").write_bytes(b"")
+    assert [d.isoformat() for d in R.danh_sach_ngay(tmp_path)] == ["2026-11-23"]
+    assert [p.stem for p in G.phien_chua_luu(tmp_path, goi=tmp_path / "khong_co")] == ["2026-11-23"]
