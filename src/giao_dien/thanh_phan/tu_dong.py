@@ -382,6 +382,12 @@ def bang_tin(ctx=None) -> None:
                 khoi_dong()
                 if DH.nhan_biet_che_do()[0] == DH.TRUC_TIEP:
                     st.rerun(scope="app")
+                from src.giao_dien.thanh_phan import neo_trinh_duyet as NTD
+                if NTD.dang_dung():       # bảng giá đã trực tiếp từ NEO qua trình duyệt: không báo "chưa có"
+                    st.markdown("<div class='kl-banner'><span class='kl-cham' style='background:#3ecf8e'></span>"
+                                "<b>Bảng giá trực tiếp từ NEO API</b> qua trình duyệt của bạn. Biểu đồ chỉ số và các "
+                                "phần khác dùng phiên gần nhất đã lưu.</div>", unsafe_allow_html=True)
+                    return
                 st.markdown("<div class='kl-banner'><span class='kl-cham' style='background:#f2c94c'></span>"
                             f"<b>Chưa có dữ liệu trực tiếp.</b> {_esc(ly_do_chua_truc_tiep())} Trong lúc chờ, bảng "
                             "dưới đây là phiên gần nhất đã lưu.</div>", unsafe_allow_html=True)

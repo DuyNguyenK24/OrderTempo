@@ -20,6 +20,7 @@ from src.giao_dien.thanh_phan import bang_gia as BG
 from src.giao_dien.thanh_phan import bieu_do as BD
 from src.giao_dien.thanh_phan import ho_so_ma as HSM
 from src.giao_dien.thanh_phan import khung as KG
+from src.giao_dien.thanh_phan import neo_trinh_duyet as NTD
 from src.giao_dien.thanh_phan import tu_dong as TD
 from src.giao_dien.thanh_phan import xu_huong as XH
 from src.giao_dien.thanh_phan.chung import (CHAN_TRANG, GIAM, TANG, TC, cho, ghim_doi, ghim_ds, gian, mau_gia,
@@ -374,7 +375,34 @@ def moc_du_lieu(moi_ms: int | None, now_ms: int, hom_nay: bool, nguong_giay: flo
     return (f"dữ liệu lúc {t}" if hom_nay else f"dữ liệu đến {t}"), False
 
 
+def _neo_truoc_bang() -> tuple[pd.DataFrame | None, str]:
+    """Tài khoản VPBankS đăng nhập trên form: trình duyệt tự lấy bảng giá NEO từ IP của người dùng (neo_trinh_duyet.py).
+    Trả (bảng NEO hoặc None, chú thích nguồn cạnh tiêu đề). Phạm vi gọi theo nhóm đang chọn: VN30 hay toàn HOSE."""
+    nhom = st.session_state.get("tc_nhom") or "VN30"
+    tim = (st.session_state.get("tc_tim") or "").strip()
+    neo = NTD.lay("vn30" if nhom == "VN30" and not tim else "hose")
+    if neo is not None:
+        return neo, "· Nguồn: NEO API"
+    return None, ("· Nguồn: FastConnect API (NEO API từ chối IP hiện tại)" if NTD.bi_tu_choi() else "")
+
+
+def _ve_bang_neo(neo: pd.DataFrame, q: str, nhom: str) -> None:
+    hom_nay = DH.bay_gio_thuc().date()
+    ten = NTD.TenMa(neo, hom_nay)
+    d = BG.loc_nhom(neo, ten, q, nhom)
+    rong = BG.RONG_VN30 if nhom == "VN30" else BG.RONG_GHIM
+    moi = BG.bang_dien(d, ten, "tc_bang", st.session_state.get("tc_xem"), cao=0, rong=rong, duoi=DUOI_BANG,
+                       ngay_moc=hom_nay)
+    if moi:
+        st.session_state["tc_xem"] = moi
+
+
 def _bang_gia(nguon, bay_gio: int, truc_tiep: bool) -> None:
+    neo, phu_neo = _neo_truoc_bang()
+    if neo is not None:
+        q, nhom = _thanh_bang(phu_neo)
+        _ve_bang_neo(neo, q, nhom)
+        return
     now = DH.bay_gio_thuc()
     moi = nguon.ts_dau_cuoi()[1]
     nhan, _ = moc_du_lieu(moi, DH.ms(now), nguon.ngay == now.date(), CH.tham_so("giao_dien", "canh_bao_tre_giay"))
@@ -383,7 +411,7 @@ def _bang_gia(nguon, bay_gio: int, truc_tiep: bool) -> None:
     if tt is not None and tt.co_van_de:
         st.markdown(f"<div class='kl-banner{' do' if tt.muc == 'loi' else ''}'><b>{tt.nhan}</b> · "
                     f"{tt.giai_thich}</div>", unsafe_allow_html=True)
-    q, nhom = _thanh_bang(nhan if tt is not None and tt.co_van_de else "")   # chỉ hiện giờ dữ liệu khi có vấn đề
+    q, nhom = _thanh_bang(nhan if tt is not None and tt.co_van_de else phu_neo)   # giờ dữ liệu chỉ hiện khi có vấn đề
     d_all = BG.du_lieu_bang(nguon, bay_gio, chi_vn30=False)
     d = BG.loc_nhom(d_all, nguon, q, nhom)
     rong = (RONG_CHUA_GIA if not len(d_all) else BG.RONG_VN30 if nhom == "VN30" else BG.RONG_GHIM)
@@ -407,7 +435,21 @@ def _trang_ssi(ctx) -> None:
             _the_chi_so_ngay(ma, ma, ngay)
         return None
     _khung_dau(ve, ngay)
-    q, nhom = _thanh_bang()
+    _bang_ssi_phan(ctx, ngay)
+
+
+@st.fragment
+def _bang_ssi_phan(ctx, ngay: str) -> None:
+    """Phần bảng giá của trang SSI, chạy lại riêng mỗi khi trình duyệt nhận bảng NEO mới (không vẽ lại biểu đồ)."""
+    from src.du_lieu import lich_su as LS
+    neo, phu_neo = _neo_truoc_bang()
+    if neo is not None:
+        q, nhom = _thanh_bang(phu_neo)
+        _ve_bang_neo(neo, q, nhom)
+        st.caption("Bấm vào một mã để mở chi tiết. Giá: nghìn đồng. " + NTD.GHI_CHU_OK + " " + CHAN_TRANG)
+        HSM.hop("tc_xem", None, "tc", None, ssi_ngay=ngay)
+        return
+    q, nhom = _thanh_bang(phu_neo)
     b = LS.bang_ngay(ngay)
     if q:
         qq = q.strip().upper()

@@ -341,3 +341,44 @@ def test_muc_luc_dan_toi_muc_con():
     at.query_params["the"] = "kiem-chung"
     _di(at, "du-lieu")
     assert at.session_state["dl_trang"] == "Kiểm chứng" and "the" not in at.query_params
+
+
+def test_bang_neo_tu_trinh_duyet_va_ma_truy_cap(monkeypatch):
+    """Tài khoản VPBankS đăng nhập trên form: chỉ giữ MÃ TRUY CẬP trong phiên (không giữ mật khẩu), đăng xuất là xóa;
+    bản ghi REST của NEO mà trình duyệt gửi về được dựng thành đúng các cột bảng giá; NEO từ chối IP thì thôi gọi."""
+    import time
+
+    import streamlit as st
+
+    from src.giao_dien.thanh_phan import dang_nhap_neo as DN
+    from src.giao_dien.thanh_phan import neo_trinh_duyet as NTD
+    from tests.fake_neo import PASSWORD, USERNAME, stock
+
+    ss: dict = {}
+    monkeypatch.setattr(st, "session_state", ss)
+
+    async def kiem_tra(u, p):
+        return (u == USERNAME and p == PASSWORD), "ok", "aaa.bbb.ccc", 28_800.0
+    monkeypatch.setattr(DN, "_kiem_tra", kiem_tra)
+    monkeypatch.setattr(DN, "thu_thap_dang_chay", lambda: True)          # không bật bộ thu thập trong kiểm thử
+    ok, _ = DN.dang_nhap(USERNAME, PASSWORD)
+    assert ok and ss[NTD.KHOA_TT]["token"] == "aaa.bbb.ccc" and ss[NTD.KHOA_TT]["het"] > time.time() + 28_000
+    assert PASSWORD not in repr(ss)                                        # mật khẩu không nằm trong phiên
+    assert NTD._token() == "aaa.bbb.ccc"
+
+    d = NTD.bang_tu_neo([stock("FPT", 3), stock("ACB", 3), {"closePrice": 1}])   # bản ghi thiếu mã bị bỏ
+    assert list(d["symbol"]) == ["ACB", "FPT"]
+    r = d.set_index("symbol").loc["FPT"]
+    m = stock("FPT", 3)
+    assert r["tc"] == m["refPrice"] and r["tran"] == m["ceilingPrice"] and r["san"] == m["floorPrice"]
+    assert r["bid_price1"] == round(float(m["bidPrice1"])) and r["last_price"] == m["closePrice"]
+    assert r["total_vol"] == m["totalTradingVolume"] and r["ten"] == m["stockName"]
+    assert set(m) & set(NTD.TRUONG) >= {"symbol", "bidPrice1", "askPrice3", "refPrice", "totalTradingVolume"}
+
+    ss[NTD.KHOA_KQ] = "tu_choi"                    # NEO trả 401/403 cho IP này: không vẽ, không gọi nữa
+    assert NTD.lay("vn30") is None and not NTD.dang_dung()
+    ss[NTD.KHOA_TT]["het"] = time.time() + 30      # sắp hết hạn: coi như không còn mã
+    assert NTD._token() is None
+
+    DN.dang_xuat()
+    assert NTD.KHOA_TT not in ss and NTD.KHOA_KQ not in ss

@@ -7,6 +7,8 @@
       (1) gọi máy chủ đăng nhập của VPBankS một lần để kiểm tra,
       (2) truyền cho tiến trình bộ thu thập qua biến môi trường của RIÊNG tiến trình con đó.
     Mật khẩu không được lưu vào session_state, file, nhật ký hay hiển thị lại trên màn hình.
+    Mã truy cập NEO (JWT, hết hạn sau vài giờ) được giữ trong bộ nhớ phiên làm việc để trình duyệt của người dùng tự
+    lấy bảng giá NEO từ IP của họ; đăng xuất là xóa (neo_trinh_duyet.py).
 
 NEO API chỉ trả dữ liệu cho tài khoản được VPBankS cấp quyền và máy dùng IP đã đăng ký.
 Bộ thu thập chỉ gọi GET (đường dẫn đặt lệnh bị chặn trong src/ket_noi/neo/rest.py).
@@ -145,7 +147,9 @@ def thong_tin() -> dict | None:
     return None
 
 
-async def _kiem_tra(user: str, pw: str) -> tuple[bool, str]:
+async def _kiem_tra(user: str, pw: str) -> tuple[bool, str, str | None, float]:
+    """Trả (đúng/sai, thông báo, mã truy cập, số giây còn hạn). Mã truy cập (không phải mật khẩu) được giữ trong bộ nhớ
+    phiên để trình duyệt của người dùng tự lấy dữ liệu NEO từ IP của họ (neo_trinh_duyet.py)."""
     import httpx
 
     from src.ket_noi.neo.auth import TokenManager
@@ -153,12 +157,12 @@ async def _kiem_tra(user: str, pw: str) -> tuple[bool, str]:
     async with httpx.AsyncClient(timeout=15) as http:
         tm = TokenManager(user, pw, http)
         try:
-            await tm.get_token()          # token chỉ nằm trong bộ nhớ của hàm này, không trả ra ngoài
+            token = await tm.get_token()
         except NeoAuthError as e:
-            return False, str(e)
+            return False, str(e), None, 0.0
         except Exception as e:  # noqa: BLE001
-            return False, f"Không kết nối được máy chủ đăng nhập ({type(e).__name__})."
-    return True, "ok"
+            return False, f"Không kết nối được máy chủ đăng nhập ({type(e).__name__}).", None, 0.0
+    return True, "ok", token, tm.last_expires_in or 0.0
 
 
 @st.cache_resource(show_spinner=False)
@@ -177,9 +181,12 @@ def dang_nhap(user: str, pw: str, ten: str = "") -> tuple[bool, str]:
     user = (user or "").strip()
     if not user or not pw:
         return False, "Nhập số lưu ký / tên đăng nhập và mật khẩu."
-    ok, msg = asyncio.run(_kiem_tra(user, pw))
+    ok, msg, token, giay = asyncio.run(_kiem_tra(user, pw))
     if not ok:
         return False, msg
+    from src.giao_dien.thanh_phan import neo_trinh_duyet as NTD
+    NTD.luu_token(token, giay)
+    del token
     if not thu_thap_dang_chay():
         env = {**os.environ, "NEO_USERNAME": user, "NEO_PASSWORD": pw}
         log = CH.ROOT / "logs"
@@ -198,6 +205,8 @@ def dang_xuat() -> None:
     """Chỉ xóa phiên đăng nhập trong ứng dụng; không sửa file .env, không dừng bộ thu thập đang ghi dữ liệu.
     Khách: xóa luôn toàn bộ dữ liệu của mã khách (nhật ký, mã ghim) và cookie."""
     st.session_state.pop("dang_nhap", None)
+    from src.giao_dien.thanh_phan import neo_trinh_duyet as NTD
+    NTD.xoa()                       # bỏ mã truy cập NEO khỏi bộ nhớ phiên
     ma = st.session_state.pop("khach", None)
     if ma and _MA_KHACH.fullmatch(ma):
         from src.giao_dien.thanh_phan.chung import xoa_khach

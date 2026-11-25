@@ -22,7 +22,12 @@ def nguon_bang_gia(ctx) -> str:
     """Máy có tài khoản NEO và phiên gần nhất ghi bằng NEO thì NEO API; còn lại (kể cả bản chạy trên mạng, không có
     tài khoản NEO) là FastConnect API. Bản ghi mang src ssi_* là FastConnect API."""
     from src.du_lieu import reader as R
+    from src.giao_dien.thanh_phan import neo_trinh_duyet as NTD
     from src.giao_dien.thanh_phan.tu_dong import _co_neo
+    if NTD.dang_dung():
+        return "NEO API (lấy trực tiếp từ trình duyệt của bạn)"
+    if NTD.bi_tu_choi():
+        return "FastConnect API (NEO API từ chối địa chỉ IP hiện tại của bạn)"
     if not ctx.ds_ngay or not _co_neo():
         return "FastConnect API"
     try:
