@@ -1,5 +1,7 @@
 # 6. Ma trận nghiệm thu: đối chiếu từng yêu cầu của đề bài
 
+> [🏠 README](../README.md) · [1 Đề tài](1_de_tai.md) · [2 Kiến trúc](2_kien_truc.md) · [3 Phương pháp](3_phuong_phap.md) · [4 Hướng dẫn](4_huong_dan_su_dung.md) · [5 Nhật ký API](5_nhat_ky_kiem_chung.md) · **6 Nghiệm thu** · [7 Kết quả](7_ket_qua_kiem_thu.md)
+
 Bảng này đối chiếu từng yêu cầu trong đề đồ án với chỗ sản phẩm đáp ứng và bằng chứng kiểm tra được. Mục đích là để
 người chấm (và chính sinh viên khi bảo vệ) chỉ ra ngay "yêu cầu này nằm ở đâu, chứng minh bằng gì", và nhìn thấy
 những chỗ **chưa đạt trọn vẹn** được ghi ra thẳng thắn chứ không bị giấu.
@@ -126,3 +128,7 @@ mục gốc dự án.
    dữ liệu ghi từng giây.
 
 *Không phải khuyến nghị đầu tư.*
+
+---
+
+[← 5 Nhật ký API](5_nhat_ky_kiem_chung.md) · [🧭 Bản đồ tài liệu](../README.md#-bản-đồ-tài-liệu) · [7 Kết quả →](7_ket_qua_kiem_thu.md)

@@ -1,5 +1,7 @@
 # 4. Hướng dẫn sử dụng
 
+> [🏠 README](../README.md) · [1 Đề tài](1_de_tai.md) · [2 Kiến trúc](2_kien_truc.md) · [3 Phương pháp](3_phuong_phap.md) · **4 Hướng dẫn** · [5 Nhật ký API](5_nhat_ky_kiem_chung.md) · [6 Nghiệm thu](6_ma_tran_nghiem_thu.md) · [7 Kết quả](7_ket_qua_kiem_thu.md)
+
 Mọi lệnh chạy trong PowerShell, tại thư mục dự án. File nhấp đúp nằm trong `windows\`; công cụ chạy tay nằm trong
 `cong_cu\` (chạy bằng `py cong_cu/<tên>.py`).
 
@@ -171,3 +173,7 @@ và dữ liệu giả lập nhỏ.
 - Không ghi địa chỉ IP vào báo cáo; báo cáo kiểm thử che tên đăng nhập, số tài khoản.
 - Dữ liệu tài khoản chỉ được `cong_cu/kiem_tra_neo.py` đọc để xác nhận API, chỉ ghi số bản ghi và tên trường.
 - Khi chia sẻ thư mục dự án: KHÔNG kèm `.env`; chỉ kèm `data/nhat_ky.sqlite` nếu bạn muốn chia sẻ thói quen của mình.
+
+---
+
+[← 3 Phương pháp](3_phuong_phap.md) · [🧭 Bản đồ tài liệu](../README.md#-bản-đồ-tài-liệu) · [5 Nhật ký API →](5_nhat_ky_kiem_chung.md)

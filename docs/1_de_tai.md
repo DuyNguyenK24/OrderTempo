@@ -1,5 +1,7 @@
 # 1. Đề tài: OrderTempo — thấu hiểu nhịp điệu thực thi lệnh
 
+> [🏠 README](../README.md) · **1 Đề tài** · [2 Kiến trúc](2_kien_truc.md) · [3 Phương pháp](3_phuong_phap.md) · [4 Hướng dẫn](4_huong_dan_su_dung.md) · [5 Nhật ký API](5_nhat_ky_kiem_chung.md) · [6 Nghiệm thu](6_ma_tran_nghiem_thu.md) · [7 Kết quả](7_ket_qua_kiem_thu.md)
+
 ## Vấn đề
 
 Kết quả đầu tư của nhà đầu tư cá nhân phụ thuộc vào hai quyết định: **mua/bán mã nào** và **đặt lệnh thế nào**. Phần
@@ -55,3 +57,7 @@ tự sửa — trên lệnh ảo, không rủi ro tiền thật.
 - Phiên dựng từ nến 1 phút SSI: giá và khối lượng thật nhưng sổ lệnh là ước tính, thứ tự giá trong một phút theo quy
   ước (mở → thấp/cao → cao/thấp → đóng). Chấm chi phí trên các phiên này kém tin cậy hơn phiên NEO và được gắn nhãn.
 - Không dự báo giá, không khuyến nghị mua bán.
+
+---
+
+[🧭 Bản đồ tài liệu](../README.md#-bản-đồ-tài-liệu) · [2 Kiến trúc →](2_kien_truc.md)

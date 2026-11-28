@@ -1,5 +1,7 @@
 # 2. Kiến trúc: các phần của hệ thống và cách chúng nối với nhau
 
+> [🏠 README](../README.md) · [1 Đề tài](1_de_tai.md) · **2 Kiến trúc** · [3 Phương pháp](3_phuong_phap.md) · [4 Hướng dẫn](4_huong_dan_su_dung.md) · [5 Nhật ký API](5_nhat_ky_kiem_chung.md) · [6 Nghiệm thu](6_ma_tran_nghiem_thu.md) · [7 Kết quả](7_ket_qua_kiem_thu.md)
+
 ## 1. Bốn tiến trình, nối với nhau chỉ qua file
 
 ```mermaid
@@ -126,3 +128,7 @@ Bên trong `phan_tich`: `lenh` và `mo_phong` dùng `thi_truong` (mức bình th
 5. Lệnh kết thúc → `chi_phi.shortfall` (TT và LQ), VWAP → ghi `lenh`; `nhat_ky.tinh_lai_vong` ghép trọn vòng.
 6. Kết thúc → `san_ao.ket_thuc` (đóng lệnh còn chờ) → trang Xem lại: `tien_trien.tong_ket_buoi`.
 7. Trang Sàn mô phỏng: `tien_trien.tong_hop` + `tien_trien.tien_trien`; Hồ sơ: `tien_trien.khau_vi`.
+
+---
+
+[← 1 Đề tài](1_de_tai.md) · [🧭 Bản đồ tài liệu](../README.md#-bản-đồ-tài-liệu) · [3 Phương pháp →](3_phuong_phap.md)

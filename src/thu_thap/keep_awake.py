@@ -1,6 +1,6 @@
 """
 Giữ máy Windows không tự ngủ trong lúc bộ ghi chạy (SetThreadExecutionState).
-Không tắt được màn hình hay ngăn việc gập máy nếu Windows đặt "gập máy = ngủ"; xem docs/8_mo_ta_day_du.md.
+Không tắt được màn hình hay ngăn việc gập máy nếu Windows đặt "gập máy = ngủ".
 Trên hệ điều hành khác thì không làm gì.
 """
 

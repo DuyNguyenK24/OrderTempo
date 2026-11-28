@@ -1,5 +1,7 @@
 # 7. Kết quả kiểm thử và kiểm chứng (bằng chứng chạy thật)
 
+> [🏠 README](../README.md) · [1 Đề tài](1_de_tai.md) · [2 Kiến trúc](2_kien_truc.md) · [3 Phương pháp](3_phuong_phap.md) · [4 Hướng dẫn](4_huong_dan_su_dung.md) · [5 Nhật ký API](5_nhat_ky_kiem_chung.md) · [6 Nghiệm thu](6_ma_tran_nghiem_thu.md) · **7 Kết quả**
+
 Tệp này ghi lại **kết quả của lần chạy thật gần nhất**, không phải mô tả. Mỗi mục ghi lệnh để chạy lại và
 nơi lưu kết quả gốc, để người chấm tự kiểm tra.
 
@@ -111,3 +113,7 @@ ngày nghỉ lễ. Hai phiên không đạt bị loại khỏi mức so sánh, h
 | 1 | Sổ lệnh ghi theo giây (NEO API hoặc SSI) | Mọi phép tính, kiểm chứng, huấn luyện | Không nhãn |
 | 2 | Sổ lệnh ước tính dựng từ nến 1 phút của SSI (phần phiên bộ ghi không chạy) | Hiển thị, chấm chi phí để tham khảo; không dùng cho kiểm chứng, huấn luyện | "ước tính", dấu * ở ô chọn ngày |
 | 3 | Dữ liệu giả lập (máy không có tài khoản API) | Chạy thử giao diện | "DỮ LIỆU GIẢ LẬP" / "LỊCH SỬ GIẢ LẬP"; không bao giờ ghi vào thư mục dữ liệu thật |
+
+---
+
+[← 6 Nghiệm thu](6_ma_tran_nghiem_thu.md) · [🧭 Bản đồ tài liệu](../README.md#-bản-đồ-tài-liệu) · [Về README →](../README.md)

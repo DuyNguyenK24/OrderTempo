@@ -1,5 +1,7 @@
 # 3. Phương pháp
 
+> [🏠 README](../README.md) · [1 Đề tài](1_de_tai.md) · [2 Kiến trúc](2_kien_truc.md) · **3 Phương pháp** · [4 Hướng dẫn](4_huong_dan_su_dung.md) · [5 Nhật ký API](5_nhat_ky_kiem_chung.md) · [6 Nghiệm thu](6_ma_tran_nghiem_thu.md) · [7 Kết quả](7_ket_qua_kiem_thu.md)
+
 ### Hệ thống đánh giá gì
 
 Chất lượng **thực hiện** một quyết định đặt lệnh, không đánh giá việc chọn mã. Không dự báo giá, không khuyến nghị.
@@ -305,3 +307,6 @@ Trung bình, ≥ 75 Cao; câu nhận xét chỉ nêu các trục ở hai đầu.
 - **Xu hướng** còn 4 khung: 10 phút, Phiên sáng/Phiên chiều (buổi đang diễn ra so với buổi liền trước), 1 phiên,
   5 phiên. **Xem nhanh** phát lại được mọi ngày có nến 1 phút SSI (ngày cũ hơn 30 ngày chỉ có rổ VN30).
 
+---
+
+[← 2 Kiến trúc](2_kien_truc.md) · [🧭 Bản đồ tài liệu](../README.md#-bản-đồ-tài-liệu) · [4 Hướng dẫn →](4_huong_dan_su_dung.md)

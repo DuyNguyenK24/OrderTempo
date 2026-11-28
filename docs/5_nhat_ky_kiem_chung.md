@@ -1,5 +1,7 @@
 # 5. Nhật ký kiểm chứng với API thật (NEO, SSI)
 
+> [🏠 README](../README.md) · [1 Đề tài](1_de_tai.md) · [2 Kiến trúc](2_kien_truc.md) · [3 Phương pháp](3_phuong_phap.md) · [4 Hướng dẫn](4_huong_dan_su_dung.md) · **5 Nhật ký API** · [6 Nghiệm thu](6_ma_tran_nghiem_thu.md) · [7 Kết quả](7_ket_qua_kiem_thu.md)
+
 Ghi lại các lần chạy thật và những điểm thực tế KHÁC với tài liệu NEO API.
 Dùng cho phần "Kiểm thử và kiểm chứng" và "Hạn chế" của báo cáo.
 
@@ -25,3 +27,7 @@ Dùng cho phần "Kiểm thử và kiểm chứng" và "Hạn chế" của báo 
 1. IP whitelist áp dụng cho những endpoint nào (đăng nhập / REST / WebSocket)?
 2. Địa chỉ WebSocket chính thức là `ws://` hay `wss://`? (`ws://` đang bị chuyển hướng)
 3. Vì sao luồng stock-stream không phản hồi tin xác thực? Có cần header hoặc điều kiện nào thêm không? (04/11: có thể đã rõ — luồng này dùng giao thức đồng bộ lược đồ Avro như thư viện NeoInvestSDK.)
+
+---
+
+[← 4 Hướng dẫn](4_huong_dan_su_dung.md) · [🧭 Bản đồ tài liệu](../README.md#-bản-đồ-tài-liệu) · [6 Nghiệm thu →](6_ma_tran_nghiem_thu.md)
