@@ -1,5 +1,7 @@
 # OrderTempo — Thấu hiểu nhịp điệu thực thi lệnh
 
+[![Kiểm thử](https://github.com/DuyNguyenK24/OrderTempo/actions/workflows/kiem_thu.yml/badge.svg)](https://github.com/DuyNguyenK24/OrderTempo/actions/workflows/kiem_thu.yml)
+
 | Thông tin đồ án | |
 |---|---|
 | Người thực hiện | Nguyễn Anh Duy |
