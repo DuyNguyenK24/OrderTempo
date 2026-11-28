@@ -6,7 +6,6 @@ chân trang. Điều hướng dùng st.navigation(position="hidden") + st.page_l
 import streamlit as st
 
 from src.phan_tich.mo_phong import dong_ho as DH
-from src.luat import hose as H
 
 from src.giao_dien.thanh_phan import bang_gia as BG
 from src.giao_dien.thanh_phan.chung import gian, CHAN_TRANG, gio, slug

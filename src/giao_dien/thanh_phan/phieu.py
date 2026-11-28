@@ -7,7 +7,6 @@ Giao diện không chứa công thức tài chính: phiếu do src/phan_tich/len
 import math
 
 import pandas as pd
-import plotly.graph_objects as go
 import streamlit as st
 
 from src import cau_hinh as CH
@@ -15,7 +14,7 @@ from src.phan_tich.thi_truong import du_bao as DB
 from src.phan_tich.mo_phong.dong_ho import NguonNgay
 
 from src.giao_dien.thanh_phan import radar as RD
-from src.giao_dien.thanh_phan.chung import ve_bieu_do, GIAM, MAU, NHAN_MAU, TANG, nhan, pct, so
+from src.giao_dien.thanh_phan.chung import MAU, NHAN_MAU, nhan, pct, so
 
 MO_TA_R = {"R1": "Spread hiện tại so với mức bình thường của chính mã. Chênh 1 bước giá (thường gặp ở mã thanh khoản "
                  "cao) là nhỏ nhất có thể nên 0 điểm; chỉ tăng khi spread rộng hơn thường lệ.",

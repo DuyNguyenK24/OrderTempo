@@ -14,7 +14,6 @@ Bảng:
   lenh_dk   lệnh điều kiện trên sàn mô phỏng (dừng lỗ, chốt lời, OCO, trailing), đi theo chuỗi phiên, kèm các lần sửa
 """
 
-import csv
 import json
 import sqlite3
 from datetime import datetime

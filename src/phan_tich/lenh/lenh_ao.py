@@ -7,8 +7,6 @@ Trạng thái lệnh luôn được TÍNH LẠI từ đầu trên dữ liệu đ
 nên mở lại giao diện giữa ngày cho đúng kết quả như chưa từng tắt (đặc tả 17.4).
 """
 
-import math
-from dataclasses import replace
 from datetime import date
 
 from src import cau_hinh as CH

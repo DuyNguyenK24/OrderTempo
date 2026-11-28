@@ -508,7 +508,7 @@ def danh_gia_c2(conn_th, thu_muc: Path | None = None, so_ma: int = 5, so_thoi_di
     hl, kt = chia_phien(phien)
     vn30 = pd.read_sql_query("SELECT DISTINCT symbol FROM ngay_ma WHERE la_vn30=1 ORDER BY symbol",
                              conn_th)["symbol"].tolist()[:so_ma]
-    trung, tong, trung_moc = 0, 0, 0
+    trung, tong = 0, 0
     cache: dict = {}
     for d in kt:
         dd = date.fromisoformat(d)

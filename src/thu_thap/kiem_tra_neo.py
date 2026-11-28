@@ -9,7 +9,6 @@ số tài khoản, IP; dữ liệu tài khoản chỉ ghi số bản ghi và tê
 import asyncio
 import json
 import platform
-import sys
 import time
 from collections import Counter
 from dataclasses import dataclass, field
@@ -394,7 +393,7 @@ async def _probe_ws(rep: Report, tokens, settings: Settings, opts: ProbeOptions,
             continue
         status, headers = res["handshake"]
         rep.add(f"[{'OK' if res['authed'] else 'KHÔNG'}] {label}: bắt tay HTTP {status}, nhận {len(res['messages'])} tin"
-                + (f"; máy chủ đóng kết nối" if res.get("closed") else ""))
+                + ("; máy chủ đóng kết nối" if res.get("closed") else ""))
         if headers and label.startswith("5."):
             rep.add(f"    header máy chủ: {_headers_text(headers)}")
         for t in res["messages"][:3]:

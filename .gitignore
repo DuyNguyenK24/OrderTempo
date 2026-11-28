@@ -24,3 +24,6 @@ xuat/
 bao_cao_kiem_chung/
 mo_hinh/
 .streamlit/secrets.toml
+.coverage
+coverage.xml
+ket_qua_pytest.xml

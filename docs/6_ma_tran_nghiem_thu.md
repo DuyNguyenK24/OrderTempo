@@ -13,7 +13,7 @@ những chỗ **chưa đạt trọn vẹn** được ghi ra thẳng thắn chứ
 | CHƯA ĐẠT | Chưa có. |
 | NGOÀI MÃ | Không nằm trong mã nguồn (báo cáo, video): sinh viên tự chuẩn bị. |
 
-**Bằng chứng dùng trong bảng.** Kiểm thử: `py -m pytest` (171 bài, máy chủ NEO/SSI giả, không cần tài khoản).
+**Bằng chứng dùng trong bảng.** Kiểm thử: `py -m pytest` (174 bài, máy chủ NEO/SSI giả, không cần tài khoản).
 Kiểm chứng K1–K12 và P1: chạy **một lần trên toàn bộ dữ liệu** (`py cong_cu/phan_tich.py --kiem-chung`), không chạy lại
 mỗi ngày; kết quả đóng gói trong `du_lieu_goc/tong_hop.sqlite.xz`, xem ở trang **Dữ liệu & kiểm chứng → Kiểm chứng**. Lần chạy 24/11/2026 trên 14 phiên (04/11–23/11/2026): **10/10 bài có ngưỡng đạt**, 3 bài báo cáo số liệu. Đường dẫn tệp tính từ thư
 mục gốc dự án.
@@ -37,7 +37,7 @@ mục gốc dự án.
 | B1 | API dữ liệu tạo ra giá trị chính | ĐẠT | Như A2. NEO là nguồn mặc định (`thu_thap.py --nguon tu_dong`); không đăng nhập được NEO thì bộ ghi tự dùng SSI, ghi cùng định dạng file. |
 | B2 | Có lớp logic tài chính | ĐẠT | `src/phan_tich/` (lệnh, mô phỏng, huấn luyện, thị trường); `docs/3_phuong_phap.md`. |
 | B3 | Có sản phẩm chạy được: nhập → xử lý → hiển thị | ĐẠT | Bộ ghi `thu_thap.py` → file ngày SQLite → `cong_cu/phan_tich.py` → giao diện 8 trang (`app.py`); `test_moi_trang_va_mot_lan_mo_phong` chạy qua mọi trang. |
-| B4 | Có kiểm chứng, không trình bày vượt khả năng mô hình | ĐẠT | K1–K12, P1 (mục F), 171 kiểm thử; mô hình dự báo chỉ được dùng khi thắng mốc ngây thơ ngoài mẫu; trang **Hạn chế** và `docs/1_de_tai.md` mục "Giới hạn (nói thẳng)". |
+| B4 | Có kiểm chứng, không trình bày vượt khả năng mô hình | ĐẠT | K1–K12, P1 (mục F), 174 kiểm thử; mô hình dự báo chỉ được dùng khi thắng mốc ngây thơ ngoài mẫu; trang **Hạn chế** và `docs/1_de_tai.md` mục "Giới hạn (nói thẳng)". |
 
 ## C. Dữ liệu và việc dùng NEO API (mục 4)
 
@@ -46,7 +46,7 @@ mục gốc dự án.
 | C1 | Nguồn dữ liệu được phép, ghi rõ nguồn | ĐẠT | Theo cho phép của giảng viên (NEO, SSI hoặc cả hai). Phiên ghi bằng NEO: 04, 05, 06, 10, 11/11 (05, 06, 10, 11/11 qua WebSocket). Phiên ghi bằng SSI FastConnect : 09/11 và từ 12/11 trở đi. Mỗi bản ghi có cột `src` cho biết nguồn; `du_lieu_goc/README.md` ghi rõ. Lịch sử 1 năm (nến, tổng hợp ngày) lấy từ SSI vì NEO không cung cấp. |
 | C2 | Ít nhất 1 luồng WebSocket có lưu trữ, hoặc 2 nhóm API | ĐẠT | WebSocket thị trường NEO (`src/ket_noi/neo/stream.py`, giải mã Avro) và luồng SSI (`src/ket_noi/ssi/stream.py`), đều ghi vào file ngày. REST NEO: `/stock/stockDetail`, `/stock/stockDetailByIndex`, `/market/marketIndexDetail`, `/market/marketStatus`. `test_collector_uses_websocket_when_auth_works`, `test_collector_websocket_avro_sync_like_official_sdk`. |
 | C3 | Ít nhất 3 trường dữ liệu có ý nghĩa kinh tế | ĐẠT | Giá/khối lượng mua–bán 3 bước, giá khớp, tổng khối lượng/giá trị, tham chiếu/trần/sàn, khối ngoại mua/bán/room, chỉ số và độ rộng thị trường. |
-| C4 | Tự thu và lưu dữ liệu theo thời gian, khuyến nghị ≥ 5 phiên, ưu tiên ≥ 10 | ĐẠT | 14 phiên tự ghi (`du_lieu_goc/`), K5: 12/14 phiên đạt ngưỡng chất lượng. Phiên 20/11 bộ ghi dừng 13:21, phiên 16/11 ít bản ghi hơn: được đánh dấu và lấp phần thiếu bằng nến 1 phút có gắn nhãn. |
+| C4 | Tự thu và lưu dữ liệu theo thời gian, khuyến nghị ≥ 5 phiên, ưu tiên ≥ 10 | ĐẠT | 16 phiên tự ghi đến 26/11/2026 (`du_lieu_goc/`), 14 phiên đạt ngưỡng chất lượng (bảng ở `docs/7_ket_qua_kiem_thu.md`); K5 trên 14 phiên đầu: 12/14. Phiên 20/11 bộ ghi dừng 13:21, phiên 16/11 ít bản ghi hơn: được đánh dấu và lấp phần thiếu bằng nến 1 phút có gắn nhãn. |
 | C5 | Múi giờ Việt Nam nhất quán | ĐẠT | Một hằng `CH.VN_TZ` (`src/cau_hinh.py`); lưu mốc thời gian dạng ms, hiển thị theo giờ Việt Nam; `test_index_timestamp`, `test_trading_date_formats`. |
 | C6 | Xử lý thiếu, lặp, sai kiểu, mất kết nối, đến muộn, bất thường | ĐẠT | Lọc trùng và gộp thông điệp WebSocket rời (`test_store_dedup_static_and_raw`, `test_store_merges_partial_ws_messages`), loại bản ghi thiếu mã (`test_store_rejects_missing_symbol`), WebSocket im lặng thì chuyển REST (`test_collector_rest_fallback_when_ws_silent`), báo cáo chất lượng từng phiên (`test_quality_report`, K5), trạng thái dữ liệu tách từng mắt xích (mục E2). |
 | C7 | Không gửi REST dày đặc vượt giới hạn | ĐẠT | `src/ket_noi/neo/rate_limit.py` (≤ 5 yêu cầu/giây, cả khi chạy song song); ưu tiên WebSocket, REST chỉ dự phòng; `test_rate_limit_never_exceeds`, `test_intervals`. |
@@ -96,7 +96,7 @@ mục gốc dự án.
 | H1 | Không chứa thông tin xác thực; có tệp cấu hình mẫu | ĐẠT | `.env.example`, `.streamlit/secrets.toml.example`; K10. |
 | H2 | Tách lớp kết nối / tài chính / giao diện | ĐẠT | Như D1. |
 | H3 | Nhật ký, thông báo lỗi đủ để biết nguyên nhân | ĐẠT | `logs/`, nhật ký tự che IP và token (`test_log_tu_che_ip_va_token`); `test_probe_reports_ws_silent_and_401`. |
-| H4 | Kiểm thử tự động cho hàm tính toán quan trọng | ĐẠT | 171 bài trong `tests/`. |
+| H4 | Kiểm thử tự động cho hàm tính toán quan trọng | ĐẠT | 174 bài trong `tests/`, chạy lại ở mỗi lần đẩy mã (`.github/workflows/kiem_thu.yml`); kết quả và độ phủ ở `docs/7_ket_qua_kiem_thu.md`. |
 | H5 | README: cài đặt, cấu hình, chạy, cấu trúc dữ liệu, giới hạn | ĐẠT | `README.md`, `docs/4_huong_dan_su_dung.md`. |
 
 ## I. Sản phẩm nộp (mục 10) và liêm chính (mục 13)

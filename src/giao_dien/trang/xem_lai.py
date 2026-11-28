@@ -110,7 +110,7 @@ def hien(ctx, dn) -> None:
         return
     ma = sorted(set(l["symbol"]))
     c = st.columns([3, 1])
-    c[0].markdown(f"**Diễn biến trên sàn ảo** <span style='font-size:12.5px;color:#8a93a5'>· ▲ mua · ▼ bán · đặt tại "
+    c[0].markdown("**Diễn biến trên sàn ảo** <span style='font-size:12.5px;color:#8a93a5'>· ▲ mua · ▼ bán · đặt tại "
                   "giờ sàn ảo tương ứng</span>", unsafe_allow_html=True)
     sym = c[1].selectbox("Mã", ma, key="xl_ma", label_visibility="collapsed") if len(ma) > 1 else ma[0]
     try:

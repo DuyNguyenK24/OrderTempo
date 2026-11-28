@@ -1,0 +1,38 @@
+# Chạy kiểm tra mã và toàn bộ kiểm thử tự động ở mỗi lần đẩy mã hoặc mở pull request.
+# Kiểm thử dùng máy chủ NEO/SSI giả lập: không cần tài khoản, không gọi API thật, không đặt lệnh.
+name: Kiểm thử
+
+on:
+  push:
+    paths-ignore:
+      - "du_lieu_goc/**"      # máy chủ tự lưu phiên dữ liệu mỗi ngày: không cần chạy lại kiểm thử
+      - "**.md"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  kiem-thu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: Asia/Ho_Chi_Minh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Cài thư viện
+        run: pip install -r requirements.txt pytest-cov pyflakes
+      - name: Kiểm tra mã (pyflakes)
+        run: python -m pyflakes src tests app.py thu_thap.py cong_cu
+      - name: Kiểm thử tự động
+        run: python -m pytest -q --junitxml=ket_qua_pytest.xml --cov=src --cov-report=term --cov-report=xml
+      - name: Lưu kết quả kiểm thử
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ket-qua-kiem-thu
+          path: |
+            ket_qua_pytest.xml
+            coverage.xml

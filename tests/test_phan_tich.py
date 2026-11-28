@@ -3,10 +3,8 @@ Kiểm thử phần phân tích: luật HOSE, chỉ số, mốc, máy khớp, ch
 Không gọi API thật. Dữ liệu: tình huống dựng tay + dữ liệu giả lập nhỏ (conftest.du_lieu_nho).
 """
 
-import math
 from datetime import date, time
 
-import numpy as np
 import pandas as pd
 import pytest
 

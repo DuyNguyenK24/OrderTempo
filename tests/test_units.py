@@ -1,7 +1,6 @@
 """Kiểm thử đơn vị: chuẩn hóa, lưu trữ, lịch phiên, giới hạn tần suất, client REST, báo cáo chất lượng."""
 
 import asyncio
-import sqlite3
 from datetime import date, datetime
 
 import httpx

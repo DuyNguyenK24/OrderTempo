@@ -1,7 +1,6 @@
 """Kiểm thử lệnh điều kiện ảo (phòng tập cắt lỗ) và bối cảnh lịch sử trên nến dựng tay."""
 
 import pandas as pd
-import pytest
 
 from src.phan_tich.lenh import lenh_dieu_kien as LD
 

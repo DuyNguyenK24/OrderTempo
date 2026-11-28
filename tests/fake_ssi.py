@@ -6,7 +6,6 @@ Máy chủ SSI GIẢ cho kiểm thử (không gọi SSI thật).
 - Luồng: máy chủ websockets cục bộ gửi PING, tin trade có nhãn si, hoặc từ chối (mã 401016) tùy chế độ.
 """
 
-import asyncio
 import json
 import math
 from datetime import date, datetime, timedelta

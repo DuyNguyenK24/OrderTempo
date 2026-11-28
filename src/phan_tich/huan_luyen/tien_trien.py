@@ -13,7 +13,7 @@ Nhật ký huấn luyện trên sàn mô phỏng:
 
 import json
 import math
-from datetime import date, datetime
+from datetime import datetime
 
 import numpy as np
 import pandas as pd

@@ -178,7 +178,6 @@ def nhan_xet(d: pd.DataFrame, kho: KhoMoc | None = None) -> list[dict]:
         out.append({"ma": ma, "cau": cau(vi, con), "lenh_ids": [int(x) for x in vi["id"]],
                     "tong_chi_phi": float(vi["tong_dong"].sum())})
 
-    mua = d[d["chieu"] == H.MUA]
     them("H1", d["h1"], lambda vi, con: (
         f"{len(vi)}/{len(d)} lệnh của bạn đặt ngay sau khi giá vừa chạy mạnh cùng chiều (hoặc sát trần/sàn). "
         f"Các lệnh này tốn trung vị {_vnp(tv(vi['tong_pct']))}, so với {_vnp(tv(con['tong_pct']))} ở các lệnh khác."))

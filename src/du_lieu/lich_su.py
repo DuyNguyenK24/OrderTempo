@@ -382,7 +382,7 @@ def ngay_chi_so(chi_so: str, tu: str | None = None, den: str | None = None, thu_
     if chi_so == "VNINDEX" and len(d):
         # SSI indexSummary trả khối ngoại = 0 cho VNINDEX: cộng từ tổng hợp từng mã HOSE (securitiesSummary) cùng ngày
         nn = _doc("SELECT ngay, SUM(nn_kl_mua) a, SUM(nn_gt_mua) b, SUM(nn_kl_ban) c, SUM(nn_gt_ban) e FROM ngay_ma "
-                  f"WHERE ngay BETWEEN ? AND ? GROUP BY ngay", (d["ngay"].min(), d["ngay"].max()),
+                  "WHERE ngay BETWEEN ? AND ? GROUP BY ngay", (d["ngay"].min(), d["ngay"].max()),
                   ["ngay", "a", "b", "c", "e"], thu_muc).set_index("ngay")
         thieu = d["ngay"].isin(nn.index) & (d["nn_gt_mua"].fillna(0) == 0) & (d["nn_gt_ban"].fillna(0) == 0)
         for cot, k in (("nn_kl_mua", "a"), ("nn_gt_mua", "b"), ("nn_kl_ban", "c"), ("nn_gt_ban", "e")):

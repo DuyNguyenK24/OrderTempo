@@ -22,14 +22,11 @@ _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))  # chạy đượ
 
 import argparse
 import asyncio
-import base64
 import hashlib
 import json
 import sys
 import time
-import zlib
 from datetime import datetime
-from pathlib import Path
 
 import httpx
 from websockets.asyncio.client import connect

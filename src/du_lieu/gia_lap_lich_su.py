@@ -112,7 +112,6 @@ def sinh_lich_su(thu_muc: Path, so_ngay: int = 250, hat_giong: int = 11, bao_tie
     truoc = _ngay_truoc(ngay_neo[0], so_ngay - len(ngay_neo))
     luc = datetime.now(CH.VN_TZ).isoformat(timespec="seconds")
     w = _u(len(PHUT))
-    ngay_ma_rows, nen_ngay_rows = [], []
 
     def sinh_ma(sym: str, ref_dau: float, kl_tb: float, sigma: float, co_phut: bool, chi_so: bool = False):
         # đường giá ngày lùi từ ref_dau
