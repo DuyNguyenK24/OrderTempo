@@ -67,7 +67,8 @@ thị trường thật từ **NEO API (VPBankS)** và **SSI FastConnect API**:
 ## 🏆 Kết Quả Nổi Bật
 
 Mọi con số dưới đây lấy từ lần chạy thật, không phải mục tiêu. Bảng đầy đủ, lệnh chạy lại và nơi lưu kết quả gốc:
-[7 · Kết quả kiểm thử và kiểm chứng](docs/7_ket_qua_kiem_thu.md).
+[7 · Kết quả kiểm thử và kiểm chứng](docs/7_ket_qua_kiem_thu.md). Số phiên trong bảng là của lần kiểm chứng; bộ dữ liệu
+trong [`du_lieu_goc/`](du_lieu_goc/) vẫn được bổ sung tự động sau mỗi ngày giao dịch.
 
 | Nội dung | Kết quả | Kiểm tra lại ở |
 |---|---|---|
@@ -235,6 +236,8 @@ OrderTempo/
 ```
 
 Thư mục tự sinh khi chạy, không đưa lên kho: `data/`, `data_mau/`, `logs/`, `bao_cao_*`, `.env`.
+Riêng `du_lieu_goc/` được cập nhật liên tục: sau 15:05 mỗi ngày giao dịch, phiên vừa ghi được nén và lưu vào đây, nên
+mỗi lần tải mã nguồn về là có dữ liệu đến ngày giao dịch gần nhất.
 
 ## 💾 Cấu Trúc Dữ Liệu
 
@@ -289,6 +292,22 @@ trang *Dữ liệu & kiểm chứng*. Gói dữ liệu đã ghi mô tả ở [du
    hoặc đăng nhập bằng tài khoản NEO API của VPBankS để nhật ký luyện tập được lưu lâu dài.
 
 ### Cách 2 · Chạy trên máy (localhost)
+
+**Chạy nhanh: 3 lệnh, không cần khóa API**
+
+```powershell
+git clone https://github.com/DuyNguyenK24/OrderTempo.git     # hoặc trên GitHub bấm Code → Download ZIP rồi giải nén
+cd OrderTempo
+py -m pip install -r requirements.txt
+py -m streamlit run app.py
+```
+
+Trình duyệt tự mở <http://localhost:8501>. Lần mở đầu tiên, ứng dụng tự giải nén dữ liệu thật đã ghi trong
+`du_lieu_goc/` (các phiên sổ lệnh và lịch sử SSI, khoảng 1 phút), nên xem được bảng giá, sàn mô phỏng và kết quả
+kiểm chứng mà không cần tài khoản NEO hay khóa SSI. Trên macOS/Linux thay `py` bằng `python3`. Trên Windows có thể
+nhấp đúp `windows\cai_dat.bat` rồi `windows\mo_giao_dien.bat` thay cho hai lệnh cuối.
+
+Các bước dưới đây chỉ cần khi muốn tự ghi dữ liệu mới bằng tài khoản NEO API hoặc khóa SSI FastConnect.
 
 **Yêu cầu:** Windows 10/11 (hoặc macOS/Linux), Python 3.11 trở lên (khuyến nghị 3.13), có mạng.
 Tài khoản NEO API và khóa SSI FastConnect là tùy chọn; không có thì dùng dữ liệu giả lập.
