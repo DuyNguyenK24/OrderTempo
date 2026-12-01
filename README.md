@@ -12,6 +12,7 @@
 ![Orders](https://img.shields.io/badge/L%E1%BB%87nh-100%25%20%E1%BA%A3o%2C%20kh%C3%B4ng%20ti%E1%BB%81n%20th%E1%BA%ADt-2EA043)
 
 **🌐 [Dùng ngay trên web](https://ordertempo-rzjnkrc8bt4hzcrmltihha.streamlit.app/)** ·
+**🎬 [Video demo sản phẩm](video/Video_demo_san_pham.mp4)** ·
 **📊 [Kết quả chạy thật](docs/7_ket_qua_kiem_thu.md)** ·
 **🧭 [Bản đồ tài liệu](#-bản-đồ-tài-liệu)**
 
